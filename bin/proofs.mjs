@@ -108,6 +108,8 @@ function plainReason(res) {
       return "Counterexample assignment satisfies every clause, refuting the unsatisfiability claim.";
     case "MM_RUNNER_OK":
       return "Metamath checker verified every theorem proof in the database.";
+    case "MM_INCLUDE_NOT_SUPPORTED":
+      return "Metamath file uses the include command $[ , which the command line tool does not support.";
     case "MM_RUNNER_NOT_BUILT":
       return "Metamath native runner is not built yet. Install Lean 4 and run lake build inside rules/metamath/lean-host.";
     case "PRISM_SLOT_EMPTY":
@@ -151,7 +153,7 @@ function printResult({ verdict, label, reason, claimKappa, recordKappa, evidence
 
 function usage() {
   console.log(`Usage:
-  node bin/proofs.mjs <file.uor.json | file.mm | claim> [--proof <file-or-string>] [--no-cache] [--json]
+  node bin/proofs.mjs <file.uor.json | file.mm | claim> [--proof <file-or-string>] [--no-cache] [--json] [--node]
 
 Examples:
   node bin/proofs.mjs examples/unsat-3var.uor.json
@@ -171,11 +173,13 @@ function main() {
   let proofArg = null;
   let noCache = false;
   let jsonMode = false;
+  let forceNode = false;
 
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "--no-cache") noCache = true;
     else if (a === "--json") jsonMode = true;
+    else if (a === "--node") forceNode = true;
     else if (a === "--proof" && i + 1 < args.length) proofArg = args[++i];
     else if (!a.startsWith("--") && target === null) target = a;
   }
@@ -188,7 +192,7 @@ function main() {
   const store = new ObjectStore();
   const registry = new RuleRegistry();
   registerCnfCert(registry, { proved: true });
-  registerMetamathRule(registry, { mmRunnerPath: findMmRunner(REPO_ROOT) });
+  registerMetamathRule(registry, { mmRunnerPath: findMmRunner(REPO_ROOT, { forceNode }) });
   registerPrismSlot(registry, { holoPath: findPrismHolo(REPO_ROOT) });
 
   const { reuseStore, save } = loadPersistentReuseStore(noCache);

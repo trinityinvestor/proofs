@@ -1,4 +1,4 @@
-// LexLean js-std rendering (uncertified) of the program blake3:dc66a380e8f526d8d265fbf4c80689ea8aae8ff62b31a89326f941e462954919.
+// LexLean js-std rendering (uncertified) of the program blake3:c23d877cdb70006a45e4b32344b6f94ba9a80f0f256379093166633ba550a8ab.
 // LexLean js-std runtime: the calculus primitives over the js-std representation, the type erasure of ts-std's.
 export const OVERFLOW = Symbol.for("lexlean.overflow");
 const kind = (big, bits, signed) =>
@@ -413,143 +413,164 @@ function f3(v0, v1) {
             const v147 = (!v146);
             if (v147) {
               const v148 = f16(v44, v2, v50);
-              v143 = v148;
+              if (v148) {
+                const v149 = f12(v3);
+                const v150 = f17(v44, v50, v149);
+                v143 = v150;
+              } else {
+                const v151 = false;
+                v143 = v151;
+              }
             } else {
-              const v149 = false;
-              v143 = v149;
+              const v152 = false;
+              v143 = v152;
             }
           } else {
-            const v150 = false;
-            v143 = v150;
+            const v153 = false;
+            v143 = v153;
           }
           if (v143) {
-            const v151 = Object.freeze({ c: 1, f0: v43, f1: v44 });
-            const v152 = cons(v151, v49);
-            const v153 = Object.freeze({ c: 0, f0: v47, f1: v48, f2: v152 });
-            const v154 = cons(v153, v46);
-            const v155 = true;
-            const v156 = f15(v5, v43, v155);
-            const v157 = Object.freeze({ c: 0, f0: v2, f1: v154, f2: v4, f3: v156, f4: v6 });
-            const v158 = Object.freeze({ c: 0, f0: v157 });
-            return v158;
+            const v154 = Object.freeze({ c: 1, f0: v43, f1: v44 });
+            const v155 = cons(v154, v49);
+            const v156 = Object.freeze({ c: 0, f0: v47, f1: v48, f2: v155 });
+            const v157 = cons(v156, v46);
+            const v158 = true;
+            const v159 = f15(v5, v43, v158);
+            const v160 = Object.freeze({ c: 0, f0: v2, f1: v157, f2: v4, f3: v159, f4: v6 });
+            const v161 = Object.freeze({ c: 0, f0: v160 });
+            return v161;
           } else {
-            const v159 = Object.freeze({ c: 1, f0: 11n, f1: v6 });
-            return v159;
+            const v162 = Object.freeze({ c: 1, f0: 11n, f1: v6 });
+            return v162;
           }
         }
       }
     } else if (v1.c === 7) {
       const v51 = v1.f0;
       const v52 = v1.f1;
-      const v160 = f4();
-      const v161 = f6(v3, v160);
-      const v53 = v161;
-      const v163 = (v51 === 0n);
-      const v164 = (!v163);
-      let v162;
-      if (v164) {
-        const v165 = f13(v5, v51);
-        const v166 = (!v165);
-        if (v166) {
-          const v167 = f16(v52, v2, v53);
-          v162 = v167;
+      const v163 = f4();
+      const v164 = f6(v3, v163);
+      const v53 = v164;
+      const v166 = (v51 === 0n);
+      const v167 = (!v166);
+      let v165;
+      if (v167) {
+        const v168 = f13(v5, v51);
+        const v169 = (!v168);
+        if (v169) {
+          const v170 = f16(v52, v2, v53);
+          if (v170) {
+            const v171 = f12(v3);
+            const v172 = f17(v52, v53, v171);
+            v165 = v172;
+          } else {
+            const v173 = false;
+            v165 = v173;
+          }
         } else {
-          const v168 = false;
-          v162 = v168;
+          const v174 = false;
+          v165 = v174;
         }
       } else {
-        const v169 = false;
-        v162 = v169;
+        const v175 = false;
+        v165 = v175;
       }
-      if (v162) {
-        const v170 = f12(v3);
-        const v54 = v170;
-        const v171 = f4();
-        const v172 = f18(v52, v53, v171);
-        const v173 = f17(v54, v53, v172);
-        const v55 = v173;
-        const v174 = f19(v54, v55);
-        const v56 = v174;
-        const v175 = f21(v3);
-        const v176 = f20(v175, v55);
-        const v57 = v176;
-        const v177 = true;
-        const v178 = Object.freeze({ c: 0, f0: v177, f1: v51, f2: v52, f3: v56, f4: v57 });
-        const v58 = v178;
-        const v179 = f22(v4, v51, v58);
-        const v180 = true;
-        const v181 = f15(v5, v51, v180);
-        const v182 = Object.freeze({ c: 0, f0: v2, f1: v3, f2: v179, f3: v181, f4: v6 });
-        const v183 = Object.freeze({ c: 0, f0: v182 });
-        return v183;
+      if (v165) {
+        const v176 = f12(v3);
+        const v54 = v176;
+        const v177 = f4();
+        const v178 = f19(v52, v53, v177);
+        const v179 = f18(v54, v53, v178);
+        const v55 = v179;
+        const v180 = f20(v54, v55);
+        const v56 = v180;
+        const v181 = f22(v3);
+        const v182 = f21(v181, v55);
+        const v57 = v182;
+        const v183 = true;
+        const v184 = Object.freeze({ c: 0, f0: v183, f1: v51, f2: v52, f3: v56, f4: v57 });
+        const v58 = v184;
+        const v185 = f23(v4, v51, v58);
+        const v186 = true;
+        const v187 = f15(v5, v51, v186);
+        const v188 = Object.freeze({ c: 0, f0: v2, f1: v3, f2: v185, f3: v187, f4: v6 });
+        const v189 = Object.freeze({ c: 0, f0: v188 });
+        return v189;
       } else {
-        const v184 = Object.freeze({ c: 1, f0: 11n, f1: v6 });
-        return v184;
+        const v190 = Object.freeze({ c: 1, f0: 11n, f1: v6 });
+        return v190;
       }
     } else {
       const v59 = v1.f0;
       const v60 = v1.f1;
       const v61 = v1.f2;
-      const v185 = f4();
-      const v186 = f6(v3, v185);
-      const v62 = v186;
-      const v188 = (v59 === 0n);
-      const v189 = (!v188);
-      let v187;
-      if (v189) {
-        const v190 = f13(v5, v59);
-        const v191 = (!v190);
-        if (v191) {
-          const v192 = f16(v60, v2, v62);
-          v187 = v192;
+      const v191 = f4();
+      const v192 = f6(v3, v191);
+      const v62 = v192;
+      const v194 = (v59 === 0n);
+      const v195 = (!v194);
+      let v193;
+      if (v195) {
+        const v196 = f13(v5, v59);
+        const v197 = (!v196);
+        if (v197) {
+          const v198 = f16(v60, v2, v62);
+          if (v198) {
+            const v199 = f12(v3);
+            const v200 = f17(v60, v62, v199);
+            v193 = v200;
+          } else {
+            const v201 = false;
+            v193 = v201;
+          }
         } else {
-          const v193 = false;
-          v187 = v193;
+          const v202 = false;
+          v193 = v202;
         }
       } else {
-        const v194 = false;
-        v187 = v194;
+        const v203 = false;
+        v193 = v203;
       }
-      if (v187) {
-        const v195 = f12(v3);
-        const v63 = v195;
-        const v196 = f4();
-        const v197 = f18(v60, v62, v196);
-        const v198 = f17(v63, v62, v197);
-        const v64 = v198;
-        const v199 = f19(v63, v64);
-        const v65 = v199;
-        const v200 = f21(v3);
-        const v201 = f20(v200, v64);
-        const v66 = v201;
-        const v202 = f24();
-        const v203 = f23(v63, v202);
-        const v67 = v203;
-        const v204 = f26();
-        const v205 = f25(v3, v204);
-        const v68 = v205;
-        const v206 = f27(v60, v65, v67, v4, v62, v68, v61);
-        if (v206 === OVERFLOW) return OVERFLOW;
-        if (v206.c === 1) {
-          const v69 = v206.f0;
-          const v207 = Object.freeze({ c: 1, f0: v69, f1: v6 });
-          return v207;
+      if (v193) {
+        const v204 = f12(v3);
+        const v63 = v204;
+        const v205 = f4();
+        const v206 = f19(v60, v62, v205);
+        const v207 = f18(v63, v62, v206);
+        const v64 = v207;
+        const v208 = f20(v63, v64);
+        const v65 = v208;
+        const v209 = f22(v3);
+        const v210 = f21(v209, v64);
+        const v66 = v210;
+        const v211 = f25();
+        const v212 = f24(v63, v211);
+        const v67 = v212;
+        const v213 = f27();
+        const v214 = f26(v3, v213);
+        const v68 = v214;
+        const v215 = f28(v60, v65, v67, v4, v62, v68, v61);
+        if (v215 === OVERFLOW) return OVERFLOW;
+        if (v215.c === 1) {
+          const v69 = v215.f0;
+          const v216 = Object.freeze({ c: 1, f0: v69, f1: v6 });
+          return v216;
         } else {
-          const v208 = false;
-          const v209 = Object.freeze({ c: 0, f0: v208, f1: v59, f2: v60, f3: v65, f4: v66 });
-          const v70 = v209;
-          const v210 = f22(v4, v59, v70);
-          const v211 = true;
-          const v212 = f15(v5, v59, v211);
-          const v213 = natAdd(v6, 1n);
-          if (v213 === OVERFLOW) return OVERFLOW;
-          const v214 = Object.freeze({ c: 0, f0: v2, f1: v3, f2: v210, f3: v212, f4: v213 });
-          const v215 = Object.freeze({ c: 0, f0: v214 });
-          return v215;
+          const v217 = false;
+          const v218 = Object.freeze({ c: 0, f0: v217, f1: v59, f2: v60, f3: v65, f4: v66 });
+          const v70 = v218;
+          const v219 = f23(v4, v59, v70);
+          const v220 = true;
+          const v221 = f15(v5, v59, v220);
+          const v222 = natAdd(v6, 1n);
+          if (v222 === OVERFLOW) return OVERFLOW;
+          const v223 = Object.freeze({ c: 0, f0: v2, f1: v3, f2: v219, f3: v221, f4: v222 });
+          const v224 = Object.freeze({ c: 0, f0: v223 });
+          return v224;
         }
       } else {
-        const v216 = Object.freeze({ c: 1, f0: 11n, f1: v6 });
-        return v216;
+        const v225 = Object.freeze({ c: 1, f0: 11n, f1: v6 });
+        return v225;
       }
     }
   }
@@ -575,7 +596,7 @@ function f6(p0, p1) {
         const v4 = v2.f0;
         const v5 = v2.f1;
         const v6 = v2.f2;
-        const v7 = f28(v4, v1);
+        const v7 = f29(v4, v1);
         const n1 = v3;
         const n2 = v7;
         v0 = n1;
@@ -723,7 +744,7 @@ function f11(p0, p1) {
     } else {
       const v2 = v0.h;
       const v3 = v0.t;
-      const v4 = f29(v2, v3, v1);
+      const v4 = f30(v2, v3, v1);
       const n1 = v3;
       const n2 = v4;
       v0 = n1;
@@ -744,14 +765,14 @@ function f12(v0) {
       const v4 = v1.f1;
       const v5 = v1.f2;
       const v7 = f12(v2);
-      const v8 = f31(v5);
-      const v9 = f30(v7, v8);
+      const v8 = f32(v5);
+      const v9 = f31(v7, v8);
       return v9;
     }
   }
 }
 function f13(v0, v1) {
-  const v3 = f32(v0, v1);
+  const v3 = f33(v0, v1);
   if (v3.c === 0) {
     const v4 = false;
     return v4;
@@ -798,7 +819,7 @@ function f14(p0, p1) {
   }
 }
 function f15(v0, v1, v2) {
-  const v3 = f33(24n, v0, v1, v2);
+  const v3 = f34(24n, v0, v1, v2);
   return v3;
 }
 function f16(v0, v1, v2) {
@@ -810,7 +831,7 @@ function f16(v0, v1, v2) {
     const v4 = v0.t;
     const v6 = f13(v1, v3);
     if (v6) {
-      const v7 = f34(v4, v1, v2);
+      const v7 = f35(v4, v1, v2);
       return v7;
     } else {
       const v8 = false;
@@ -819,6 +840,42 @@ function f16(v0, v1, v2) {
   }
 }
 function f17(p0, p1, p2) {
+  let v0 = p0;
+  let v1 = p1;
+  let v2 = p2;
+  for (;;) {
+    if (v0 === null) {
+      const v5 = true;
+      return v5;
+    } else {
+      const v3 = v0.h;
+      const v4 = v0.t;
+      const v7 = f13(v1, v3);
+      let v6;
+      if (v7) {
+        const v8 = f14(v2, v3);
+        const v9 = (!v8);
+        v6 = v9;
+      } else {
+        const v10 = false;
+        v6 = v10;
+      }
+      if (v6) {
+        const v11 = false;
+        return v11;
+      } else {
+        const n1 = v4;
+        const n2 = v1;
+        const n3 = v2;
+        v0 = n1;
+        v1 = n2;
+        v2 = n3;
+        continue;
+      }
+    }
+  }
+}
+function f18(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -842,7 +899,7 @@ function f17(p0, p1, p2) {
       } else {
         const v8 = v3.f0;
         const v9 = v3.f1;
-        const v10 = f18(v9, v1, v2);
+        const v10 = f19(v9, v1, v2);
         const n4 = v4;
         const n5 = v1;
         const n6 = v10;
@@ -854,7 +911,7 @@ function f17(p0, p1, p2) {
     }
   }
 }
-function f18(p0, p1, p2) {
+function f19(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -887,7 +944,7 @@ function f18(p0, p1, p2) {
     }
   }
 }
-function f19(v0, v1) {
+function f20(v0, v1) {
   if (v0 === null) {
     const v9 = null;
     return v9;
@@ -897,7 +954,7 @@ function f19(v0, v1) {
     if (v2.c === 1) {
       const v4 = v2.f0;
       const v5 = v2.f1;
-      const v10 = f19(v3, v1);
+      const v10 = f20(v3, v1);
       const v11 = cons(v2, v10);
       return v11;
     } else {
@@ -906,17 +963,17 @@ function f19(v0, v1) {
       const v8 = v2.f2;
       const v12 = f13(v1, v8);
       if (v12) {
-        const v13 = f19(v3, v1);
+        const v13 = f20(v3, v1);
         const v14 = cons(v2, v13);
         return v14;
       } else {
-        const v15 = f19(v3, v1);
+        const v15 = f20(v3, v1);
         return v15;
       }
     }
   }
 }
-function f20(v0, v1) {
+function f21(v0, v1) {
   if (v0 === null) {
     const v6 = null;
     return v6;
@@ -936,17 +993,17 @@ function f20(v0, v1) {
         v7 = v10;
       }
       if (v7) {
-        const v11 = f20(v3, v1);
+        const v11 = f21(v3, v1);
         const v12 = cons(v2, v11);
         return v12;
       } else {
-        const v13 = f20(v3, v1);
+        const v13 = f21(v3, v1);
         return v13;
       }
     }
   }
 }
-function f21(v0) {
+function f22(v0) {
   if (v0 === null) {
     const v6 = null;
     return v6;
@@ -957,17 +1014,17 @@ function f21(v0) {
       const v3 = v1.f0;
       const v4 = v1.f1;
       const v5 = v1.f2;
-      const v7 = f21(v2);
-      const v8 = f35(v4, v7);
+      const v7 = f22(v2);
+      const v8 = f36(v4, v7);
       return v8;
     }
   }
 }
-function f22(v0, v1, v2) {
-  const v3 = f36(24n, v0, v1, v2);
+function f23(v0, v1, v2) {
+  const v3 = f37(24n, v0, v1, v2);
   return v3;
 }
-function f23(p0, p1) {
+function f24(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -976,8 +1033,8 @@ function f23(p0, p1) {
     } else {
       const v2 = v0.h;
       const v3 = v0.t;
-      const v4 = f38(v2);
-      const v5 = f37(v1, v4, v2);
+      const v4 = f39(v2);
+      const v5 = f38(v1, v4, v2);
       const n1 = v3;
       const n2 = v5;
       v0 = n1;
@@ -986,11 +1043,11 @@ function f23(p0, p1) {
     }
   }
 }
-function f24() {
+function f25() {
   const v1 = Object.freeze({ c: 0 });
   return v1;
 }
-function f25(p0, p1) {
+function f26(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -1003,7 +1060,7 @@ function f25(p0, p1) {
         const v4 = v2.f0;
         const v5 = v2.f1;
         const v6 = v2.f2;
-        const v7 = f39(v5, v1);
+        const v7 = f40(v5, v1);
         const n1 = v3;
         const n2 = v7;
         v0 = n1;
@@ -1013,15 +1070,15 @@ function f25(p0, p1) {
     }
   }
 }
-function f26() {
+function f27() {
   const v1 = Object.freeze({ c: 0 });
   return v1;
 }
-function f27(v0, v1, v2, v3, v4, v5, v6) {
+function f28(v0, v1, v2, v3, v4, v5, v6) {
   if (v6.c === 0) {
     const v7 = v6.f0;
     const v20 = null;
-    const v21 = f40(v7, v20, v2, v3, v4, v5);
+    const v21 = f41(v7, v20, v2, v3, v4, v5);
     if (v21 === OVERFLOW) return OVERFLOW;
     if (v21.c === 1) {
       const v8 = v21.f0;
@@ -1029,33 +1086,33 @@ function f27(v0, v1, v2, v3, v4, v5, v6) {
       return v22;
     } else {
       const v9 = v21.f0;
-      const v23 = f41(v9, v0);
+      const v23 = f42(v9, v0);
       return v23;
     }
   } else {
     const v10 = v6.f0;
     const v11 = v6.f1;
-    const v24 = f42(v1);
+    const v24 = f43(v1);
     if (v24 === OVERFLOW) return OVERFLOW;
     const v12 = v24;
     const v25 = f9(v10);
     if (v25 === OVERFLOW) return OVERFLOW;
     const v13 = v25;
-    const v26 = f26();
-    const v27 = f43(v1, 0n, v26);
+    const v26 = f27();
+    const v27 = f44(v1, 0n, v26);
     if (v27 === OVERFLOW) return OVERFLOW;
     const v14 = v27;
-    const v28 = f45();
-    const v29 = f44(v10, 0n, v28);
+    const v28 = f46();
+    const v29 = f45(v10, 0n, v28);
     if (v29 === OVERFLOW) return OVERFLOW;
     const v15 = v29;
     const v30 = null;
-    const v31 = f26();
+    const v31 = f27();
     const v32 = Object.freeze({ c: 0, f0: 0n, f1: v30, f2: v31, f3: 0n });
     const v16 = v32;
     const v33 = Object.freeze({ c: 0, f0: v12, f1: v13, f2: v14, f3: v15, f4: v2, f5: v3, f6: v4, f7: v5 });
     const v17 = v33;
-    const v34 = f46(v11, v16, v17);
+    const v34 = f47(v11, v16, v17);
     if (v34 === OVERFLOW) return OVERFLOW;
     if (v34.c === 1) {
       const v18 = v34.f0;
@@ -1063,12 +1120,12 @@ function f27(v0, v1, v2, v3, v4, v5, v6) {
       return v35;
     } else {
       const v19 = v34.f0;
-      const v36 = f41(v19, v0);
+      const v36 = f42(v19, v0);
       return v36;
     }
   }
 }
-function f28(p0, p1) {
+function f29(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -1087,7 +1144,7 @@ function f28(p0, p1) {
     }
   }
 }
-function f29(p0, p1, p2) {
+function f30(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -1109,27 +1166,27 @@ function f29(p0, p1, p2) {
     }
   }
 }
-function f30(v0, v1) {
+function f31(v0, v1) {
   if (v0 === null) {
     return v1;
   } else {
     const v2 = v0.h;
     const v3 = v0.t;
-    const v4 = f30(v3, v1);
+    const v4 = f31(v3, v1);
     const v5 = cons(v2, v4);
     return v5;
   }
 }
-function f31(v0) {
+function f32(v0) {
   const v1 = null;
-  const v2 = f47(v0, v1);
+  const v2 = f48(v0, v1);
   return v2;
 }
-function f32(v0, v1) {
-  const v2 = f48(24n, v0, v1);
+function f33(v0, v1) {
+  const v2 = f49(24n, v0, v1);
   return v2;
 }
-function f33(v0, v1, v2, v3) {
+function f34(v0, v1, v2, v3) {
   if (v0 === 0n) {
     return v1;
   } else {
@@ -1149,7 +1206,7 @@ function f33(v0, v1, v2, v3) {
           const v15 = NONE;
           const v16 = Object.freeze({ c: 0 });
           const v17 = natQuot(v2, 2n, 0n);
-          const v18 = f33(v4, v16, v17, v3);
+          const v18 = f34(v4, v16, v17, v3);
           const v19 = Object.freeze({ c: 0 });
           const v20 = Object.freeze({ c: 1, f0: v15, f1: v18, f2: v19 });
           return v20;
@@ -1158,7 +1215,7 @@ function f33(v0, v1, v2, v3) {
           const v22 = Object.freeze({ c: 0 });
           const v23 = Object.freeze({ c: 0 });
           const v24 = natQuot(v2, 2n, 0n);
-          const v25 = f33(v4, v23, v24, v3);
+          const v25 = f34(v4, v23, v24, v3);
           const v26 = Object.freeze({ c: 1, f0: v21, f1: v22, f2: v25 });
           return v26;
         }
@@ -1177,12 +1234,12 @@ function f33(v0, v1, v2, v3) {
         const v31 = (v30 === 0n);
         if (v31) {
           const v32 = natQuot(v2, 2n, 0n);
-          const v33 = f33(v4, v6, v32, v3);
+          const v33 = f34(v4, v6, v32, v3);
           const v34 = Object.freeze({ c: 1, f0: v5, f1: v33, f2: v7 });
           return v34;
         } else {
           const v35 = natQuot(v2, 2n, 0n);
-          const v36 = f33(v4, v7, v35, v3);
+          const v36 = f34(v4, v7, v35, v3);
           const v37 = Object.freeze({ c: 1, f0: v5, f1: v6, f2: v36 });
           return v37;
         }
@@ -1190,7 +1247,7 @@ function f33(v0, v1, v2, v3) {
     }
   }
 }
-function f34(p0, p1, p2) {
+function f35(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -1225,18 +1282,18 @@ function f34(p0, p1, p2) {
     }
   }
 }
-function f35(v0, v1) {
+function f36(v0, v1) {
   if (v0 === null) {
     return v1;
   } else {
     const v2 = v0.h;
     const v3 = v0.t;
-    const v4 = f35(v3, v1);
+    const v4 = f36(v3, v1);
     const v5 = cons(v2, v4);
     return v5;
   }
 }
-function f36(v0, v1, v2, v3) {
+function f37(v0, v1, v2, v3) {
   if (v0 === 0n) {
     return v1;
   } else {
@@ -1256,7 +1313,7 @@ function f36(v0, v1, v2, v3) {
           const v15 = NONE;
           const v16 = Object.freeze({ c: 0 });
           const v17 = natQuot(v2, 2n, 0n);
-          const v18 = f36(v4, v16, v17, v3);
+          const v18 = f37(v4, v16, v17, v3);
           const v19 = Object.freeze({ c: 0 });
           const v20 = Object.freeze({ c: 1, f0: v15, f1: v18, f2: v19 });
           return v20;
@@ -1265,7 +1322,7 @@ function f36(v0, v1, v2, v3) {
           const v22 = Object.freeze({ c: 0 });
           const v23 = Object.freeze({ c: 0 });
           const v24 = natQuot(v2, 2n, 0n);
-          const v25 = f36(v4, v23, v24, v3);
+          const v25 = f37(v4, v23, v24, v3);
           const v26 = Object.freeze({ c: 1, f0: v21, f1: v22, f2: v25 });
           return v26;
         }
@@ -1284,12 +1341,12 @@ function f36(v0, v1, v2, v3) {
         const v31 = (v30 === 0n);
         if (v31) {
           const v32 = natQuot(v2, 2n, 0n);
-          const v33 = f36(v4, v6, v32, v3);
+          const v33 = f37(v4, v6, v32, v3);
           const v34 = Object.freeze({ c: 1, f0: v5, f1: v33, f2: v7 });
           return v34;
         } else {
           const v35 = natQuot(v2, 2n, 0n);
-          const v36 = f36(v4, v7, v35, v3);
+          const v36 = f37(v4, v7, v35, v3);
           const v37 = Object.freeze({ c: 1, f0: v5, f1: v6, f2: v36 });
           return v37;
         }
@@ -1297,11 +1354,11 @@ function f36(v0, v1, v2, v3) {
     }
   }
 }
-function f37(v0, v1, v2) {
-  const v3 = f49(24n, v0, v1, v2);
+function f38(v0, v1, v2) {
+  const v3 = f50(24n, v0, v1, v2);
   return v3;
 }
-function f38(v0) {
+function f39(v0) {
   if (v0.c === 0) {
     const v1 = v0.f0;
     const v2 = v0.f1;
@@ -1313,7 +1370,7 @@ function f38(v0) {
     return v4;
   }
 }
-function f39(p0, p1) {
+function f40(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -1325,7 +1382,7 @@ function f39(p0, p1) {
       {
         const v4 = v2.f0;
         const v5 = v2.f1;
-        const v6 = f50(v1, v4, v5);
+        const v6 = f51(v1, v4, v5);
         const n1 = v3;
         const n2 = v6;
         v0 = n1;
@@ -1335,7 +1392,7 @@ function f39(p0, p1) {
     }
   }
 }
-function f40(p0, p1, p2, p3, p4, p5) {
+function f41(p0, p1, p2, p3, p4, p5) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -1349,7 +1406,7 @@ function f40(p0, p1, p2, p3, p4, p5) {
     } else {
       const v6 = v0.h;
       const v7 = v0.t;
-      const v11 = f51(v6, v1, v2, v3, v4, v5);
+      const v11 = f52(v6, v1, v2, v3, v4, v5);
       if (v11 === OVERFLOW) return OVERFLOW;
       if (v11.c === 1) {
         const v8 = v11.f0;
@@ -1374,7 +1431,7 @@ function f40(p0, p1, p2, p3, p4, p5) {
     }
   }
 }
-function f41(v0, v1) {
+function f42(v0, v1) {
   if (v0 === null) {
     const v6 = Object.freeze({ c: 1, f0: 7n });
     return v6;
@@ -1382,7 +1439,7 @@ function f41(v0, v1) {
     const v2 = v0.h;
     const v3 = v0.t;
     if (v3 === null) {
-      const v7 = f52(v2, v1);
+      const v7 = f53(v2, v1);
       if (v7) {
         const v8 = Object.freeze({ c: 0 });
         return v8;
@@ -1398,41 +1455,17 @@ function f41(v0, v1) {
     }
   }
 }
-function f42(v0) {
+function f43(v0) {
   if (v0 === null) {
     return 0n;
   } else {
     const v1 = v0.h;
     const v2 = v0.t;
-    const v3 = f42(v2);
+    const v3 = f43(v2);
     if (v3 === OVERFLOW) return OVERFLOW;
     const v4 = natAdd(1n, v3);
     if (v4 === OVERFLOW) return OVERFLOW;
     return v4;
-  }
-}
-function f43(p0, p1, p2) {
-  let v0 = p0;
-  let v1 = p1;
-  let v2 = p2;
-  for (;;) {
-    if (v0 === null) {
-      return v2;
-    } else {
-      const v3 = v0.h;
-      const v4 = v0.t;
-      const v5 = natAdd(v1, 1n);
-      if (v5 === OVERFLOW) return OVERFLOW;
-      const v6 = f54(v3);
-      const v7 = f53(v2, v1, v6);
-      const n1 = v4;
-      const n2 = v5;
-      const n3 = v7;
-      v0 = n1;
-      v1 = n2;
-      v2 = n3;
-      continue;
-    }
   }
 }
 function f44(p0, p1, p2) {
@@ -1447,7 +1480,31 @@ function f44(p0, p1, p2) {
       const v4 = v0.t;
       const v5 = natAdd(v1, 1n);
       if (v5 === OVERFLOW) return OVERFLOW;
-      const v6 = f55(v2, v1, v3);
+      const v6 = f55(v3);
+      const v7 = f54(v2, v1, v6);
+      const n1 = v4;
+      const n2 = v5;
+      const n3 = v7;
+      v0 = n1;
+      v1 = n2;
+      v2 = n3;
+      continue;
+    }
+  }
+}
+function f45(p0, p1, p2) {
+  let v0 = p0;
+  let v1 = p1;
+  let v2 = p2;
+  for (;;) {
+    if (v0 === null) {
+      return v2;
+    } else {
+      const v3 = v0.h;
+      const v4 = v0.t;
+      const v5 = natAdd(v1, 1n);
+      if (v5 === OVERFLOW) return OVERFLOW;
+      const v6 = f56(v2, v1, v3);
       const n1 = v4;
       const n2 = v5;
       const n3 = v6;
@@ -1458,22 +1515,22 @@ function f44(p0, p1, p2) {
     }
   }
 }
-function f45() {
+function f46() {
   const v1 = Object.freeze({ c: 0 });
   return v1;
 }
-function f46(p0, p1, p2) {
+function f47(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
   for (;;) {
     if (v0 === null) {
-      const v7 = f56(v1);
+      const v7 = f57(v1);
       return v7;
     } else {
       const v3 = v0.h;
       const v4 = v0.t;
-      const v8 = f57(v3, v1, v2);
+      const v8 = f58(v3, v1, v2);
       if (v8 === OVERFLOW) return OVERFLOW;
       if (v8.c === 1) {
         const v5 = v8.f0;
@@ -1492,7 +1549,7 @@ function f46(p0, p1, p2) {
     }
   }
 }
-function f47(p0, p1) {
+function f48(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -1510,7 +1567,7 @@ function f47(p0, p1) {
     }
   }
 }
-function f48(p0, p1, p2) {
+function f49(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -1557,7 +1614,7 @@ function f48(p0, p1, p2) {
     }
   }
 }
-function f49(v0, v1, v2, v3) {
+function f50(v0, v1, v2, v3) {
   if (v0 === 0n) {
     return v1;
   } else {
@@ -1577,7 +1634,7 @@ function f49(v0, v1, v2, v3) {
           const v15 = NONE;
           const v16 = Object.freeze({ c: 0 });
           const v17 = natQuot(v2, 2n, 0n);
-          const v18 = f49(v4, v16, v17, v3);
+          const v18 = f50(v4, v16, v17, v3);
           const v19 = Object.freeze({ c: 0 });
           const v20 = Object.freeze({ c: 1, f0: v15, f1: v18, f2: v19 });
           return v20;
@@ -1586,7 +1643,7 @@ function f49(v0, v1, v2, v3) {
           const v22 = Object.freeze({ c: 0 });
           const v23 = Object.freeze({ c: 0 });
           const v24 = natQuot(v2, 2n, 0n);
-          const v25 = f49(v4, v23, v24, v3);
+          const v25 = f50(v4, v23, v24, v3);
           const v26 = Object.freeze({ c: 1, f0: v21, f1: v22, f2: v25 });
           return v26;
         }
@@ -1605,12 +1662,12 @@ function f49(v0, v1, v2, v3) {
         const v31 = (v30 === 0n);
         if (v31) {
           const v32 = natQuot(v2, 2n, 0n);
-          const v33 = f49(v4, v6, v32, v3);
+          const v33 = f50(v4, v6, v32, v3);
           const v34 = Object.freeze({ c: 1, f0: v5, f1: v33, f2: v7 });
           return v34;
         } else {
           const v35 = natQuot(v2, 2n, 0n);
-          const v36 = f49(v4, v7, v35, v3);
+          const v36 = f50(v4, v7, v35, v3);
           const v37 = Object.freeze({ c: 1, f0: v5, f1: v6, f2: v36 });
           return v37;
         }
@@ -1618,7 +1675,7 @@ function f49(v0, v1, v2, v3) {
     }
   }
 }
-function f50(v0, v1, v2) {
+function f51(v0, v1, v2) {
   const v7 = (v1 <= v2);
   let v6;
   if (v7) {
@@ -1635,52 +1692,52 @@ function f50(v0, v1, v2) {
     v8 = v1;
   }
   const v4 = v8;
-  const v10 = f58(v0, v3);
+  const v10 = f59(v0, v3);
   if (v10.c === 0) {
     const v11 = null;
     const v12 = cons(v4, v11);
-    const v13 = f53(v0, v3, v12);
+    const v13 = f54(v0, v3, v12);
     return v13;
   } else {
     const v5 = v10.f0;
-    const v14 = f59(v4, v5);
+    const v14 = f60(v4, v5);
     if (v14) {
       return v0;
     } else {
       const v15 = cons(v4, v5);
-      const v16 = f53(v0, v3, v15);
+      const v16 = f54(v0, v3, v15);
       return v16;
     }
   }
 }
-function f51(v0, v1, v2, v3, v4, v5) {
+function f52(v0, v1, v2, v3, v4, v5) {
   const v8 = (v0 === 0n);
   if (v8) {
     const v9 = Object.freeze({ c: 1, f0: 1n });
     return v9;
   } else {
-    const v10 = f60(v2, v0);
+    const v10 = f61(v2, v0);
     if (v10.c === 1) {
       const v6 = v10.f0;
-      const v11 = f54(v6);
+      const v11 = f55(v6);
       const v12 = cons(v11, v1);
       const v13 = Object.freeze({ c: 0, f0: v12 });
       return v13;
     } else {
-      const v14 = f61(v3, v0);
+      const v14 = f62(v3, v0);
       if (v14.c === 0) {
         const v15 = Object.freeze({ c: 1, f0: 2n });
         return v15;
       } else {
         const v7 = v14.f0;
-        const v16 = f62(v7, v1, v4, v5);
+        const v16 = f63(v7, v1, v4, v5);
         if (v16 === OVERFLOW) return OVERFLOW;
         return v16;
       }
     }
   }
 }
-function f52(p0, p1) {
+function f53(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -1718,11 +1775,11 @@ function f52(p0, p1) {
     }
   }
 }
-function f53(v0, v1, v2) {
-  const v3 = f63(24n, v0, v1, v2);
+function f54(v0, v1, v2) {
+  const v3 = f64(24n, v0, v1, v2);
   return v3;
 }
-function f54(v0) {
+function f55(v0) {
   if (v0.c === 0) {
     const v1 = v0.f0;
     const v2 = v0.f1;
@@ -1737,11 +1794,11 @@ function f54(v0) {
     return v5;
   }
 }
-function f55(v0, v1, v2) {
-  const v3 = f64(24n, v0, v1, v2);
+function f56(v0, v1, v2) {
+  const v3 = f65(24n, v0, v1, v2);
   return v3;
 }
-function f56(v0) {
+function f57(v0) {
   {
     const v1 = v0.f0;
     const v2 = v0.f1;
@@ -1757,7 +1814,7 @@ function f56(v0) {
     }
   }
 }
-function f57(v0, v1, v2) {
+function f58(v0, v1, v2) {
   {
     const v3 = v1.f0;
     const v4 = v1.f1;
@@ -1772,7 +1829,7 @@ function f57(v0, v1, v2) {
       const v12 = v2.f5;
       const v13 = v2.f6;
       const v14 = v2.f7;
-      const v20 = f65(v0);
+      const v20 = f66(v0);
       if (v20) {
         const v21 = Object.freeze({ c: 0, f0: v1 });
         return v21;
@@ -1798,7 +1855,7 @@ function f57(v0, v1, v2) {
             const v30 = natAdd(v28, v29);
             if (v30 === OVERFLOW) return OVERFLOW;
             const v15 = v30;
-            const v31 = f66(v15, v7, v8, v6, v9, v10, v5, v4, v11, v12, v13, v14);
+            const v31 = f67(v15, v7, v8, v6, v9, v10, v5, v4, v11, v12, v13, v14);
             if (v31 === OVERFLOW) return OVERFLOW;
             if (v31.c === 1) {
               const v16 = v31.f0;
@@ -1840,7 +1897,7 @@ function f57(v0, v1, v2) {
                   } else {
                     const v18 = v4.h;
                     const v19 = v4.t;
-                    const v47 = f53(v5, v6, v18);
+                    const v47 = f54(v5, v6, v18);
                     const v48 = natAdd(v6, 1n);
                     if (v48 === OVERFLOW) return OVERFLOW;
                     const v49 = Object.freeze({ c: 0, f0: 0n, f1: v4, f2: v47, f3: v48 });
@@ -1862,11 +1919,11 @@ function f57(v0, v1, v2) {
     }
   }
 }
-function f58(v0, v1) {
-  const v2 = f67(24n, v0, v1);
+function f59(v0, v1) {
+  const v2 = f68(24n, v0, v1);
   return v2;
 }
-function f59(p0, p1) {
+function f60(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -1890,26 +1947,26 @@ function f59(p0, p1) {
     }
   }
 }
-function f60(v0, v1) {
-  const v2 = f68(24n, v0, v1);
-  return v2;
-}
 function f61(v0, v1) {
   const v2 = f69(24n, v0, v1);
   return v2;
 }
-function f62(v0, v1, v2, v3) {
+function f62(v0, v1) {
+  const v2 = f70(24n, v0, v1);
+  return v2;
+}
+function f63(v0, v1, v2, v3) {
   {
     const v4 = v0.f0;
     const v5 = v0.f1;
     const v6 = v0.f2;
     const v7 = v0.f3;
     const v8 = v0.f4;
-    const v14 = f42(v7);
+    const v14 = f43(v7);
     if (v14 === OVERFLOW) return OVERFLOW;
     const v9 = v14;
     const v15 = null;
-    const v16 = f70(v9, v1, v15);
+    const v16 = f71(v9, v1, v15);
     if (v16.c === 0) {
       const v17 = Object.freeze({ c: 1, f0: 3n });
       return v17;
@@ -1919,17 +1976,17 @@ function f62(v0, v1, v2, v3) {
         const v11 = v10.f0;
         const v12 = v10.f1;
         const v18 = null;
-        const v19 = f71(v7, v11, v18);
+        const v19 = f72(v7, v11, v18);
         if (v19.c === 0) {
           const v20 = Object.freeze({ c: 1, f0: 4n });
           return v20;
         } else {
           const v13 = v19.f0;
-          const v21 = f72(v7, v11, v13);
+          const v21 = f73(v7, v11, v13);
           if (v21) {
-            const v22 = f73(v8, v13, v2, v3);
+            const v22 = f74(v8, v13, v2, v3);
             if (v22) {
-              const v23 = f74(v13, v6);
+              const v23 = f75(v13, v6);
               const v24 = cons(v23, v12);
               const v25 = Object.freeze({ c: 0, f0: v24 });
               return v25;
@@ -1941,67 +1998,6 @@ function f62(v0, v1, v2, v3) {
             const v27 = Object.freeze({ c: 1, f0: 5n });
             return v27;
           }
-        }
-      }
-    }
-  }
-}
-function f63(v0, v1, v2, v3) {
-  if (v0 === 0n) {
-    return v1;
-  } else {
-    const v4 = (v0 - 1n);
-    if (v1.c === 0) {
-      const v8 = (v2 === 0n);
-      if (v8) {
-        const v9 = some(v3);
-        const v10 = Object.freeze({ c: 0 });
-        const v11 = Object.freeze({ c: 0 });
-        const v12 = Object.freeze({ c: 1, f0: v9, f1: v10, f2: v11 });
-        return v12;
-      } else {
-        const v13 = natRem(v2, 2n, 0n);
-        const v14 = (v13 === 0n);
-        if (v14) {
-          const v15 = NONE;
-          const v16 = Object.freeze({ c: 0 });
-          const v17 = natQuot(v2, 2n, 0n);
-          const v18 = f63(v4, v16, v17, v3);
-          const v19 = Object.freeze({ c: 0 });
-          const v20 = Object.freeze({ c: 1, f0: v15, f1: v18, f2: v19 });
-          return v20;
-        } else {
-          const v21 = NONE;
-          const v22 = Object.freeze({ c: 0 });
-          const v23 = Object.freeze({ c: 0 });
-          const v24 = natQuot(v2, 2n, 0n);
-          const v25 = f63(v4, v23, v24, v3);
-          const v26 = Object.freeze({ c: 1, f0: v21, f1: v22, f2: v25 });
-          return v26;
-        }
-      }
-    } else {
-      const v5 = v1.f0;
-      const v6 = v1.f1;
-      const v7 = v1.f2;
-      const v27 = (v2 === 0n);
-      if (v27) {
-        const v28 = some(v3);
-        const v29 = Object.freeze({ c: 1, f0: v28, f1: v6, f2: v7 });
-        return v29;
-      } else {
-        const v30 = natRem(v2, 2n, 0n);
-        const v31 = (v30 === 0n);
-        if (v31) {
-          const v32 = natQuot(v2, 2n, 0n);
-          const v33 = f63(v4, v6, v32, v3);
-          const v34 = Object.freeze({ c: 1, f0: v5, f1: v33, f2: v7 });
-          return v34;
-        } else {
-          const v35 = natQuot(v2, 2n, 0n);
-          const v36 = f63(v4, v7, v35, v3);
-          const v37 = Object.freeze({ c: 1, f0: v5, f1: v6, f2: v36 });
-          return v37;
         }
       }
     }
@@ -2068,7 +2064,68 @@ function f64(v0, v1, v2, v3) {
     }
   }
 }
-function f65(v0) {
+function f65(v0, v1, v2, v3) {
+  if (v0 === 0n) {
+    return v1;
+  } else {
+    const v4 = (v0 - 1n);
+    if (v1.c === 0) {
+      const v8 = (v2 === 0n);
+      if (v8) {
+        const v9 = some(v3);
+        const v10 = Object.freeze({ c: 0 });
+        const v11 = Object.freeze({ c: 0 });
+        const v12 = Object.freeze({ c: 1, f0: v9, f1: v10, f2: v11 });
+        return v12;
+      } else {
+        const v13 = natRem(v2, 2n, 0n);
+        const v14 = (v13 === 0n);
+        if (v14) {
+          const v15 = NONE;
+          const v16 = Object.freeze({ c: 0 });
+          const v17 = natQuot(v2, 2n, 0n);
+          const v18 = f65(v4, v16, v17, v3);
+          const v19 = Object.freeze({ c: 0 });
+          const v20 = Object.freeze({ c: 1, f0: v15, f1: v18, f2: v19 });
+          return v20;
+        } else {
+          const v21 = NONE;
+          const v22 = Object.freeze({ c: 0 });
+          const v23 = Object.freeze({ c: 0 });
+          const v24 = natQuot(v2, 2n, 0n);
+          const v25 = f65(v4, v23, v24, v3);
+          const v26 = Object.freeze({ c: 1, f0: v21, f1: v22, f2: v25 });
+          return v26;
+        }
+      }
+    } else {
+      const v5 = v1.f0;
+      const v6 = v1.f1;
+      const v7 = v1.f2;
+      const v27 = (v2 === 0n);
+      if (v27) {
+        const v28 = some(v3);
+        const v29 = Object.freeze({ c: 1, f0: v28, f1: v6, f2: v7 });
+        return v29;
+      } else {
+        const v30 = natRem(v2, 2n, 0n);
+        const v31 = (v30 === 0n);
+        if (v31) {
+          const v32 = natQuot(v2, 2n, 0n);
+          const v33 = f65(v4, v6, v32, v3);
+          const v34 = Object.freeze({ c: 1, f0: v5, f1: v33, f2: v7 });
+          return v34;
+        } else {
+          const v35 = natQuot(v2, 2n, 0n);
+          const v36 = f65(v4, v7, v35, v3);
+          const v37 = Object.freeze({ c: 1, f0: v5, f1: v6, f2: v36 });
+          return v37;
+        }
+      }
+    }
+  }
+}
+function f66(v0) {
   const v1 = (v0 === 32n);
   if (v1) {
     const v2 = true;
@@ -2096,7 +2153,7 @@ function f65(v0) {
     }
   }
 }
-function f66(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11) {
+function f67(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11) {
   const v15 = (v0 === 0n);
   if (v15) {
     const v16 = Object.freeze({ c: 1, f0: 9n });
@@ -2105,7 +2162,7 @@ function f66(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11) {
     const v17 = (v0 <= v1);
     if (v17) {
       const v18 = natSub(v0, 1n);
-      const v19 = f58(v4, v18);
+      const v19 = f59(v4, v18);
       if (v19.c === 0) {
         const v20 = Object.freeze({ c: 1, f0: 9n });
         return v20;
@@ -2123,13 +2180,13 @@ function f66(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11) {
         const v25 = natAdd(v1, 1n);
         if (v25 === OVERFLOW) return OVERFLOW;
         const v26 = natSub(v0, v25);
-        const v27 = f75(v5, v26);
+        const v27 = f76(v5, v26);
         if (v27.c === 0) {
           const v28 = Object.freeze({ c: 1, f0: 9n });
           return v28;
         } else {
           const v13 = v27.f0;
-          const v29 = f51(v13, v7, v8, v9, v10, v11);
+          const v29 = f52(v13, v7, v8, v9, v10, v11);
           if (v29 === OVERFLOW) return OVERFLOW;
           return v29;
         }
@@ -2145,7 +2202,7 @@ function f66(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11) {
           const v34 = natAdd(v33, 1n);
           if (v34 === OVERFLOW) return OVERFLOW;
           const v35 = natSub(v0, v34);
-          const v36 = f58(v6, v35);
+          const v36 = f59(v6, v35);
           if (v36.c === 0) {
             const v37 = Object.freeze({ c: 1, f0: 9n });
             return v37;
@@ -2158,53 +2215,6 @@ function f66(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11) {
         } else {
           const v40 = Object.freeze({ c: 1, f0: 9n });
           return v40;
-        }
-      }
-    }
-  }
-}
-function f67(p0, p1, p2) {
-  let v0 = p0;
-  let v1 = p1;
-  let v2 = p2;
-  for (;;) {
-    if (v0 === 0n) {
-      const v7 = NONE;
-      return v7;
-    } else {
-      const v3 = (v0 - 1n);
-      if (v1.c === 0) {
-        const v8 = NONE;
-        return v8;
-      } else {
-        const v4 = v1.f0;
-        const v5 = v1.f1;
-        const v6 = v1.f2;
-        const v9 = (v2 === 0n);
-        if (v9) {
-          return v4;
-        } else {
-          const v10 = natRem(v2, 2n, 0n);
-          const v11 = (v10 === 0n);
-          if (v11) {
-            const v12 = natQuot(v2, 2n, 0n);
-            const n1 = v3;
-            const n2 = v5;
-            const n3 = v12;
-            v0 = n1;
-            v1 = n2;
-            v2 = n3;
-            continue;
-          } else {
-            const v13 = natQuot(v2, 2n, 0n);
-            const n4 = v3;
-            const n5 = v6;
-            const n6 = v13;
-            v0 = n4;
-            v1 = n5;
-            v2 = n6;
-            continue;
-          }
         }
       }
     }
@@ -2310,6 +2320,53 @@ function f70(p0, p1, p2) {
   let v2 = p2;
   for (;;) {
     if (v0 === 0n) {
+      const v7 = NONE;
+      return v7;
+    } else {
+      const v3 = (v0 - 1n);
+      if (v1.c === 0) {
+        const v8 = NONE;
+        return v8;
+      } else {
+        const v4 = v1.f0;
+        const v5 = v1.f1;
+        const v6 = v1.f2;
+        const v9 = (v2 === 0n);
+        if (v9) {
+          return v4;
+        } else {
+          const v10 = natRem(v2, 2n, 0n);
+          const v11 = (v10 === 0n);
+          if (v11) {
+            const v12 = natQuot(v2, 2n, 0n);
+            const n1 = v3;
+            const n2 = v5;
+            const n3 = v12;
+            v0 = n1;
+            v1 = n2;
+            v2 = n3;
+            continue;
+          } else {
+            const v13 = natQuot(v2, 2n, 0n);
+            const n4 = v3;
+            const n5 = v6;
+            const n6 = v13;
+            v0 = n4;
+            v1 = n5;
+            v2 = n6;
+            continue;
+          }
+        }
+      }
+    }
+  }
+}
+function f71(p0, p1, p2) {
+  let v0 = p0;
+  let v1 = p1;
+  let v2 = p2;
+  for (;;) {
+    if (v0 === 0n) {
       const v6 = Object.freeze({ c: 0, f0: v2, f1: v1 });
       const v7 = some(v6);
       return v7;
@@ -2333,7 +2390,7 @@ function f70(p0, p1, p2) {
     }
   }
 }
-function f71(p0, p1, p2) {
+function f72(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -2398,7 +2455,7 @@ function f71(p0, p1, p2) {
     }
   }
 }
-function f72(p0, p1, p2) {
+function f73(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -2436,8 +2493,8 @@ function f72(p0, p1, p2) {
         } else {
           const v12 = v5.f0;
           const v13 = v5.f1;
-          const v17 = f74(v2, v13);
-          const v18 = f52(v17, v7);
+          const v17 = f75(v2, v13);
+          const v18 = f53(v17, v7);
           if (v18) {
             const n4 = v6;
             const n5 = v8;
@@ -2455,7 +2512,7 @@ function f72(p0, p1, p2) {
     }
   }
 }
-function f73(p0, p1, p2, p3) {
+function f74(p0, p1, p2, p3) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -2470,13 +2527,13 @@ function f73(p0, p1, p2, p3) {
       {
         const v6 = v4.f0;
         const v7 = v4.f1;
-        const v11 = f77(v1, v6);
-        const v12 = f76(v2, v11);
+        const v11 = f78(v1, v6);
+        const v12 = f77(v2, v11);
         const v8 = v12;
-        const v13 = f77(v1, v7);
-        const v14 = f76(v2, v13);
+        const v13 = f78(v1, v7);
+        const v14 = f77(v2, v13);
         const v9 = v14;
-        const v15 = f78(v3, v8, v9);
+        const v15 = f79(v3, v8, v9);
         if (v15) {
           const n1 = v5;
           const n2 = v1;
@@ -2495,31 +2552,31 @@ function f73(p0, p1, p2, p3) {
     }
   }
 }
-function f74(v0, v1) {
+function f75(v0, v1) {
   if (v1 === null) {
     const v5 = null;
     return v5;
   } else {
     const v2 = v1.h;
     const v3 = v1.t;
-    const v6 = f79(v0, v2);
+    const v6 = f80(v0, v2);
     if (v6.c === 0) {
-      const v7 = f74(v0, v3);
+      const v7 = f75(v0, v3);
       const v8 = cons(v2, v7);
       return v8;
     } else {
       const v4 = v6.f0;
-      const v9 = f74(v0, v3);
-      const v10 = f80(v4, v9);
+      const v9 = f75(v0, v3);
+      const v10 = f81(v4, v9);
       return v10;
     }
   }
 }
-function f75(v0, v1) {
-  const v2 = f81(24n, v0, v1);
+function f76(v0, v1) {
+  const v2 = f82(24n, v0, v1);
   return v2;
 }
-function f76(v0, v1) {
+function f77(v0, v1) {
   if (v1 === null) {
     const v4 = null;
     return v4;
@@ -2528,17 +2585,17 @@ function f76(v0, v1) {
     const v3 = v1.t;
     const v5 = f13(v0, v2);
     if (v5) {
-      const v6 = f76(v0, v3);
+      const v6 = f77(v0, v3);
       const v7 = cons(v2, v6);
       return v7;
     } else {
-      const v8 = f76(v0, v3);
+      const v8 = f77(v0, v3);
       return v8;
     }
   }
 }
-function f77(v0, v1) {
-  const v3 = f79(v0, v1);
+function f78(v0, v1) {
+  const v3 = f80(v0, v1);
   if (v3.c === 0) {
     const v4 = null;
     const v5 = cons(v1, v4);
@@ -2548,7 +2605,7 @@ function f77(v0, v1) {
     return v2;
   }
 }
-function f78(p0, p1, p2) {
+function f79(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -2559,7 +2616,7 @@ function f78(p0, p1, p2) {
     } else {
       const v3 = v1.h;
       const v4 = v1.t;
-      const v6 = f82(v0, v3, v2);
+      const v6 = f83(v0, v3, v2);
       if (v6) {
         const n1 = v0;
         const n2 = v4;
@@ -2575,7 +2632,7 @@ function f78(p0, p1, p2) {
     }
   }
 }
-function f79(p0, p1) {
+function f80(p0, p1) {
   let v0 = p0;
   let v1 = p1;
   for (;;) {
@@ -2603,18 +2660,18 @@ function f79(p0, p1) {
     }
   }
 }
-function f80(v0, v1) {
+function f81(v0, v1) {
   if (v0 === null) {
     return v1;
   } else {
     const v2 = v0.h;
     const v3 = v0.t;
-    const v4 = f80(v3, v1);
+    const v4 = f81(v3, v1);
     const v5 = cons(v2, v4);
     return v5;
   }
 }
-function f81(p0, p1, p2) {
+function f82(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -2661,7 +2718,7 @@ function f81(p0, p1, p2) {
     }
   }
 }
-function f82(p0, p1, p2) {
+function f83(p0, p1, p2) {
   let v0 = p0;
   let v1 = p1;
   let v2 = p2;
@@ -2672,7 +2729,7 @@ function f82(p0, p1, p2) {
     } else {
       const v3 = v2.h;
       const v4 = v2.t;
-      const v6 = f83(v0, v1, v3);
+      const v6 = f84(v0, v1, v3);
       if (v6) {
         const n1 = v0;
         const n2 = v1;
@@ -2688,7 +2745,7 @@ function f82(p0, p1, p2) {
     }
   }
 }
-function f83(v0, v1, v2) {
+function f84(v0, v1, v2) {
   const v6 = (v1 === v2);
   if (v6) {
     const v7 = false;
@@ -2710,13 +2767,13 @@ function f83(v0, v1, v2) {
       v10 = v1;
     }
     const v4 = v10;
-    const v12 = f58(v0, v3);
+    const v12 = f59(v0, v3);
     if (v12.c === 0) {
       const v13 = false;
       return v13;
     } else {
       const v5 = v12.f0;
-      const v14 = f59(v4, v5);
+      const v14 = f60(v4, v5);
       return v14;
     }
   }

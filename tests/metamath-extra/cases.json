@@ -1,0 +1,707 @@
+[
+  {
+    "id": "c003",
+    "name": "label with '<'",
+    "file": "c003/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c004",
+    "name": "label with '+'",
+    "file": "c004/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c005",
+    "name": "label with \"'\"",
+    "file": "c005/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c006",
+    "name": "label with ':'",
+    "file": "c006/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c007",
+    "name": "label with '?'",
+    "file": "c007/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c008",
+    "name": "label with '\\\\\\\\'",
+    "file": "c008/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c009",
+    "name": "label with '|'",
+    "file": "c009/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c010",
+    "name": "label with '@'",
+    "file": "c010/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c011",
+    "name": "label with '#'",
+    "file": "c011/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c012",
+    "name": "label with ','",
+    "file": "c012/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c013",
+    "name": "label with '('",
+    "file": "c013/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c020",
+    "name": "keyword glued: '$.' preceded by symbol",
+    "file": "c020/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c021",
+    "name": "keyword glued before: '$.tt'",
+    "file": "c021/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c022",
+    "name": "comment start glued '$($'",
+    "file": "c022/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c023",
+    "name": "comment end glued '$)x'",
+    "file": "c023/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c027",
+    "name": "a1 declared twice",
+    "file": "c027/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c028",
+    "name": "hypothesis label reused by axiom",
+    "file": "c028/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c029",
+    "name": "same label in disjoint scopes",
+    "file": "c029/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c030",
+    "name": "$c inside ${ $}",
+    "file": "c030/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c031",
+    "name": "constant declared twice",
+    "file": "c031/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c032",
+    "name": "constant redeclared as variable",
+    "file": "c032/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c033",
+    "name": "$v t again in inner block while active",
+    "file": "c033/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c034",
+    "name": "$v t t in one statement",
+    "file": "c034/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c035",
+    "name": "variable redeclared after becoming inactive",
+    "file": "c035/main.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "PROVEN"
+  },
+  {
+    "id": "c036",
+    "name": "variable same name as constant",
+    "file": "c036/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c037",
+    "name": "t typed term then typed wff in same scope",
+    "file": "c037/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c040",
+    "name": "$d t t",
+    "file": "c040/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c041",
+    "name": "$d t r t",
+    "file": "c041/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c042",
+    "name": "$d t (one variable)",
+    "file": "c042/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c043",
+    "name": "$d t term (constant)",
+    "file": "c043/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c044",
+    "name": "$d t r (valid)",
+    "file": "c044/main.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "PROVEN"
+  },
+  {
+    "id": "c045",
+    "name": "$d t r s (valid compound)",
+    "file": "c045/main.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "PROVEN"
+  },
+  {
+    "id": "c046",
+    "name": "empty $c",
+    "file": "c046/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c047",
+    "name": "empty $v",
+    "file": "c047/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c048",
+    "name": "empty $d",
+    "file": "c048/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c049",
+    "name": "empty $e",
+    "file": "c049/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c050",
+    "name": "empty $a",
+    "file": "c050/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c051",
+    "name": "$f with one symbol",
+    "file": "c051/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c052",
+    "name": "$f with three symbols",
+    "file": "c052/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c053",
+    "name": "$p with empty statement",
+    "file": "c053/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c054",
+    "name": "$p with empty proof",
+    "file": "c054/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c055",
+    "name": "nested $( $( $) $)",
+    "file": "c055/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c056",
+    "name": "unmatched $)",
+    "file": "c056/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c057",
+    "name": "unclosed $(",
+    "file": "c057/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c058",
+    "name": "'$(' glued to text inside comment",
+    "file": "c058/main.mm",
+    "book": "accept? (keyword inside comment)",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED",
+    "reference": "Official Metamath rejects this comment because nested comments are not allowed."
+  },
+  {
+    "id": "c059",
+    "name": "comment between label and keyword",
+    "file": "c059/main.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "PROVEN"
+  },
+  {
+    "id": "c060",
+    "name": "simple include",
+    "file": "c060/main.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c061",
+    "name": "include inside block",
+    "file": "c061/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED",
+    "knownNodeDifference": "The JavaScript loader called directly accepts this include. The native runner refuses it, and the command line tool refuses every include."
+  },
+  {
+    "id": "c062",
+    "name": "include inside statement",
+    "file": "c062/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c063",
+    "name": "include of missing file",
+    "file": "c063/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c064",
+    "name": "repeated include ignored",
+    "file": "c064/main.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c065",
+    "name": "self include ignored",
+    "file": "c065/self.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c066",
+    "name": "included file ends mid-statement",
+    "file": "c066/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED",
+    "knownNodeDifference": "The JavaScript loader called directly accepts this include. The native runner refuses it, and the command line tool refuses every include."
+  },
+  {
+    "id": "c067",
+    "name": "included file ends with open comment",
+    "file": "c067/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c068",
+    "name": "unterminated include",
+    "file": "c068/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c069",
+    "name": "$] without $[",
+    "file": "c069/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c070",
+    "name": "include with two file names",
+    "file": "c070/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c071",
+    "name": "include file name with $",
+    "file": "c071/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c072",
+    "name": "bare $x",
+    "file": "c072/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c073",
+    "name": "bare $t",
+    "file": "c073/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c074",
+    "name": "bare $$",
+    "file": "c074/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c075",
+    "name": "bare $",
+    "file": "c075/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c076",
+    "name": "bare $cc",
+    "file": "c076/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c077",
+    "name": "bare $=",
+    "file": "c077/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c078",
+    "name": "bare $.",
+    "file": "c078/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c079",
+    "name": "bare $1",
+    "file": "c079/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c080",
+    "name": "${ without $}",
+    "file": "c080/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c081",
+    "name": "$} without ${",
+    "file": "c081/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c082",
+    "name": "nested ${ ${ one $}",
+    "file": "c082/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c083",
+    "name": "balanced nested blocks",
+    "file": "c083/main.mm",
+    "book": "accept",
+    "expectedNodeDirect": true,
+    "expectedNativeDirect": true,
+    "expectedCli": "PROVEN"
+  },
+  {
+    "id": "c084",
+    "name": "$c labelled",
+    "file": "c084/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c085",
+    "name": "${ labelled",
+    "file": "c085/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c086",
+    "name": "statement without label: $a",
+    "file": "c086/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c087",
+    "name": "file ends mid statement",
+    "file": "c087/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c088",
+    "name": "undeclared symbol in $a",
+    "file": "c088/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c090",
+    "name": "two active $f for same variable",
+    "file": "c090/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c091",
+    "name": "$f typecode is a variable",
+    "file": "c091/main.mm",
+    "book": "reject",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  },
+  {
+    "id": "c092",
+    "name": "vertical tab whitespace",
+    "file": "c092/main.mm",
+    "book": "reject (book whitespace: space, tab, CR, LF, FF)",
+    "expectedNodeDirect": false,
+    "expectedNativeDirect": false,
+    "expectedCli": "UNDECIDED"
+  }
+]

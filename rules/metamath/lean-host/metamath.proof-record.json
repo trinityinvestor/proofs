@@ -1,0 +1,56 @@
+{
+  "spec": "uor/proof-record/1",
+  "lean_source": "rules/metamath/lean-host/MmSoundness.lean",
+  "lean_source_kappa": "blake3:441a0184389c08caf3cc18b8e02f095a0e6963b2705248fe5f80c0b0b9317311",
+  "statements": [
+    "checkDatabase_sound",
+    "checkTheorem_sound",
+    "question_mark_normal_never_ok",
+    "question_mark_compressed_never_ok",
+    "varsHaveActiveFloat_sound",
+    "stepStmt_essDecl_requires_active_float",
+    "stepStmt_axiomDecl_requires_active_float",
+    "stepStmt_provableDecl_requires_active_float"
+  ],
+  "lean_version": "4.32.2",
+  "exit_code": 0,
+  "axioms": {
+    "checkDatabase_sound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "checkTheorem_sound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "question_mark_normal_never_ok": [
+      "propext"
+    ],
+    "question_mark_compressed_never_ok": [
+      "propext"
+    ],
+    "varsHaveActiveFloat_sound": [
+      "propext"
+    ],
+    "stepStmt_essDecl_requires_active_float": [
+      "propext"
+    ],
+    "stepStmt_axiomDecl_requires_active_float": [
+      "propext"
+    ],
+    "stepStmt_provableDecl_requires_active_float": [
+      "propext"
+    ]
+  },
+  "about": "Lean functions checkDatabase, checkTheorem and stepStmt in rules/metamath/lean-host/UniversalKernel/MmKernel.lean",
+  "runner_gap": "The Lean proof is about the Lean functions over a list of statements. Both runners are tested, not proved. Reading the Metamath text file and computing BLAKE3 hashes are tested, not proved.",
+  "dependencies": {
+    "rules/metamath/lean-host/UniversalKernel/MmKernel.lean": "blake3:2820b9665829556d454a030ca2365bee2cf8382763a33586debd23c4fe79e846",
+    "rules/metamath/lean-host/LexLeanRuntime/Portable.lean": "blake3:f8f2a68c6233d57172b788741921820cb6291f92706dc9c1ec7dd7de89744d51",
+    "rules/metamath/lean-host/Main.lean": "blake3:d9f19eea502dfaa6a672ce18bc2fda8372d4b11c6e5ed6b3b1932970c2618ed8",
+    "rules/metamath/lean-host/lakefile.toml": "blake3:b535ac0a38372e4cda0c88dff98d488c2f23e367b029c762a777a34834ebdd03",
+    "rules/metamath/lean-host/lean-toolchain": "blake3:a97821a267801086f27c546268ed08ab29cf5a2d15de1258094c5f95ace394aa",
+    "rules/metamath/mm-lexlean/src/MmKernel.lex.tex": "blake3:53d00e4a78a3d77740bf07a25dc0f29f8ad8c262cc772e19bc63f54caa4c912f",
+    "rules/metamath/js/mm-kernel.generated.js": "blake3:f49dfdd04ee27d129d0b76f6bb8d02b34884a0475a535b3a7e7d627455603029"
+  }
+}

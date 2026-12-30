@@ -1707,4 +1707,111 @@ theorem question_mark_compressed_never_ok
 #print axioms question_mark_normal_never_ok
 #print axioms question_mark_compressed_never_ok
 
+
+/-!
+# Section 7: Well formed input rules added 30 Dec 2026 (Metamath book 4.1.1, 4.1.3)
+-/
+
+/-- Book 4.1.3: every variable in a `$e`, `$a` or `$p` statement must occur in an active `$f`. -/
+theorem varsHaveActiveFloat_sound (activeVars : NatMap Bool) (ahyps : List Hyp) :
+    ∀ (e : List Nat), varsHaveActiveFloat e activeVars ahyps = true →
+      ∀ s ∈ e, natMapHasBool activeVars s = true → hasActiveFloatForVar ahyps s = true := by
+  intro e
+  induction e with
+  | nil => intro _ s hs; cases hs
+  | cons x rest ih =>
+    intro h s hs hvar
+    unfold varsHaveActiveFloat at h
+    split at h
+    · cases h
+    · rename_i hcond
+      cases hs with
+      | head =>
+        cases hf : hasActiveFloatForVar ahyps x with
+        | true => rfl
+        | false =>
+          exfalso
+          apply hcond
+          simp [hvar, hf]
+      | tail _ hmem => exact ih h s hmem hvar
+
+theorem stepStmt_essDecl_requires_active_float
+    (consts : NatMap Bool) (frames : List Frame) (assertions : NatMap Assertion)
+    (allLabels : NatMap Bool) (checkedCnt : Nat) (lbl : Nat) (expr : List Nat) (st2 : DbState)
+    (hok : stepStmt (DbState.mk consts frames assertions allLabels checkedCnt) (Stmt.essDecl lbl expr) = DbRes.ok st2) :
+    varsHaveActiveFloat expr (collectActiveVars frames (natMapEmpty Bool)) (collectActiveHypsInOrder frames) = true := by
+  cases frames with
+  | nil => simp [stepStmt] at hok
+  | cons fr rest =>
+    cases fr with
+    | mk fvs fdvs fhyps =>
+      simp only [stepStmt] at hok
+      split at hok
+      · rename_i hcond
+        simp only [Bool.and_eq_true, Bool.not_eq_true'] at hcond
+        exact hcond.2.2.2
+      · cases hok
+
+theorem stepStmt_axiomDecl_requires_active_float
+    (consts : NatMap Bool) (frames : List Frame) (assertions : NatMap Assertion)
+    (allLabels : NatMap Bool) (checkedCnt : Nat) (lbl : Nat) (expr : List Nat) (st2 : DbState)
+    (hok : stepStmt (DbState.mk consts frames assertions allLabels checkedCnt) (Stmt.axiomDecl lbl expr) = DbRes.ok st2) :
+    varsHaveActiveFloat expr (collectActiveVars frames (natMapEmpty Bool)) (collectActiveHypsInOrder frames) = true := by
+  simp only [stepStmt] at hok
+  split at hok
+  · rename_i hcond
+    simp only [Bool.and_eq_true, Bool.not_eq_true'] at hcond
+    exact hcond.2.2.2
+  · cases hok
+
+theorem stepStmt_provableDecl_requires_active_float
+    (consts : NatMap Bool) (frames : List Frame) (assertions : NatMap Assertion)
+    (allLabels : NatMap Bool) (checkedCnt : Nat) (lbl : Nat) (expr : List Nat) (proof : ProofData) (st2 : DbState)
+    (hok : stepStmt (DbState.mk consts frames assertions allLabels checkedCnt) (Stmt.provableDecl lbl expr proof) = DbRes.ok st2) :
+    varsHaveActiveFloat expr (collectActiveVars frames (natMapEmpty Bool)) (collectActiveHypsInOrder frames) = true := by
+  simp only [stepStmt] at hok
+  split at hok
+  · rename_i hcond
+    simp only [Bool.and_eq_true, Bool.not_eq_true'] at hcond
+    exact hcond.2.2.2
+  · cases hok
+
+/-- Book 4.1.1 / 4.2.1: a label is a non-empty sequence of letters, digits, `-`, `_`, `.`. -/
+theorem isValidLabelBytes_nonempty (bs : List Nat) (h : isValidLabelBytes bs = true) : bs ≠ [] := by
+  intro hb; subst hb; simp [isValidLabelBytes] at h
+
+theorem isValidLabelBytes_all (b : Nat) (rest : List Nat) (h : isValidLabelBytes (b :: rest) = true) :
+    isLabelByte b = true ∧ allLabelBytes rest = true := by
+  simp only [isValidLabelBytes, Bool.and_eq_true] at h
+  exact h
+
+/-- `$` (ASCII 36) is never a label character. -/
+theorem label_byte_dollar_rejected : isLabelByte 36 = false := by decide
+/-- `"` (34), `/` (47), `>` (62) are not label characters. -/
+theorem label_byte_quote_rejected : isLabelByte 34 = false := by decide
+theorem label_byte_slash_rejected : isLabelByte 47 = false := by decide
+theorem label_byte_gt_rejected : isLabelByte 62 = false := by decide
+/-- Letters, digits, `-`, `.`, `_` are label characters. -/
+theorem label_bytes_allowed :
+    isLabelByte 45 = true ∧ isLabelByte 46 = true ∧ isLabelByte 95 = true ∧
+    isLabelByte 48 = true ∧ isLabelByte 57 = true ∧ isLabelByte 65 = true ∧ isLabelByte 90 = true ∧
+    isLabelByte 97 = true ∧ isLabelByte 122 = true := by decide
+/-- Book 4.2.1: `$` may not be used in a math symbol; other printable ASCII may. -/
+theorem math_symbol_dollar_rejected : isMathSymbolByte 36 = false := by decide
+theorem math_symbol_slash_allowed : isMathSymbolByte 47 = true := by decide
+
+#print axioms varsHaveActiveFloat_sound
+#print axioms stepStmt_essDecl_requires_active_float
+#print axioms stepStmt_axiomDecl_requires_active_float
+#print axioms stepStmt_provableDecl_requires_active_float
+#print axioms isValidLabelBytes_nonempty
+#print axioms isValidLabelBytes_all
+#print axioms label_byte_dollar_rejected
+#print axioms label_byte_quote_rejected
+#print axioms label_byte_slash_rejected
+#print axioms label_byte_gt_rejected
+#print axioms label_bytes_allowed
+#print axioms math_symbol_dollar_rejected
+#print axioms math_symbol_slash_allowed
+
 end UniversalKernel.MmSoundness

@@ -786,6 +786,77 @@ definition{
 }
 
 definition{
+  name: varsHaveActiveFloat,
+  parameters: [e : (List Nat), activeVars : (NatMap Bool), ahyps : (List Hyp)],
+  result: Bool,
+  body: (match e
+    | List.nil => true
+    | List.cons s rest => (if ((natMapHasBool activeVars s) && (not (hasActiveFloatForVar ahyps s))) then false else (varsHaveActiveFloat rest activeVars ahyps))),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: isLabelByte,
+  parameters: [b : Nat],
+  result: Bool,
+  body: (((48 <=? b) && (b <=? 57)) || (((65 <=? b) && (b <=? 90)) || (((97 <=? b) && (b <=? 122)) || ((b =? 45) || ((b =? 46) || (b =? 95)))))),
+  executable: true
+}
+
+definition{
+  name: allLabelBytes,
+  parameters: [bs : (List Nat)],
+  result: Bool,
+  body: (match bs
+    | List.nil => true
+    | List.cons b rest => ((isLabelByte b) && (allLabelBytes rest))),
+  executable: true,
+  recursive_argument: bs
+}
+
+definition{
+  name: isValidLabelBytes,
+  parameters: [bs : (List Nat)],
+  result: Bool,
+  body: (match bs
+    | List.nil => false
+    | List.cons b rest => ((isLabelByte b) && (allLabelBytes rest))),
+  executable: true,
+  recursive_argument: bs
+}
+
+definition{
+  name: isMathSymbolByte,
+  parameters: [b : Nat],
+  result: Bool,
+  body: (((33 <=? b) && (b <=? 126)) && (not (b =? 36))),
+  executable: true
+}
+
+definition{
+  name: allMathSymbolBytes,
+  parameters: [bs : (List Nat)],
+  result: Bool,
+  body: (match bs
+    | List.nil => true
+    | List.cons b rest => ((isMathSymbolByte b) && (allMathSymbolBytes rest))),
+  executable: true,
+  recursive_argument: bs
+}
+
+definition{
+  name: isValidMathSymbolBytes,
+  parameters: [bs : (List Nat)],
+  result: Bool,
+  body: (match bs
+    | List.nil => false
+    | List.cons b rest => ((isMathSymbolByte b) && (allMathSymbolBytes rest))),
+  executable: true,
+  recursive_argument: bs
+}
+
+definition{
   name: addConsts,
   parameters: [syms : (List Nat), consts : (NatMap Bool), activeVars : (NatMap Bool)],
   result: (Option (NatMap Bool)),
@@ -878,16 +949,16 @@ definition{
         | List.nil => (ctor DbRes.err 11 checkedCnt)
         | List.cons fr rest => (match fr
           | Frame.mk fvs fdvs fhyps => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
-            (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && (isValidExpr expr consts av))) then (ctor DbRes.ok (ctor DbState.mk consts (cons (ctor Frame.mk fvs fdvs (cons (ctor Hyp.ess lbl expr) fhyps)) rest) assertions (natMapSet [Bool] allLabels lbl true) checkedCnt)) else (ctor DbRes.err 11 checkedCnt)))))
+            (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && ((isValidExpr expr consts av) && (varsHaveActiveFloat expr av (collectActiveHypsInOrder frames))))) then (ctor DbRes.ok (ctor DbState.mk consts (cons (ctor Frame.mk fvs fdvs (cons (ctor Hyp.ess lbl expr) fhyps)) rest) assertions (natMapSet [Bool] allLabels lbl true) checkedCnt)) else (ctor DbRes.err 11 checkedCnt)))))
       | Stmt.axiomDecl lbl expr => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
-        (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && (isValidExpr expr consts av))) then (let ahyps : (List Hyp) := (collectActiveHypsInOrder frames);
+        (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && ((isValidExpr expr consts av) && (varsHaveActiveFloat expr av (collectActiveHypsInOrder frames))))) then (let ahyps : (List Hyp) := (collectActiveHypsInOrder frames);
           (let needed : (NatMap Bool) := (markEssVars ahyps av (markExprVars expr av (natMapEmpty [Bool])));
             (let mhyps : (List Hyp) := (filterMandHyps ahyps needed);
               (let mdvs : (List DvPair) := (filterMandDvs (collectActiveDvsList frames) needed);
                 (let a : Assertion := (ctor Assertion.mk true lbl expr mhyps mdvs);
                   (ctor DbRes.ok (ctor DbState.mk consts frames (natMapSet [Assertion] assertions lbl a) (natMapSet [Bool] allLabels lbl true) checkedCnt))))))) else (ctor DbRes.err 11 checkedCnt)))
       | Stmt.provableDecl lbl expr proof => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
-        (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && (isValidExpr expr consts av))) then (let ahyps : (List Hyp) := (collectActiveHypsInOrder frames);
+        (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && ((isValidExpr expr consts av) && (varsHaveActiveFloat expr av (collectActiveHypsInOrder frames))))) then (let ahyps : (List Hyp) := (collectActiveHypsInOrder frames);
           (let needed : (NatMap Bool) := (markEssVars ahyps av (markExprVars expr av (natMapEmpty [Bool])));
             (let mhyps : (List Hyp) := (filterMandHyps ahyps needed);
               (let mdvs : (List DvPair) := (filterMandDvs (collectActiveDvsList frames) needed);

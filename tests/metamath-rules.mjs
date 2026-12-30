@@ -130,7 +130,7 @@ try {
   delete env.UOR_MM_RUNNER;
   for (const c of cases) {
     const file = path.join(DIR, c.file);
-    const r = spawnSync(process.execPath, [path.join(ROOT, "bin", "proofs.mjs"), file, "--json"], { cwd: ROOT, env, encoding: "utf8" });
+    const r = spawnSync(process.execPath, [path.join(ROOT, "bin", "proofs.mjs"), file, "--json", "--node"], { cwd: ROOT, env, encoding: "utf8" });
     let out = null;
     try { out = JSON.parse(r.stdout); } catch {}
     const loader = checkMmFile(file);

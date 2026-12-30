@@ -18,7 +18,7 @@ const EXAMPLES = [
   { id: "unsat_first", args: ["examples/unsat-3var.uor.json"], repeat: 1 },
   { id: "unsat_second", args: ["examples/unsat-3var.uor.json"], repeat: 2 },
   { id: "sat_cex", args: ["examples/sat-3var-cex.uor.json"], repeat: 1 },
-  { id: "mm_demo", args: ["examples/demo-id.mm"], repeat: 1 },
+  { id: "mm_demo", args: ["examples/demo-id.mm", "--node"], repeat: 1 },
 ];
 
 function runExample(ex) {

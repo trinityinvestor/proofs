@@ -64,7 +64,8 @@ function loadTokens(file, included, depth = 0) {
     const t = toks[i];
     if (inComment) {
       if (t === "$)") inComment = false;
-      else if (t === "$(") throw new LoaderError("nested comment $(");
+      else if (t.includes("$(")) throw new LoaderError("nested comment $(");
+      else if (t.includes("$)")) throw new LoaderError("comment end $) inside a token");
     } else if (t === "$(") {
       inComment = true;
     } else if (t === "$)") {

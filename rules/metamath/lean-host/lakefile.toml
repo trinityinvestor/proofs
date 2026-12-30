@@ -1,6 +1,7 @@
 name = "mm_host"
 version = "0.1.0"
 defaultTargets = ["MmSoundness", "mm-runner"]
+moreLeanArgs = ["-M", "5000"]
 
 [[lean_lib]]
 name = "LexLeanRuntime"

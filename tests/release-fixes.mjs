@@ -250,8 +250,8 @@ try {
   // ---------- 4. Metamath with Node.js only ----------
   {
     const h9 = freshHome("h9");
-    const mm = cli(["examples/demo-id.mm", "--no-cache"], h9, { PATH: path.dirname(process.execPath), UOR_MM_RUNNER: "" });
-    ok(mm.json && mm.json.verdict === "PROVEN" && mm.json.label === "tested", "4a demo-id.mm PROVEN with Node.js only, label tested", JSON.stringify(mm.json) + mm.stderr);
+    const mm = cli(["examples/demo-id.mm", "--no-cache", "--node"], h9, { PATH: path.dirname(process.execPath), UOR_MM_RUNNER: "" });
+    ok(mm.json && mm.json.verdict === "PROVEN" && mm.json.label === "rule proved, runner tested", "4a demo-id.mm PROVEN with Node.js only, label rule proved, runner tested", JSON.stringify(mm.json) + mm.stderr);
   }
 
   // ---------- 5. README ----------
