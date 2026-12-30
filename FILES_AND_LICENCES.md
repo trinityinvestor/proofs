@@ -52,11 +52,100 @@ Every file in this release is listed below with its origin and licence. No code 
 | `rules/metamath/mm-lexlean/lean-toolchain` | Lean toolchain pin for the Metamath LexLean model | Apache-2.0 OR MIT |
 | `rules/metamath/mm-lexlean/lexlean.toml` | Dated copy (2026-12-30) of Metamath LexLean project config | Apache-2.0 OR MIT |
 | `rules/metamath/mm-lexlean/src/MmKernel.lex.tex` | Dated copy (2026-12-30) of our LexLean 1.2 Metamath checker | Apache-2.0 OR MIT |
-| `rules/propositional-prism/SLOT.md` | Original plug-in slot note | Apache-2.0 OR MIT |
-| `rules/propositional-prism/adapter.mjs` | Original plug-in slot adapter | Apache-2.0 OR MIT |
+| `rules/propositional-prism/SLOT.md` | Original (this release); describes the everyday logic proof tool | Apache-2.0 OR MIT |
+| `rules/propositional-prism/adapter.mjs` | From the everyday logic proof tool plug in; runs the compiled checker | Apache-2.0 OR MIT |
+| `rules/propositional-prism/examples/proven.uor.json` | From the everyday logic proof tool; example bundle | Apache-2.0 OR MIT |
+| `rules/propositional-prism/examples/refuted.uor.json` | From the everyday logic proof tool; example bundle | Apache-2.0 OR MIT |
+| `rules/propositional-prism/examples/undecided.uor.json` | From the everyday logic proof tool; example bundle | Apache-2.0 OR MIT |
+| `rules/propositional-prism/holo-reader.mjs` | From the everyday logic proof tool; reads the checker file and runs the compiled checker | Apache-2.0 OR MIT |
+| `rules/propositional-prism/object-form.mjs` | From the everyday logic proof tool; encodes the checker record | Apache-2.0 OR MIT |
+| `rules/propositional-prism/proof-tool-prism.holo` | Built with prism-code 0.12.0 from rules/propositional-prism/source, with the browser page removed by remove-page.mjs; holds the compiled checker and the LexLean sources | Apache-2.0 OR MIT |
+| `rules/propositional-prism/remove-page.mjs` | Original (this release); writes the checker file from the full build without the browser page | Apache-2.0 OR MIT |
+| `rules/propositional-prism/rules-intuitionistic-heyting.txt` | From the everyday logic proof tool; intuitionistic propositional rules | Apache-2.0 OR MIT |
+| `rules/propositional-prism/rules-prop-classical.txt` | From the everyday logic proof tool; classical propositional rules | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/AGENTS.md` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/CONFORMANCE.md` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/REBUILD.md` | Original (this release); rebuild steps for the everyday logic proof tool | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/VERIFICATION.md` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/DESIGN.md` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/design/theme.json` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/lake-manifest.json` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/lakefile.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-component-kind.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-component.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-concern.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-edge-kind.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-edge.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-model-kind.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-stakeholder.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-standard-reference.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-text-application-model.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-view-class.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-view.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-viewpoint-class.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/arch-viewpoint.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/holo-flat-validation-input.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/holo-normalized-model.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/holo-standards-profile.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/prism-bounded-byte-buffer.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/prism-browser-system-model.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/prism-production-system-model.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/entries/prism-unicode-text-codec.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/language/prism.arch/lexicon.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/lean-toolchain` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/lexlean.lock` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/lexlean.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/prismpm.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/session.json` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/App.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/Codec.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/Descriptor.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/Foundation/Bytes.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/Foundation/View/Text/V1/Model.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/Kappa.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/PropLogic.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/StepVerify.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/src/Verdict.lex.tex` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/view/app.js` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/view/blake3-page.js` | Copied from prism-code 0.12.0 src/blake3.mjs, exports removed; rebuild source of the everyday logic proof tool | MIT |
+| `rules/propositional-prism/source/app/view/index.html` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/app/view/supplied-checker.js` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/features/suites/README.md` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/features/suites/app.feature` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/model/authorities.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/model/ids.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/model/ledger.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/prism.project` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/prism.toml` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/template-contract.json` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/propositional-prism/source/template.lock` | Rebuild source of the everyday logic proof tool, copied unchanged | Apache-2.0 OR MIT |
+| `rules/sat/SLOT.md` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/adapter.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/build.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/build.sh` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/check.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/cli.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/examples/pigeonhole.blrat` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/pigeonhole.cnf` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/pigeonhole.lrat` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/pigeonhole1.cnf` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/pigeonhole1.lrat` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/satisfiable.cnf` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/satisfiable.model` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/tiny.blrat` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/tiny.cnf` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/tiny.lrat` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/wrong.lrat` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/examples/wrong.model` | Original example generated by rules/sat/generate.mjs | Apache-2.0 OR MIT |
+| `rules/sat/generate.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/lean/Axioms.lean` | Original SAT runner or theorem check using the Lean 4 standard library | Apache-2.0 OR MIT |
+| `rules/sat/lean/LratRunner.lean` | Original SAT runner or theorem check using the Lean 4 standard library | Apache-2.0 OR MIT |
+| `rules/sat/lean/lean-toolchain` | Original SAT plug in | Apache-2.0 OR MIT |
+| `rules/sat/toolchain.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
 | `scripts/audit-lean.mjs` | Original (this release) | Apache-2.0 OR MIT |
 | `scripts/build-metamath-native.mjs` | Original (this release); builds the optional native Metamath runner | Apache-2.0 OR MIT |
 | `scripts/check-planted-defect.mjs` | Original (this release) | Apache-2.0 OR MIT |
+| `scripts/check-proof-tool-source.mjs` | Original (this release); checks the checker file against the shipped source | Apache-2.0 OR MIT |
 | `scripts/compute-root-kappa.mjs` | Original (this release) | Apache-2.0 OR MIT |
 | `scripts/generate-metamath-js.mjs` | Original (this release); prints the JavaScript Metamath checker with the LexLean compiler | Apache-2.0 OR MIT |
 | `scripts/proof-record.mjs` | Original (this release) | Apache-2.0 OR MIT |
@@ -172,5 +261,8 @@ Every file in this release is listed below with its origin and licence. No code 
 | `tests/metamath-rules/labels-invalid-theorem.mm` | Original (this release); Metamath regression file | Apache-2.0 OR MIT |
 | `tests/metamath-rules/labels-valid-characters.mm` | Original (this release); Metamath regression file | Apache-2.0 OR MIT |
 | `tests/metamath-rules/valid-base.mm` | Original (this release); Metamath regression file | Apache-2.0 OR MIT |
+| `tests/propositional-prism.mjs` | From the everyday logic proof tool plug in; tests for the everyday logic proof tool | Apache-2.0 OR MIT |
 | `tests/release-fixes.mjs` | Original (this release) | Apache-2.0 OR MIT |
+| `tests/sat-mutations.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
+| `tests/sat.mjs` | Original SAT plug in | Apache-2.0 OR MIT |
 | `tests/verify-release.mjs` | Original (this release) | Apache-2.0 OR MIT |

@@ -1,0 +1,418 @@
+\begin{lexlean}{App}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.View.Text.V1.Model}
+\importmodule{PropLogic}
+\importmodule{Verdict}
+\importmodule{Codec}
+\importmodule{Descriptor}
+\importmodule{StepVerify}
+\importmodule{Kappa}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: usageRefusal,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "use ask <claim> or convert <mm|lean|lex|lean-proof|mm-proof|lex-proof> <item>" : Bytes)
+}
+
+definition{
+  name: convertRefusal,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "Cannot convert this item because this tool can't read it in a supported format." : Bytes)
+}
+
+definition{
+  name: requestTooLargeAnswer,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "UNDECIDED\nThis could not be settled because the request exceeds the 16384 byte limit. Shorten the input and check again." : Bytes)
+}
+
+definition{
+  name: checkerNotListedAnswer,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "UNDECIDED\nThe tool did not run the checker supplied with this input because that checker is not on your accepted list. This answer does not say whether your claim is true or false." : Bytes)
+}
+
+definition{
+  name: rulesNotListedAnswer,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "UNDECIDED\nThis input uses rules that are not on your accepted list. This answer does not say whether your claim is true or false." : Bytes)
+}
+
+definition{
+  name: badDescriptorAnswer,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "UNDECIDED\nThe tool could not read the saved object you supplied. This answer does not say whether your claim is true or false." : Bytes)
+}
+
+definition{
+  name: unboundVerifiableAnswer,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "UNDECIDED\nThe supplied claim or proof does not match the saved object. This answer does not say whether your claim is true or false." : Bytes)
+}
+
+definition{
+  name: technicalExplanation,
+  parameters: [technical : Bytes],
+  result: Bytes,
+  body: (if (Codec::startsWithAt technical 0 (prim utf8_encode "PROVEN\n" : Bytes)) then (Codec::sliceRest technical 7) else (if (Codec::startsWithAt technical 0 (prim utf8_encode "REFUTED\n" : Bytes)) then (Codec::sliceRest technical 8) else (Codec::sliceRest technical 10)))
+}
+
+definition{
+  name: withTechnicalDetails,
+  parameters: [details : Bytes, technical : Bytes],
+  result: Bytes,
+  body: (prim append details (prim append (prim utf8_encode "\nTechnical explanation: " : Bytes) (technicalExplanation technical) : Bytes) : Bytes)
+}
+
+definition{
+  name: checkerNotListedAnswerDetails,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (checkerNotListedAnswer) (prim utf8_encode "\n\nDetails\nVerdict: UNDECIDED\nTechnical explanation: This could not be settled because the checker is not on your accepted list, and the carried checker is never run. Use an object bound to an accepted checker and check again." : Bytes) : Bytes)
+}
+
+definition{
+  name: rulesNotListedAnswerDetails,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (rulesNotListedAnswer) (prim utf8_encode "\n\nDetails\nVerdict: UNDECIDED\nTechnical explanation: This could not be settled because the rule set is not on your accepted list, so derivability under those rules does not establish truth here. Use an accepted rule set and check again." : Bytes) : Bytes)
+}
+
+definition{
+  name: badDescriptorAnswerDetails,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (badDescriptorAnswer) (prim utf8_encode "\n\nDetails\nVerdict: UNDECIDED\nTechnical explanation: This could not be settled because the descriptor bytes are malformed, padded, duplicated, or out of canonical order. Supply a canonical object and check again." : Bytes) : Bytes)
+}
+
+definition{
+  name: unboundVerifiableAnswerDetails,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (unboundVerifiableAnswer) (prim utf8_encode "\n\nDetails\nVerdict: UNDECIDED\nTechnical explanation: This could not be settled because the supplied claim or proof content address does not match the verifiable wrapper." : Bytes) : Bytes)
+}
+
+definition{
+  name: formatDetails,
+  parameters: [w : PropLogic::Wff, verdictNat : Nat, verifiedLive : Bool, fromDeriv : Bool, reasonNat : Nat, derivText : Bytes],
+  result: Bytes,
+  body: (let vLabel : Bytes := (if (verdictNat =? (Verdict::verdictProven)) then (prim utf8_encode "PROVEN" : Bytes) else (if (verdictNat =? (Verdict::verdictRefuted)) then (prim utf8_encode "REFUTED" : Bytes) else (prim utf8_encode "UNDECIDED" : Bytes))); (let modeLine : Bytes := (if verifiedLive then (prim utf8_encode "\nCheck mode: live verification (HK37)" : Bytes) else (prim utf8_encode "\nCheck mode: live verification" : Bytes)); (let evLine : Bytes := (if fromDeriv then (prim utf8_encode "\nProof mode: Hilbert derivation checked live" : Bytes) else (prim utf8_encode "\nProof mode: exhaustive truth table checked live" : Bytes)); (let proofInput : Bytes := (if fromDeriv then (prim append (prim utf8_encode "derivation " : Bytes) (Kappa::hexOfBytes derivText) : Bytes) else (prim utf8_encode "truth table" : Bytes)); (let objLines : Bytes := (prim append (prim append (prim append (prim utf8_encode "\nClaim object: " : Bytes) (Kappa::claimObjectHex w) : Bytes) (prim utf8_encode "\nProof input: " : Bytes) : Bytes) proofInput : Bytes); (prim append (prim append (prim append (prim append (prim append (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "\n\nDetails\nVerdict: " : Bytes) vLabel : Bytes) objLines : Bytes) (prim utf8_encode "\nSystem: classical propositional rules without quantifiers\nLean: " : Bytes) : Bytes) (Codec::printLean w) : Bytes) (prim utf8_encode "\nMetamath: " : Bytes) : Bytes) (Codec::printMm w) : Bytes) (prim utf8_encode "\nLexLean: " : Bytes) : Bytes) (Codec::printLex w) : Bytes) evLine : Bytes) modeLine : Bytes) (prim utf8_encode "\nAxioms: propext, Quot.sound (standard)" : Bytes) : Bytes))))))
+}
+
+definition{
+  name: formatUndecidedDetails,
+  parameters: [reasonNat : Nat, verifiedLive : Bool],
+  result: Bytes,
+  body: (let modeLine : Bytes := (if verifiedLive then (prim utf8_encode "\nCheck mode: live verification (HK37)" : Bytes) else (prim utf8_encode "\nCheck mode: live verification" : Bytes)); (prim append (prim append (prim utf8_encode "\n\nDetails\nVerdict: UNDECIDED\nReason: " : Bytes) (Verdict::reasonPhrase reasonNat) : Bytes) modeLine : Bytes))
+}
+
+definition{
+  name: findSubstrFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat, pat : Bytes],
+  result: (Option Nat),
+  body: (match fuel | Nat.zero => (ctor Option.none [Nat]) | Nat.succ f => (if (len <=? pos) then (ctor Option.none [Nat]) else (if (Codec::startsWithAt bs pos pat) then (ctor Option.some [Nat] pos) else (findSubstrFuel f bs (pos + 1) len pat)))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: handleAskFormula,
+  parameters: [body : Bytes, showDetails : Bool, verifiedLive : Bool],
+  result: Bytes,
+  body: (let trimmed : Bytes := (Codec::trimBytes body); (if (Codec::isKnownOutsideTheorem trimmed) then (let para : Bytes := (Verdict::formatVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonOutsideFragment) false false (Codec::emptyBytes) (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatUndecidedDetails (Verdict::reasonOutsideFragment) verifiedLive) (Verdict::technicalVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonOutsideFragment) false false (Codec::emptyBytes) (Codec::emptyBytes))) : Bytes) else para)) else (match (Codec::parseAnyWff trimmed)
+    | Option.none => (let para : Bytes := (Verdict::formatVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonParseError) false false (Codec::emptyBytes) (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatUndecidedDetails (Verdict::reasonParseError) verifiedLive) (Verdict::technicalVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonParseError) false false (Codec::emptyBytes) (Codec::emptyBytes))) : Bytes) else para))
+    | Option.some w => (let dec : PropLogic::Decision := (PropLogic::decideWff w); (let dv : Nat := (project dec verdict); (let hasProof : Nat := (if (dv =? 1) then 1 else 0); (let hasRef : Nat := (if (dv =? 2) then 1 else 0); (let inFrag : Nat := (if (dv =? 3) then 0 else 1); (let v : Nat := (Verdict::verdictGate hasProof 1 1 1 inFrag hasRef); (let claimText : Bytes := (Codec::printLean w); (let cex : Bytes := (if (v =? (Verdict::verdictRefuted)) then (Codec::formatValuationVars (project dec counterexample) (PropLogic::distinctVars w)) else (Codec::emptyBytes)); (let para : Bytes := (Verdict::formatVerdictParagraph v (project dec reason) false false claimText cex); (if showDetails then (prim append para (withTechnicalDetails (formatDetails w v verifiedLive false (project dec reason) (Codec::emptyBytes)) (Verdict::technicalVerdictParagraph v (project dec reason) false false claimText cex)) : Bytes) else para)))))))))))))
+}
+
+definition{
+  name: handleAskProofWithKappas,
+  parameters: [rest : Bytes, showDetails : Bool, verifiedLive : Bool, kappasMatch : Nat, axiomsOk : Nat, claimK : Bytes, proofK : Bytes],
+  result: Bytes,
+  body: (let len : Nat := (prim length rest : Nat); (let marker : Bytes := (prim utf8_encode " --claim " : Bytes); (match (findSubstrFuel len rest 0 len marker)
+    | Option.none => (let para : Bytes := (Verdict::formatVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonParseError) true false (Codec::emptyBytes) (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatUndecidedDetails (Verdict::reasonParseError) verifiedLive) (Verdict::technicalVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonParseError) true false (Codec::emptyBytes) (Codec::emptyBytes))) : Bytes) else para))
+    | Option.some idx => (let derivBytes : Bytes := (match (prim slice rest 0 idx : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let claimBytes : Bytes := (Codec::sliceRest rest (idx + 9)); (match (Codec::parseAnyWff claimBytes)
+      | Option.none => (let para : Bytes := (Verdict::formatVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonParseError) true false (Codec::emptyBytes) (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatUndecidedDetails (Verdict::reasonParseError) verifiedLive) (Verdict::technicalVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonParseError) true false (Codec::emptyBytes) (Codec::emptyBytes))) : Bytes) else para))
+      | Option.some claimWff => (let claimText : Bytes := (Codec::printLean claimWff); (match (Codec::parseAnyDeriv derivBytes)
+        | Option.none => (let para : Bytes := (Verdict::formatVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonProofRejected) true false claimText (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatUndecidedDetails (Verdict::reasonProofRejected) verifiedLive) (Verdict::technicalVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonProofRejected) true false claimText (Codec::emptyBytes))) : Bytes) else para))
+        | Option.some d => (if (not (PropLogic::derivHasNoHyps d)) then (let para : Bytes := (Verdict::formatVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonProofRejected) true false claimText (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatDetails claimWff (Verdict::verdictUndecided) verifiedLive true (Verdict::reasonProofRejected) (Codec::printDeriv d)) (Verdict::technicalVerdictParagraph (Verdict::verdictUndecided) (Verdict::reasonProofRejected) true false claimText (Codec::emptyBytes))) : Bytes) else para)) else (match (PropLogic::derivConcl d)
+          | PropLogic::OptWff.none => (let v : Nat := (Verdict::verdictGate 0 0 kappasMatch axiomsOk 1 0); (let para : Bytes := (Verdict::formatVerdictParagraph v (Verdict::reasonProofRejected) true false claimText (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatDetails claimWff v verifiedLive true (Verdict::reasonProofRejected) (Codec::printDeriv d)) (Verdict::technicalVerdictParagraph v (Verdict::reasonProofRejected) true false claimText (Codec::emptyBytes))) : Bytes) else para)))
+          | PropLogic::OptWff.some concl => (let matched : Nat := (if (PropLogic::wffEq concl claimWff) then 1 else 0); (let v : Nat := (Verdict::verdictGate 1 matched kappasMatch axiomsOk 1 0); (let rsn : Nat := (if (v =? (Verdict::verdictProven)) then (Verdict::reasonNone) else (if (matched =? 0) then (Verdict::reasonStatementMismatch) else (Verdict::reasonTamperedBytes))); (let para : Bytes := (Verdict::formatVerdictParagraph v rsn true false claimText (Codec::emptyBytes)); (if showDetails then (prim append para (withTechnicalDetails (formatDetails claimWff v verifiedLive true rsn (Codec::printDeriv d)) (Verdict::technicalVerdictParagraph v rsn true false claimText (Codec::emptyBytes))) : Bytes) else para)))))))))))))))
+}
+
+definition{
+  name: handleAskProof,
+  parameters: [rest : Bytes, showDetails : Bool, verifiedLive : Bool],
+  result: Bytes,
+  body: (handleAskProofWithKappas rest showDetails verifiedLive 1 1 (Codec::emptyBytes) (Codec::emptyBytes))
+}
+
+definition{
+  name: checkerDecidedOutside,
+  parameters: [ans : Bytes],
+  result: Bytes,
+  body: (if (Codec::startsWithAt ans 0 (prim utf8_encode "PROVEN\n" : Bytes)) then (prim append (prim utf8_encode "PROOF_CHECKED\nThe proof steps check. This model does not decide whether the named checker is this checker, because a checker cannot contain its own kappa. The outside command compares the named checker with the recomputed checker of this tool.\n" : Bytes) (Codec::sliceRest ans 7) : Bytes) else ans)
+}
+
+definition{
+  name: handleAskVerifiable,
+  parameters: [rest : Bytes, showDetails : Bool, verifiedLive : Bool],
+  result: Bytes,
+  body: (let len : Nat := (prim length rest : Nat); (let ckMarker : Bytes := (prim utf8_encode " --claim-kappa " : Bytes); (let pkMarker : Bytes := (prim utf8_encode " --proof-kappa " : Bytes); (let pMarker : Bytes := (prim utf8_encode " --proof " : Bytes); (match (findSubstrFuel len rest 0 len ckMarker)
+    | Option.none => (let vn : Descriptor::VerifiableNode := (Descriptor::decodeVerifiableNodeStrict (Codec::trimBytes rest)); (if (not (project vn ok)) then (if showDetails then (badDescriptorAnswerDetails) else (badDescriptorAnswer)) else (if (not (Descriptor::isAllowedChecker (project vn checkerK))) then (if showDetails then (checkerNotListedAnswerDetails) else (checkerNotListedAnswer)) else (if (not (Descriptor::isAllowedRules (project vn rulesK))) then (if showDetails then (rulesNotListedAnswerDetails) else (rulesNotListedAnswer)) else (if showDetails then (unboundVerifiableAnswerDetails) else (unboundVerifiableAnswer))))))
+    | Option.some ckIdx => (let descBytes : Bytes := (match (prim slice rest 0 ckIdx : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let vn : Descriptor::VerifiableNode := (Descriptor::decodeVerifiableNodeStrict (Codec::trimBytes descBytes)); (if (not (project vn ok)) then (if showDetails then (badDescriptorAnswerDetails) else (badDescriptorAnswer)) else (if (not (Descriptor::isAllowedChecker (project vn checkerK))) then (if showDetails then (checkerNotListedAnswerDetails) else (checkerNotListedAnswer)) else (if (not (Descriptor::isAllowedRules (project vn rulesK))) then (if showDetails then (rulesNotListedAnswerDetails) else (rulesNotListedAnswer)) else (let afterCk : Bytes := (Codec::sliceRest rest (ckIdx + 15)); (let len2 : Nat := (prim length afterCk : Nat); (match (findSubstrFuel len2 afterCk 0 len2 pkMarker)
+      | Option.none => (if showDetails then (unboundVerifiableAnswerDetails) else (unboundVerifiableAnswer))
+      | Option.some pkIdx => (let supClaimK : Bytes := (Codec::trimBytes (match (prim slice afterCk 0 pkIdx : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s)); (let afterPk : Bytes := (Codec::sliceRest afterCk (pkIdx + 15)); (let len3 : Nat := (prim length afterPk : Nat); (match (findSubstrFuel len3 afterPk 0 len3 pMarker)
+        | Option.none => (if showDetails then (unboundVerifiableAnswerDetails) else (unboundVerifiableAnswer))
+        | Option.some pIdx => (let supProofK : Bytes := (Codec::trimBytes (match (prim slice afterPk 0 pIdx : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s)); (let proofRest : Bytes := (Codec::sliceRest afterPk (pIdx + 9)); (if ((Codec::bytesEq supClaimK (project vn claimK)) && (Codec::bytesEq supProofK (project vn proofK))) then (checkerDecidedOutside (handleAskProofWithKappas proofRest showDetails verifiedLive 1 1 supClaimK supProofK)) else (if showDetails then (prim append (unboundVerifiableAnswerDetails) (prim append (prim utf8_encode "\n" : Bytes) (handleAskProofWithKappas proofRest true verifiedLive 0 1 supClaimK supProofK) : Bytes) : Bytes) else (unboundVerifiableAnswer))))))))))))))))))))))
+}
+
+definition{
+  name: handleAskFlagsFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, showDetails : Bool, verifiedLive : Bool],
+  result: Bytes,
+  body: (match fuel | Nat.zero => (handleAskFormula (Codec::sliceRest bs pos) showDetails verifiedLive) | Nat.succ f => (let p : Nat := (Codec::skipSpaces bs pos); (if (Codec::startsWithAt bs p (prim utf8_encode "--verify " : Bytes)) then (handleAskFlagsFuel f bs (p + 9) showDetails true) else (if (Codec::startsWithAt bs p (prim utf8_encode "--details " : Bytes)) then (handleAskFlagsFuel f bs (p + 10) true verifiedLive) else (if (Codec::startsWithAt bs p (prim utf8_encode "--verifiable " : Bytes)) then (handleAskVerifiable (Codec::sliceRest bs (p + 13)) showDetails verifiedLive) else (if (Codec::startsWithAt bs p (prim utf8_encode "--proof " : Bytes)) then (handleAskProof (Codec::sliceRest bs (p + 8)) showDetails verifiedLive) else (handleAskFormula (Codec::sliceRest bs p) showDetails verifiedLive))))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: printTarget,
+  parameters: [targetKind : Nat, w : PropLogic::Wff],
+  result: Bytes,
+  body: (if (targetKind =? 1) then (Codec::printMm w) else (if (targetKind =? 2) then (Codec::printLean w) else (Codec::printLex w)))
+}
+
+definition{
+  name: parseSource,
+  parameters: [srcKind : Nat, bs : Bytes],
+  result: (Option PropLogic::Wff),
+  body: (if (srcKind =? 1) then (Codec::parseMm bs) else (if (srcKind =? 2) then (Codec::parseLean bs) else (if (srcKind =? 3) then (Codec::parseLex bs) else (ctor Option.none [PropLogic::Wff]))))
+}
+
+definition{
+  name: handleConvertOrig,
+  parameters: [targetKind : Nat, bs : Bytes, pos : Nat],
+  result: Bytes,
+  body: (let p3 : Nat := (Codec::skipSpaces bs pos); (let srcKind : Nat := (if (Codec::startsWithAt bs p3 (prim utf8_encode "mm " : Bytes)) then 1 else (if (Codec::startsWithAt bs p3 (prim utf8_encode "lean " : Bytes)) then 2 else (if (Codec::startsWithAt bs p3 (prim utf8_encode "lex " : Bytes)) then 3 else 0))); (let srcLen : Nat := (if (srcKind =? 1) then 3 else (if (srcKind =? 3) then 4 else 5)); (if (srcKind =? 0) then (convertRefusal) else (let payload : Bytes := (Codec::sliceRest bs (p3 + srcLen)); (match (parseSource srcKind payload) | Option.none => (convertRefusal) | Option.some w => (printTarget targetKind w)))))))
+}
+
+definition{
+  name: handleConvertProof,
+  parameters: [proofTarget : Nat, bs : Bytes, pos : Nat],
+  result: Bytes,
+  body: (let payload : Bytes := (Codec::trimBytes (Codec::sliceRest bs pos)); (match (Codec::parseAnyDeriv payload)
+    | Option.none => (convertRefusal)
+    | Option.some d => (if (proofTarget =? 1) then (Codec::printMmProof d) else (if (proofTarget =? 2) then (Codec::printLeanProof d) else (Codec::printDeriv d)))))
+}
+
+definition{
+  name: handleConvert,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Bytes,
+  body: (let p : Nat := (Codec::skipSpaces bs pos); (if (Codec::startsWithAt bs p (prim utf8_encode "mm-proof " : Bytes)) then (handleConvertProof 1 bs (p + 9)) else (if (Codec::startsWithAt bs p (prim utf8_encode "lean-proof " : Bytes)) then (handleConvertProof 2 bs (p + 11)) else (if (Codec::startsWithAt bs p (prim utf8_encode "lex-proof " : Bytes)) then (handleConvertProof 3 bs (p + 10)) else (let targetKind : Nat := (if (Codec::startsWithAt bs p (prim utf8_encode "mm " : Bytes)) then 1 else (if (Codec::startsWithAt bs p (prim utf8_encode "lean " : Bytes)) then 2 else (if (Codec::startsWithAt bs p (prim utf8_encode "lex " : Bytes)) then 3 else 0))); (let stepLen : Nat := (if (targetKind =? 1) then 3 else (if (targetKind =? 2) then 5 else 4)); (if (targetKind =? 0) then (usageRefusal) else (let p2 : Nat := (Codec::skipSpaces bs (p + stepLen)); (if (Codec::startsWithAt bs p2 (prim utf8_encode "orig " : Bytes)) then (handleConvertOrig targetKind bs (p2 + 5)) else (let payload : Bytes := (Codec::sliceRest bs p2); (match (Codec::parseAnyWff payload) | Option.none => (convertRefusal) | Option.some w => (printTarget targetKind w))))))))))))
+}
+
+structure{
+  name: WrapperRequest,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: stage, type: Nat},
+    {name: isWrapper, type: Bool},
+    {name: details, type: Bool},
+    {name: node, type: Descriptor::VerifiableNode},
+    {name: suppliedClaimK, type: Bytes},
+    {name: suppliedProofK, type: Bytes}
+  ]
+}
+
+structure{
+  name: WrapperLocation,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: found, type: Bool}, {name: details, type: Bool}, {name: body, type: Bytes}]
+}
+
+definition{
+  name: locateWrapperFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, showDetails : Bool],
+  result: WrapperLocation,
+  body: (match fuel | Nat.zero => (record WrapperLocation {found := false, details := false, body := (Codec::emptyBytes)}) | Nat.succ f => (let p : Nat := (Codec::skipSpaces bs pos); (if (Codec::startsWithAt bs p (prim utf8_encode "--verify " : Bytes)) then (locateWrapperFuel f bs (p + 9) showDetails) else (if (Codec::startsWithAt bs p (prim utf8_encode "--details " : Bytes)) then (locateWrapperFuel f bs (p + 10) true) else (if (Codec::startsWithAt bs p (prim utf8_encode "--verifiable " : Bytes)) then (record WrapperLocation {found := true, details := showDetails, body := (Codec::sliceRest bs (p + 13))}) else (record WrapperLocation {found := false, details := false, body := (Codec::emptyBytes)})))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: parseWrapperRequest,
+  parameters: [request : Bytes],
+  result: WrapperRequest,
+  body: (let loc : WrapperLocation := (let p : Nat := (Codec::skipSpaces request 0); (if (Codec::startsWithAt request p (prim utf8_encode "ask " : Bytes)) then (locateWrapperFuel 4 request (p + 4) false) else (record WrapperLocation {found := false, details := false, body := (Codec::emptyBytes)}))); (if (not (project loc found)) then (record WrapperRequest {stage := 0, isWrapper := false, details := false, node := (Descriptor::badVerifiableNode), suppliedClaimK := (Codec::emptyBytes), suppliedProofK := (Codec::emptyBytes)}) else (let body : Bytes := (project loc body); (match (findSubstrFuel (prim length body : Nat) body 0 (prim length body : Nat) (prim utf8_encode " --claim-kappa " : Bytes)) | Option.none => (let vn : Descriptor::VerifiableNode := (Descriptor::decodeVerifiableNodeStrict (Codec::trimBytes body)); (if (not (project vn ok)) then (record WrapperRequest {stage := 1, isWrapper := true, details := (project loc details), node := vn, suppliedClaimK := (Codec::emptyBytes), suppliedProofK := (Codec::emptyBytes)}) else (record WrapperRequest {stage := 2, isWrapper := true, details := (project loc details), node := vn, suppliedClaimK := (Codec::emptyBytes), suppliedProofK := (Codec::emptyBytes)}))) | Option.some ck => (let vn : Descriptor::VerifiableNode := (Descriptor::decodeVerifiableNodeStrict (Codec::trimBytes (match (prim slice body 0 ck : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut))); (if (not (project vn ok)) then (record WrapperRequest {stage := 1, isWrapper := true, details := (project loc details), node := vn, suppliedClaimK := (Codec::emptyBytes), suppliedProofK := (Codec::emptyBytes)}) else (let afterCk : Bytes := (Codec::sliceRest body (ck + 15)); (match (findSubstrFuel (prim length afterCk : Nat) afterCk 0 (prim length afterCk : Nat) (prim utf8_encode " --proof-kappa " : Bytes)) | Option.none => (record WrapperRequest {stage := 4, isWrapper := true, details := (project loc details), node := vn, suppliedClaimK := (Codec::trimBytes afterCk), suppliedProofK := (Codec::emptyBytes)}) | Option.some pk => (let afterPk : Bytes := (Codec::sliceRest afterCk (pk + 15)); (let sc : Bytes := (Codec::trimBytes (match (prim slice afterCk 0 pk : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut)); (match (findSubstrFuel (prim length afterPk : Nat) afterPk 0 (prim length afterPk : Nat) (prim utf8_encode " --proof " : Bytes)) | Option.none => (record WrapperRequest {stage := 4, isWrapper := true, details := (project loc details), node := vn, suppliedClaimK := sc, suppliedProofK := (Codec::trimBytes afterPk)}) | Option.some pp => (let sp : Bytes := (Codec::trimBytes (match (prim slice afterPk 0 pp : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut)); (record WrapperRequest {stage := 3, isWrapper := true, details := (project loc details), node := vn, suppliedClaimK := sc, suppliedProofK := sp})))))))))))))
+}
+
+definition{
+  name: wrapperBindingCode,
+  parameters: [wrapperClaim : Bytes, suppliedClaim : Bytes, actualClaimK : Bytes, wrapperProof : Bytes, suppliedProof : Bytes, actualProofK : Bytes],
+  result: Nat,
+  body: (if (not ((Descriptor::isValidKappa actualClaimK) && (Descriptor::isValidKappa actualProofK))) then 5 else (if (not (Codec::bytesEq wrapperClaim actualClaimK)) then 1 else (if (not (Codec::bytesEq suppliedClaim actualClaimK)) then 2 else (if (not (Codec::bytesEq wrapperProof actualProofK)) then 3 else (if (not (Codec::bytesEq suppliedProof actualProofK)) then 4 else 0)))))
+}
+
+definition{
+  name: wrapperVerdict,
+  parameters: [binding : Nat, checkedAnswer : Bytes],
+  result: Bytes,
+  body: (if (not (binding =? 0)) then (prim utf8_encode "UNDECIDED" : Bytes) else (if (Codec::startsWithAt checkedAnswer 0 (prim utf8_encode "PROOF_CHECKED\n" : Bytes)) then (prim utf8_encode "PROVEN" : Bytes) else (if (Codec::startsWithAt checkedAnswer 0 (prim utf8_encode "REFUTED\n" : Bytes)) then (prim utf8_encode "REFUTED" : Bytes) else (prim utf8_encode "UNDECIDED" : Bytes))))
+}
+
+definition{
+  name: wrapperLiveFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, live : Bool],
+  result: Bool,
+  body: (match fuel | Nat.zero => false | Nat.succ f => (let p : Nat := (Codec::skipSpaces bs pos); (if (Codec::startsWithAt bs p (prim utf8_encode "--verify " : Bytes)) then (wrapperLiveFuel f bs (p + 9) true) else (if (Codec::startsWithAt bs p (prim utf8_encode "--details " : Bytes)) then (wrapperLiveFuel f bs (p + 10) live) else (if (Codec::startsWithAt bs p (prim utf8_encode "--verifiable " : Bytes)) then live else false))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: handleFinishWrapper,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (if ((prim length rest : Nat) <? 288) then (prim utf8_encode "UNDECIDED\nRefused: the wrapper verification request is incomplete." : Bytes) else (if ((Codec::startsWithAt rest 71 (prim utf8_encode " " : Bytes)) && ((Codec::startsWithAt rest 143 (prim utf8_encode " " : Bytes)) && ((Codec::startsWithAt rest 215 (prim utf8_encode " " : Bytes)) && (Codec::startsWithAt rest 287 (prim utf8_encode " " : Bytes))))) then (if ((prim length rest : Nat) <? 288) then (prim utf8_encode "UNDECIDED\nRefused: the wrapper verification request is incomplete." : Bytes) else (if (16384 <? (prim length (Codec::sliceRest rest 288) : Nat)) then (requestTooLargeAnswer) else (let actualClaimK : Bytes := (match (prim slice rest 0 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut); (let actualProofK : Bytes := (match (prim slice rest 72 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut); (let runningK : Bytes := (match (prim slice rest 144 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut); (let runningRulesK : Bytes := (match (prim slice rest 216 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut); (let original : Bytes := (Codec::sliceRest rest 288); (let wr : WrapperRequest := (parseWrapperRequest original); (let loc : WrapperLocation := (let p : Nat := (Codec::skipSpaces original 0); (if (Codec::startsWithAt original p (prim utf8_encode "ask " : Bytes)) then (locateWrapperFuel 4 original (p + 4) false) else (record WrapperLocation {found := false, details := false, body := (Codec::emptyBytes)}))); (if (not (project wr isWrapper)) then (prim utf8_encode "UNDECIDED\nRefused: the request is not a verifiable wrapper." : Bytes) else (if ((project wr stage) =? 1) then (handleAskVerifiable (project loc body) (project wr details) false) else (let vn : Descriptor::VerifiableNode := (project wr node); (let showDetails : Bool := (project wr details); (let sc : Bytes := (project wr suppliedClaimK); (let sp : Bytes := (project wr suppliedProofK); (let nclaim : Bytes := (project vn claimK); (let nproof : Bytes := (project vn proofK); (let checkedAnswer : Bytes := (handleAskVerifiable (project loc body) showDetails (wrapperLiveFuel 4 original ((Codec::skipSpaces original 0) + 4) false)); (let checkerReason : Bytes := (if (not (StepVerify::sameRunningChecker (project vn checkerK) runningK)) then (prim append (prim utf8_encode "Refused: named checker " : Bytes) (prim append (project vn checkerK) (prim append (prim utf8_encode " is not this checker " : Bytes) (prim append runningK (prim utf8_encode ".\n" : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) else (Codec::emptyBytes)); (let rulesReason : Bytes := (if (not ((Codec::bytesEq (project vn rulesK) runningRulesK) && (Codec::bytesEq runningRulesK (Descriptor::acceptedRulesKappa)))) then (prim append (prim utf8_encode "Refused: wrapper rules kappa " : Bytes) (prim append (project vn rulesK) (prim append (prim utf8_encode " is not the recomputed kappa " : Bytes) (prim append runningRulesK (prim utf8_encode ".\n" : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) else (Codec::emptyBytes)); (let contentReason : Bytes := (if ((Descriptor::isValidKappa actualClaimK) && (Descriptor::isValidKappa actualProofK)) then (prim append (if (not (Codec::bytesEq nclaim actualClaimK)) then (prim append (prim utf8_encode "Refused: wrapper claim kappa " : Bytes) (prim append nclaim (prim append (prim utf8_encode " is not the recomputed kappa " : Bytes) (prim append actualClaimK (prim utf8_encode ".\n" : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) else (Codec::emptyBytes)) (prim append (if (not (Codec::bytesEq sc actualClaimK)) then (prim append (prim utf8_encode "Refused: supplied --claim-kappa " : Bytes) (prim append sc (prim append (prim utf8_encode " is not the recomputed kappa " : Bytes) (prim append actualClaimK (prim utf8_encode ".\n" : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) else (Codec::emptyBytes)) (prim append (if (not (Codec::bytesEq nproof actualProofK)) then (prim append (prim utf8_encode "Refused: wrapper proof kappa " : Bytes) (prim append nproof (prim append (prim utf8_encode " is not the recomputed kappa " : Bytes) (prim append actualProofK (prim utf8_encode ".\n" : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) else (Codec::emptyBytes)) (prim append (if (not (Codec::bytesEq sp actualProofK)) then (prim append (prim utf8_encode "Refused: supplied --proof-kappa " : Bytes) (prim append sp (prim append (prim utf8_encode " is not the recomputed kappa " : Bytes) (prim append actualProofK (prim utf8_encode ".\n" : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) else (Codec::emptyBytes)) (Codec::emptyBytes) : Bytes) : Bytes) : Bytes) : Bytes) else (prim utf8_encode "Refused: the claim or proof could not be read, so its canonical bytes could not be recomputed.\n" : Bytes)); (let binding : Nat := (if (((prim length (prim append checkerReason (prim append rulesReason contentReason : Bytes) : Bytes) : Nat) =? 0) && ((wrapperBindingCode nclaim sc actualClaimK nproof sp actualProofK) =? 0)) then 0 else 5); (let allReasons : Bytes := (prim append checkerReason (prim append rulesReason contentReason : Bytes) : Bytes); (if ((prim length allReasons : Nat) =? 0) then (if (Codec::bytesEq (wrapperVerdict binding checkedAnswer) (prim utf8_encode "PROVEN" : Bytes)) then (prim append (prim utf8_encode "PROVEN\nThe wrapper names the recomputed claim and proof kappas and this checker.\n" : Bytes) (Codec::sliceRest checkedAnswer 244) : Bytes) else (if (Codec::startsWithAt checkedAnswer 0 (prim utf8_encode "UNDECIDED\n" : Bytes)) then checkedAnswer else (if (Codec::startsWithAt checkedAnswer 0 (prim utf8_encode "REFUTED\n" : Bytes)) then checkedAnswer else (prim utf8_encode "UNDECIDED\nThe verifiable wrapper was refused." : Bytes)))) else (if showDetails then (prim append (prim utf8_encode "UNDECIDED\nThe verifiable wrapper was refused because its named kappas do not match the recomputed values. This answer does not say whether your claim is true or false.\n\nDetails\nVerdict: UNDECIDED\n" : Bytes) allReasons : Bytes) else (prim append (prim utf8_encode "UNDECIDED\nThe verifiable wrapper was refused. " : Bytes) (prim append allReasons (prim utf8_encode " This answer does not say whether your claim is true or false." : Bytes) : Bytes) : Bytes)))))))))))))))))))))))))) else (prim utf8_encode "UNDECIDED\nRefused: the wrapper verification request is incomplete." : Bytes)))
+}
+
+definition{
+  name: handleIsWrapper,
+  parameters: [request : Bytes],
+  result: Bytes,
+  body: (if (project (parseWrapperRequest request) isWrapper) then (prim utf8_encode "WRAPPER" : Bytes) else (prim utf8_encode "PLAIN" : Bytes))
+}
+
+definition{
+  name: wrapperBindingConsistent,
+  parameters: [wc : Bytes, sc : Bytes, ac : Bytes, wp : Bytes, sp : Bytes, ap : Bytes],
+  result: Bool,
+  body: (let allMatch : Bool := (((Descriptor::isValidKappa ac) && (Descriptor::isValidKappa ap)) && (((Codec::bytesEq wc ac) && (Codec::bytesEq sc ac)) && ((Codec::bytesEq wp ap) && (Codec::bytesEq sp ap)))); (if ((wrapperBindingCode wc sc ac wp sp ap) =? 0) then allMatch else (not allMatch)))
+}
+
+theorem{
+  name: wrapper_binding_is_exact,
+  parameters: [],
+  statement: ((((wrapperBindingCode (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes)) =? 0) && (((wrapperBindingCode (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes)) =? 1) && (((wrapperBindingCode (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes)) =? 2) && (((wrapperBindingCode (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes)) =? 3) && (((wrapperBindingCode (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes)) =? 4) && (not ((wrapperBindingCode (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" : Bytes) (prim utf8_encode "" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes) (prim utf8_encode "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" : Bytes)) =? 0))))))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: wrapperVerdictConsistent,
+  parameters: [binding : Nat, checkedAnswer : Bytes],
+  result: Bool,
+  body: (if (binding =? 0) then true else (Codec::bytesEq (wrapperVerdict binding checkedAnswer) (prim utf8_encode "UNDECIDED" : Bytes)))
+}
+
+theorem{
+  name: wrapper_verdict_requires_binding,
+  parameters: [],
+  statement: (((Codec::bytesEq (wrapperVerdict 1 (prim utf8_encode "PROOF_CHECKED\n" : Bytes)) (prim utf8_encode "UNDECIDED" : Bytes)) && ((Codec::bytesEq (wrapperVerdict 5 (prim utf8_encode "PROOF_CHECKED\n" : Bytes)) (prim utf8_encode "UNDECIDED" : Bytes)) && ((Codec::bytesEq (wrapperVerdict 0 (prim utf8_encode "PROOF_CHECKED\n" : Bytes)) (prim utf8_encode "PROVEN" : Bytes)) && (Codec::bytesEq (wrapperVerdict 0 (prim utf8_encode "UNDECIDED\n" : Bytes)) (prim utf8_encode "UNDECIDED" : Bytes))))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: handlePluginProof,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let n : Codec::ParseNatRes := (Codec::parseNatFuel 5 rest 0 5 0 false); (if (((not ((Codec::byteAt rest 5) =? 32)) || (not (project n ok))) || ((not ((project n nextPos) =? 5)) || ((prim length rest : Nat) <? ((project n val) + 6)))) then (prim utf8_encode "UNDECIDED\nRefused: the plug in proof request is malformed." : Bytes) else (let claim : Bytes := (match (prim slice rest 6 (project n val) : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some cut => cut); (let proof : Bytes := (Codec::sliceRest rest ((project n val) + 6)); (match (findSubstrFuel (prim length proof : Nat) proof 0 (prim length proof : Nat) (prim utf8_encode " --claim " : Bytes)) | Option.some idx => (prim utf8_encode "UNDECIDED\nRefused: the plug in proof request is malformed." : Bytes) | Option.none => (handleAskProof (prim append proof (prim append (prim utf8_encode " --claim " : Bytes) claim : Bytes) : Bytes) true false))))))
+}
+
+definition{
+  name: dispatch,
+  parameters: [request : Bytes],
+  result: Bytes,
+  body: (if (Codec::startsWithAt request 0 (prim utf8_encode "plugin-truth " : Bytes)) then (if (16384 <? (prim length request : Nat)) then (requestTooLargeAnswer) else (handleAskFormula (Codec::sliceRest request 13) true false)) else (if (Codec::startsWithAt request 0 (prim utf8_encode "plugin-proof " : Bytes)) then (if (16384 <? (prim length request : Nat)) then (requestTooLargeAnswer) else (handlePluginProof (Codec::sliceRest request 13))) else (if (Codec::startsWithAt request 0 (prim utf8_encode "finish-wrapper " : Bytes)) then (handleFinishWrapper (Codec::sliceRest request 15)) else (if (Codec::startsWithAt request 0 (prim utf8_encode "is-wrapper " : Bytes)) then (if (16384 <? (prim length (Codec::sliceRest request 11) : Nat)) then (requestTooLargeAnswer) else (handleIsWrapper (Codec::sliceRest request 11))) else (if (16384 <? (prim length request : Nat)) then (requestTooLargeAnswer) else (let p : Nat := (Codec::skipSpaces request 0); (if (Codec::startsWithAt request p (prim utf8_encode "ask " : Bytes)) then (handleAskFlagsFuel 4 request (p + 4) false false) else (if (Codec::startsWithAt request p (prim utf8_encode "convert " : Bytes)) then (handleConvert request (p + 8)) else (if (Codec::startsWithAt request p (prim utf8_encode "step " : Bytes)) then (StepVerify::handleStep (Codec::sliceRest request (p + 5))) else (usageRefusal))))))))))
+}
+
+theorem{
+  name: orig_garbage_refused,
+  parameters: [],
+  statement: ((dispatch (prim utf8_encode "convert mm orig mm NOT_A_FORMULA" : Bytes)) = (convertRefusal)),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: orig_rocq_refused,
+  parameters: [],
+  statement: ((dispatch (prim utf8_encode "convert mm orig rocq (p -> q)" : Bytes)) = (convertRefusal)),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: application,
+  parameters: [],
+  result: Foundation.View.Text.V1.Model::TextApplication,
+  body: (record Foundation.View.Text.V1.Model::TextApplication {profile := "prismpm/text-application/1", name := "proof-tool-prism", cargoName := "prism-proof-tool-prism", cargoVersion := "0.1.0", cargoDescription := "Unified propositional proof checker and reversible converter written in LexLean.", cargoRepository := "", cargoHomepage := "", libraryRoots := (cons "PrismProofToolPrism.App.dispatch" (nil String)),
+    acceptanceVectors := (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "help" : Bytes),
+      response := (prim utf8_encode "use ask <claim> or convert <mm|lean|lex|lean-proof|mm-proof|lex-proof> <item>" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "ask p -> p" : Bytes),
+      response := (prim utf8_encode "PROVEN\nThis is always true. The tool tried every combination of true and false, and all of them made it true." : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "ask (p -> q)" : Bytes),
+      response := (prim utf8_encode "REFUTED\nThis is not always true. One case makes it false: p is true, q is false." : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "ask Nat.avg_comm" : Bytes),
+      response := (prim utf8_encode "UNDECIDED\nThis tool can't check arithmetic or this notation yet, so this answer does not say whether your claim is true or false. Try a basic logic formula such as p → p." : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert mm (p → (q → p))" : Bytes),
+      response := (prim utf8_encode "( ph -> ( ps -> ph ) )" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert lean ( ph -> ps )" : Bytes),
+      response := (prim utf8_encode "(p → q)" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert lex ( ph -> ps )" : Bytes),
+      response := (prim utf8_encode "(imp p q)" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert mm orig mm ( ph -> ps )" : Bytes),
+      response := (prim utf8_encode "( ph -> ps )" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert lean-proof (mp (hyp 1 q) (mp (hyp 0 p) (hyp 2 (imp p (imp q r)))))" : Bytes),
+      response := (prim utf8_encode "(dict_wi_mp (h1 : q) (dict_wi_mp (h0 : p) (h2 : (p → (q → r)))))" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert mm-proof (mp (hyp 1 q) (mp (hyp 0 p) (hyp 2 (imp p (imp q r)))))" : Bytes),
+      response := (prim utf8_encode "(ax-mp (h1 ps) (ax-mp (h0 ph) (h2 ( ph -> ( ps -> ch ) ))))" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert lex-proof (ax-1 ph ps)" : Bytes),
+      response := (prim utf8_encode "(ax1 p q)" : Bytes)
+    }) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {
+      request := (prim utf8_encode "convert lean Nat.avg_comm" : Bytes),
+      response := (prim utf8_encode "Cannot convert this item because this tool can't read it in a supported format." : Bytes)
+    }) (nil Foundation.View.Text.V1.Model::AcceptanceVector))))))))))))),
+    entryRoot := "PrismProofToolPrism.App.dispatch",
+    coreContract := "hologram:guest/core-wasm@1",
+    requestMaximum := (16384 : UInt32),
+    responseMaximum := (8192 : UInt32),
+    guestAllocationMaximum := (65536 : UInt32),
+    capabilitiesEmpty := true,
+    fatArchive := true,
+    primaryLayer := (0 : UInt8),
+    viewLayer := (1 : UInt8),
+    view := (record Foundation.View.Text.V1.Model::TextView {
+      title := "Proofs",
+      heading := "Proofs",
+      inputLabel := "Logic formula or proof",
+      submitLabel := "Check",
+      outputLabel := "Answer",
+      inputError := "Invalid request",
+      responseError := "Invalid response"
+    })
+  })
+}
+\end{semanticmodule}
+\end{lexlean}

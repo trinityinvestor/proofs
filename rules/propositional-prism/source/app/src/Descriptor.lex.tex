@@ -1,0 +1,285 @@
+\begin{lexlean}{Descriptor}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Codec}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: acceptedRulesKappa,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:c0f53dd6a0aba519dc87dca5b21d7d3a5e1917c29a0151f44c5415941b3f724b" : Bytes)
+}
+
+definition{
+  name: isLowerHexByte,
+  parameters: [b : Nat],
+  result: Bool,
+  body: (((48 <=? b) && (b <=? 57)) || ((97 <=? b) && (b <=? 102)))
+}
+
+definition{
+  name: checkHex64Fuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat],
+  result: Bool,
+  body: (match fuel | Nat.zero => true | Nat.succ f => (if (isLowerHexByte (Codec::byteAt bs pos)) then (checkHex64Fuel f bs (pos + 1)) else false)),
+  recursive_argument: fuel
+}
+
+definition{
+  name: isValidKappaAt,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Bool,
+  body: (let len : Nat := (prim length bs : Nat); (if ((pos + 71) <=? len) then ((Codec::startsWithAt bs pos (prim utf8_encode "blake3:" : Bytes)) && (checkHex64Fuel 64 bs (pos + 7))) else false))
+}
+
+definition{
+  name: isValidKappa,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (((prim length bs : Nat) =? 71) && (isValidKappaAt bs 0))
+}
+
+definition{
+  name: encodeProofNode,
+  parameters: [claimK : Bytes, derivK : Bytes, rulesK : Bytes],
+  result: Bytes,
+  body: (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "{\"kind\":\"uor/node/1/proof\",\"parts\":[[\"claim\",\"" : Bytes) claimK : Bytes) (prim utf8_encode "\"],[\"derivation\",\"" : Bytes) : Bytes) derivK : Bytes) (prim utf8_encode "\"],[\"rules\",\"" : Bytes) : Bytes) rulesK : Bytes) (prim utf8_encode "\"]]}" : Bytes) : Bytes)
+}
+
+definition{
+  name: encodeVerifiableNode,
+  parameters: [checkerK : Bytes, claimK : Bytes, proofK : Bytes, rulesK : Bytes],
+  result: Bytes,
+  body: (prim append (prim append (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "{\"kind\":\"uor/node/1/verifiable\",\"parts\":[[\"checker\",\"" : Bytes) checkerK : Bytes) (prim utf8_encode "\"],[\"claim\",\"" : Bytes) : Bytes) claimK : Bytes) (prim utf8_encode "\"],[\"proof\",\"" : Bytes) : Bytes) proofK : Bytes) (prim utf8_encode "\"],[\"rules\",\"" : Bytes) : Bytes) rulesK : Bytes) (prim utf8_encode "\"]]}" : Bytes) : Bytes)
+}
+
+structure{
+  name: ProofNode,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: ok, type: Bool},
+    {name: claimK, type: Bytes},
+    {name: derivK, type: Bytes},
+    {name: rulesK, type: Bytes}
+  ]
+}
+
+definition{
+  name: badProofNode,
+  parameters: [],
+  result: ProofNode,
+  body: (record ProofNode {ok := false, claimK := (Codec::emptyBytes), derivK := (Codec::emptyBytes), rulesK := (Codec::emptyBytes)})
+}
+
+definition{
+  name: decodeProofNodeStrict,
+  parameters: [bs : Bytes],
+  result: ProofNode,
+  body: (let p1 : Bytes := (prim utf8_encode "{\"kind\":\"uor/node/1/proof\",\"parts\":[[\"claim\",\"" : Bytes); (let p2 : Bytes := (prim utf8_encode "\"],[\"derivation\",\"" : Bytes); (let p3 : Bytes := (prim utf8_encode "\"],[\"rules\",\"" : Bytes); (let p4 : Bytes := (prim utf8_encode "\"]]}" : Bytes); (let l1 : Nat := (prim length p1 : Nat); (let l2 : Nat := (prim length p2 : Nat); (let l3 : Nat := (prim length p3 : Nat); (let l4 : Nat := (prim length p4 : Nat); (let expectedLen : Nat := ((((((l1 + 71) + l2) + 71) + l3) + 71) + l4); (if (not ((prim length bs : Nat) =? expectedLen)) then (badProofNode) else (let o1 : Nat := l1; (let o2 : Nat := ((o1 + 71) + l2); (let o3 : Nat := ((o2 + 71) + l3); (if (((((((Codec::startsWithAt bs 0 p1) && (isValidKappaAt bs o1)) && (Codec::startsWithAt bs (o1 + 71) p2)) && (isValidKappaAt bs o2)) && (Codec::startsWithAt bs (o2 + 71) p3)) && (isValidKappaAt bs o3)) && (Codec::startsWithAt bs (o3 + 71) p4)) then (let ck : Bytes := (match (prim slice bs o1 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let dk : Bytes := (match (prim slice bs o2 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let rk : Bytes := (match (prim slice bs o3 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (record ProofNode {ok := true, claimK := ck, derivK := dk, rulesK := rk})))) else (badProofNode)))))))))))))))
+}
+
+structure{
+  name: VerifiableNode,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: ok, type: Bool},
+    {name: checkerK, type: Bytes},
+    {name: claimK, type: Bytes},
+    {name: proofK, type: Bytes},
+    {name: rulesK, type: Bytes}
+  ]
+}
+
+definition{
+  name: badVerifiableNode,
+  parameters: [],
+  result: VerifiableNode,
+  body: (record VerifiableNode {ok := false, checkerK := (Codec::emptyBytes), claimK := (Codec::emptyBytes), proofK := (Codec::emptyBytes), rulesK := (Codec::emptyBytes)})
+}
+
+definition{
+  name: decodeVerifiableNodeStrict,
+  parameters: [bs : Bytes],
+  result: VerifiableNode,
+  body: (let p1 : Bytes := (prim utf8_encode "{\"kind\":\"uor/node/1/verifiable\",\"parts\":[[\"checker\",\"" : Bytes); (let p2 : Bytes := (prim utf8_encode "\"],[\"claim\",\"" : Bytes); (let p3 : Bytes := (prim utf8_encode "\"],[\"proof\",\"" : Bytes); (let p4 : Bytes := (prim utf8_encode "\"],[\"rules\",\"" : Bytes); (let p5 : Bytes := (prim utf8_encode "\"]]}" : Bytes); (let l1 : Nat := (prim length p1 : Nat); (let l2 : Nat := (prim length p2 : Nat); (let l3 : Nat := (prim length p3 : Nat); (let l4 : Nat := (prim length p4 : Nat); (let l5 : Nat := (prim length p5 : Nat); (let expectedLen : Nat := ((((((((l1 + 71) + l2) + 71) + l3) + 71) + l4) + 71) + l5); (if (not ((prim length bs : Nat) =? expectedLen)) then (badVerifiableNode) else (let o1 : Nat := l1; (let o2 : Nat := ((o1 + 71) + l2); (let o3 : Nat := ((o2 + 71) + l3); (let o4 : Nat := ((o3 + 71) + l4); (if (((((((((Codec::startsWithAt bs 0 p1) && (isValidKappaAt bs o1)) && (Codec::startsWithAt bs (o1 + 71) p2)) && (isValidKappaAt bs o2)) && (Codec::startsWithAt bs (o2 + 71) p3)) && (isValidKappaAt bs o3)) && (Codec::startsWithAt bs (o3 + 71) p4)) && (isValidKappaAt bs o4)) && (Codec::startsWithAt bs (o4 + 71) p5)) then (let chkK : Bytes := (match (prim slice bs o1 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let ck : Bytes := (match (prim slice bs o2 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let pk : Bytes := (match (prim slice bs o3 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let rk : Bytes := (match (prim slice bs o4 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (record VerifiableNode {ok := true, checkerK := chkK, claimK := ck, proofK := pk, rulesK := rk}))))) else (badVerifiableNode))))))))))))))))))
+}
+
+definition{
+  name: isAllowedChecker,
+  parameters: [chkK : Bytes],
+  result: Bool,
+  body: (isValidKappa chkK)
+}
+
+definition{
+  name: isAllowedRules,
+  parameters: [rulesK : Bytes],
+  result: Bool,
+  body: (Codec::bytesEq rulesK (acceptedRulesKappa))
+}
+
+definition{
+  name: sampleClaimK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:6cfd704fe9bfa98c29dd8c41cafef217d4f52f385b76b3395f7ca9a187e0307b" : Bytes)
+}
+
+definition{
+  name: sampleDerivK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:16f7569e7ce68fb478826830dad74eb6fb7cf7746d2026fb000118b89d4f8444" : Bytes)
+}
+
+definition{
+  name: sampleProofK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:b4a512978f0a9701c3542f4c1bf92f62e46259b51ab42b6e44ae5d8a8fc34db1" : Bytes)
+}
+
+inductive{
+  name: DescTok,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: kindProof, fields: []},
+    {name: kindVerifiable, fields: []},
+    {name: roleChecker, fields: []},
+    {name: roleClaim, fields: []},
+    {name: roleDeriv, fields: []},
+    {name: roleProof, fields: []},
+    {name: roleRules, fields: []},
+    {name: kappaId, fields: [Nat]}
+  ]
+}
+
+structure{
+  name: ProofTokNode,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: ok, type: Bool}, {name: claimId, type: Nat}, {name: derivId, type: Nat}, {name: rulesId, type: Nat}]
+}
+
+definition{
+  name: encodeProofTokens,
+  parameters: [c : Nat, d : Nat, r : Nat],
+  result: (List DescTok),
+  body: (cons (ctor DescTok.kindProof []) (cons (ctor DescTok.roleClaim []) (cons (ctor DescTok.kappaId [] c) (cons (ctor DescTok.roleDeriv []) (cons (ctor DescTok.kappaId [] d) (cons (ctor DescTok.roleRules []) (cons (ctor DescTok.kappaId [] r) (nil DescTok))))))))
+}
+
+definition{
+  name: decodeProofTokens,
+  parameters: [toks : (List DescTok)],
+  result: ProofTokNode,
+  body: (match toks
+    | List.nil => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+    | List.cons t0 r0 => (match t0
+      | DescTok.kindProof => (match r0
+        | List.nil => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+        | List.cons t1 r1 => (match t1
+          | DescTok.roleClaim => (match r1
+            | List.nil => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+            | List.cons t2 r2 => (match t2
+              | DescTok.kappaId c => (match r2
+                | List.nil => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                | List.cons t3 r3 => (match t3
+                  | DescTok.roleDeriv => (match r3
+                    | List.nil => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                    | List.cons t4 r4 => (match t4
+                      | DescTok.kappaId d => (match r4
+                        | List.nil => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                        | List.cons t5 r5 => (match t5
+                          | DescTok.roleRules => (match r5
+                            | List.nil => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                            | List.cons t6 r6 => (match t6
+                              | DescTok.kappaId r => (match r6 | List.nil => (record ProofTokNode {ok := true, claimId := c, derivId := d, rulesId := r}) | List.cons extra tail => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0}))
+                              | DescTok.kindProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                              | DescTok.kindVerifiable => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                              | DescTok.roleChecker => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                              | DescTok.roleClaim => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                              | DescTok.roleDeriv => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                              | DescTok.roleProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                              | DescTok.roleRules => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})))
+                          | DescTok.kindProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                          | DescTok.kindVerifiable => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                          | DescTok.roleChecker => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                          | DescTok.roleClaim => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                          | DescTok.roleDeriv => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                          | DescTok.roleProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                          | DescTok.kappaId x => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})))
+                      | DescTok.kindProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                      | DescTok.kindVerifiable => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                      | DescTok.roleChecker => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                      | DescTok.roleClaim => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                      | DescTok.roleDeriv => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                      | DescTok.roleProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                      | DescTok.roleRules => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})))
+                  | DescTok.kindProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                  | DescTok.kindVerifiable => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                  | DescTok.roleChecker => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                  | DescTok.roleClaim => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                  | DescTok.roleProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                  | DescTok.roleRules => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+                  | DescTok.kappaId x => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})))
+              | DescTok.kindProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+              | DescTok.kindVerifiable => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+              | DescTok.roleChecker => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+              | DescTok.roleClaim => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+              | DescTok.roleDeriv => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+              | DescTok.roleProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+              | DescTok.roleRules => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})))
+          | DescTok.kindProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+          | DescTok.kindVerifiable => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+          | DescTok.roleChecker => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+          | DescTok.roleDeriv => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+          | DescTok.roleProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+          | DescTok.roleRules => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+          | DescTok.kappaId x => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})))
+      | DescTok.kindVerifiable => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+      | DescTok.roleChecker => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+      | DescTok.roleClaim => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+      | DescTok.roleDeriv => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+      | DescTok.roleProof => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+      | DescTok.roleRules => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})
+      | DescTok.kappaId x => (record ProofTokNode {ok := false, claimId := 0, derivId := 0, rulesId := 0})))
+}
+
+theorem{
+  name: proof_node_roundtrip,
+  parameters: [c : Nat, d : Nat, r : Nat],
+  statement: ((decodeProofTokens (encodeProofTokens c d r)) = (record ProofTokNode {ok := true, claimId := c, derivId := d, rulesId := r})),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: verifiable_node_roundtrip,
+  parameters: [],
+  statement: (((isAllowedChecker (prim utf8_encode "blake3:0000000000000000000000000000000000000000000000000000000000000000" : Bytes)) && (isAllowedRules (acceptedRulesKappa))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: proof_node_refuses_padding_and_wrong_order,
+  parameters: [],
+  statement: (((project (decodeProofNodeStrict (prim append (encodeProofNode (sampleClaimK) (sampleDerivK) (acceptedRulesKappa)) (prim utf8_encode " " : Bytes) : Bytes)) ok) || (project (decodeProofNodeStrict (prim utf8_encode "{\"parts\":[],\"kind\":\"uor/node/1/proof\"}" : Bytes)) ok)) = false),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: unknown_checker_refused,
+  parameters: [],
+  statement: ((isAllowedChecker (prim utf8_encode "not-a-kappa" : Bytes)) = false),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

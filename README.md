@@ -12,7 +12,7 @@ This preview uses one small core. Every piece of content, such as a claim, a pro
 
 1. **One address rule.** `kappa(x) = "blake3:" + hex(BLAKE3(exact bytes of x))`. The string `abc` hashes to `blake3:6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85`, the same value as in LexLean and PrismPM.
 2. **Strict kind separation.** Every read says whether it expects plain content or a record. Content is never read as a record just because it parses as one.
-3. **Pluggable rules.** A language joins by registering a rule, without changing the core. This preview ships a propositional CNF rule (resolution proofs and counterexamples, no variable limit), a Metamath rule that runs with Node.js only, and an empty slot for a propositional proof tool.
+3. **Pluggable rules.** A language joins by registering a rule, without changing the core. This preview ships a propositional CNF rule (resolution proofs and counterexamples, no variable limit, plus DIMACS claims with LRAT proofs or models), a Metamath rule that runs with Node.js only, and an everyday logic proof tool for formulas of propositional logic, labelled tested (see Everyday Logic Proof Tool below).
 4. **Checker identity from code.** A checker's κ is the κ of the exact code that runs: for JavaScript, the module and every module it imports; for a compiled runner, the exact binary. Changing one byte of that code changes the κ, so old saved results are not reused.
 5. **Honest labels.** "rule proved" needs a proof record: the κ of the exact Lean source, the statement names, the Lean version, the exit code and the axioms. Without a valid record the label is "tested". The Lean proof is about the Lean function. The JavaScript that runs is a tested equivalent of it, so the label is `rule proved, runner tested`, never plain `proved`.
 6. **Local saved results.** A repeated check can be answered from results saved by this machine, protected by a secret that stays on this machine. Before a saved answer is reused, the claim, proof and rule bytes are hashed again. Saved results are off when `CI=true` or the no cache option is used.
@@ -43,6 +43,100 @@ node bin/proofs.mjs examples/demo-id.mm
 
 Metamath is a language for writing mathematical proofs as text files. This preview checks files written in that language.
 
+Exit codes: 0 when an answer is printed, 2 for a usage error, and 3 when the check did not finish within the time limit. In that last case the tool prints UNDECIDED with the reason, and this does not say whether the claim is true or false. The limit is 120000 milliseconds by default. Set `UOR_PROOFS_TIMEOUT_MS` to change it, or to 0 to switch the limit off.
+
+### Everyday Logic Proof Tool
+
+The everyday logic proof tool checks formulas of propositional logic, the logic of statements joined by "and", "or", "not" and "implies". Every answer from it is labelled `tested`.
+
+```bash
+node bin/proofs.mjs "p -> p"
+node bin/proofs.mjs "p -> q"
+node bin/proofs.mjs "Nat.avg_comm"
+```
+
+To check a derivation instead of a truth table, add `--proof`:
+
+```bash
+node bin/proofs.mjs "(imp p (imp q p))" --proof "(ax1 p q)"
+```
+
+Without a derivation, the tool tries every combination of true and false. It does this for formulas with at most six different variables. A formula with more than six different variables answers UNDECIDED.
+
+The tool knows two rule sets for derivations:
+
+1. **Classical.** The usual rules of propositional logic, including the axiom that turns a double negation back into the statement. Truth tables are classical. The command line tool checks a supplied derivation against these rules.
+2. **Intuitionistic.** A smaller set of rules that does not include that axiom. The LexLean source can check a derivation against these rules, but this command line tool checks derivations against the classical rules only. A wrapper that named the intuitionistic rules was answered UNDECIDED in a test.
+
+The two rule sets are written out in `rules/propositional-prism/rules-prop-classical.txt` and `rules/propositional-prism/rules-intuitionistic-heyting.txt`. More detail is in `rules/propositional-prism/SLOT.md`.
+
+#### Try It
+
+Each block below is the output of a real run.
+
+PROVEN, `node bin/proofs.mjs "p -> p"`:
+
+<!-- EXAMPLE prop_proven START -->
+```text
+Verdict:  PROVEN
+Label:    tested
+Reason:   This is always true. The tool tried every combination of true and false, and all of them made it true.
+Claim k:  blake3:f6161dab2d969aecb2df5c6bf612c3fc5cd38385806546e7485d204c8aaa1e9d
+Record k: blake3:341e1d1e8be253b980b393b7962922a667abbc668eb29adac0adbb8c52c49232
+Reused:   no (fresh check)
+```
+<!-- EXAMPLE prop_proven END -->
+
+REFUTED, `node bin/proofs.mjs "p -> q"`:
+
+<!-- EXAMPLE prop_refuted START -->
+```text
+Verdict:  REFUTED
+Label:    tested
+Reason:   This is not always true. One case makes it false: p is true, q is false.
+Claim k:  blake3:e6aa0987bf0fcb2e27ea0059319a1428bac34fc07fa818fd248ecca0cdc25b26
+Record k: blake3:501ada1d89595a27bcbf6c3060bc3823ac681bb584a744c36db13793b4a6386c
+Reused:   no (fresh check)
+```
+<!-- EXAMPLE prop_refuted END -->
+
+UNDECIDED, `node bin/proofs.mjs "Nat.avg_comm"`:
+
+<!-- EXAMPLE prop_undecided START -->
+```text
+Verdict:  UNDECIDED
+Label:    tested
+Reason:   This tool can't check arithmetic or this notation yet, so this answer does not say whether your claim is true or false. Try a basic logic formula such as p → p.
+Claim k:  blake3:db5cf0428df17d7577e0c2f15def92e10d911b1cdd9825012974c2e1387ea3c9
+Record k: blake3:2f0525d5e9e841d49982f92ced1a860f8eee1b8a0da1ece9b6cd70098ae818e4
+Reused:   no (fresh check)
+```
+<!-- EXAMPLE prop_undecided END -->
+
+PROVEN from a derivation, `node bin/proofs.mjs rules/propositional-prism/examples/proven.uor.json`:
+
+<!-- EXAMPLE prop_proof START -->
+```text
+Verdict:  PROVEN
+Label:    tested
+Reason:   This is true. The tool checked every step of the proof you supplied, and all of them follow the rules.
+Claim k:  blake3:61f667717b61138a99617dc5a7a459ba5b21685ab887887e80b6357d9081d3f7
+Record k: blake3:b914e13274a08d721a17ea4b84f653a208a53c5487febecf3b9adfc86e800d4d
+Reused:   no (fresh check)
+```
+<!-- EXAMPLE prop_proof END -->
+
+### DIMACS and LRAT
+
+The existing CNF rule also accepts a DIMACS file with a text or binary LRAT proof, or a model. Build its native runner with Lean 4 (v4.32.2):
+
+```bash
+node rules/sat/build.mjs
+node bin/proofs.mjs rules/sat/examples/pigeonhole.cnf --proof rules/sat/examples/pigeonhole.lrat
+```
+
+DIMACS answers are labelled `tested`. PROVEN means the claim is unsatisfiable, not that the file is a well formed LRAT file. Without Lean 4 (v4.32.2) or without the built runner, a DIMACS check answers UNDECIDED. See `rules/sat/SLOT.md` for the limits.
+
 ### Optional Native Metamath Runner
 
 If you have Lean 4 (v4.32.2), build the native runner with one command from the repository folder:
@@ -61,8 +155,8 @@ The repository contains no compiled binary. The native runner reads the file and
 
 ### What Needs Lean 4
 
-1. **Node.js only:** the core, the command line tool, the CNF rule, the Metamath rule, all tests and attack suites, and the safety checks.
-2. **Lean 4 (v4.32.2):** building the optional native Metamath runner, rechecking the Lean proofs in `core/lean-proofs/UniversalObject.lean` and `rules/metamath/lean-host/MmSoundness.lean`, and producing the proof records with `node scripts/proof-record.mjs produce`. The Metamath record needs both `lean` and `lake` on PATH. Without Lean, `node scripts/proof-record.mjs check` still checks the record fields and the source κs, and says the Lean rerun was not run.
+1. **Node.js only:** the core, the command line tool, the CNF rule, the Metamath rule, the everyday logic proof tool, all tests and attack suites, and the safety checks.
+2. **Lean 4 (v4.32.2):** building and using the DIMACS and LRAT checker, building the optional native Metamath runner, rechecking the Lean proofs in `core/lean-proofs/UniversalObject.lean` and `rules/metamath/lean-host/MmSoundness.lean`, and producing the proof records with `node scripts/proof-record.mjs produce`. The Metamath record needs both `lean` and `lake` on PATH. Without Lean, `node scripts/proof-record.mjs check` still checks the record fields and the source κs, and says the Lean rerun was not run.
 3. **LexLean compiler:** rebuilding the models `core/model/App.lex.tex` and `rules/metamath/mm-lexlean/src/MmKernel.lex.tex`, or regenerating `rules/metamath/js/mm-kernel.generated.js`. With the LexLean compiler from the release/v0.5 line that supports the js std target, run:
 
    ```bash
@@ -70,6 +164,7 @@ The repository contains no compiled binary. The native runner reads the file and
    ```
 
    Add `--check` to compare the compiler output with the shipped file without writing anything. If either model changes, produce the proof records again with Lean.
+4. **Rebuilding the everyday logic proof tool:** `prism-code` 0.12.0 and Lean 4 (v4.32.2). The steps and the expected kappas are in `rules/propositional-prism/source/REBUILD.md`.
 
 ## Example Output
 
@@ -150,6 +245,7 @@ Reused:   no (fresh check)
    5. Two `$f` statements give the same variable different types, even in separate scopes.
 
    Such a file answers UNDECIDED.
+5. The everyday logic proof tool in `rules/propositional-prism/`, including its compiled checker, the adapter that runs it and the reader of the checker file. Its Lean theorems are about parts of the model, and there is no machine checked soundness proof for the whole tool, so every answer from it is labelled `tested`.
 
 ### Measured Times
 
@@ -166,7 +262,7 @@ Each time is one run of the runner itself, without the command line tool. Other 
 
 On the set of 94 rule files, the native runner and the Node.js runner gave the same accept or refuse result for 91. The other 3 contain include commands. In those cases the native runner refused the file, while the Node.js loader did not reject it. The command line tool gave the same verdict with both runners for 94 of the 94 files and refused every include.
 
-NOT RUN for this preview: `set.mm` through the command line tool, `set.mm` with Node.js, `iset.mm`, `nf.mm`, the earlier large suites of randomly altered files, and all tests on Linux ARM, macOS and Windows. The native runner in this release checks each file in sequence; no parallel runner is included.
+NOT RUN for this preview: `set.mm` through the command line tool, `set.mm` with Node.js, `iset.mm`, `nf.mm` and the earlier large suites of randomly altered files. The native runner in this release checks each file in sequence; no parallel runner is included.
 
 ### Assumed
 
@@ -178,14 +274,14 @@ NOT RUN for this preview: `set.mm` through the command line tool, `set.mm` with 
 
 ### Limits
 
-1. The propositional proof tool slot in `rules/propositional-prism/` is empty and answers UNDECIDED.
+1. The everyday logic proof tool in `rules/propositional-prism/` is labelled tested, not proved. Without a derivation it checks formulas with at most six different variables. It checks derivations against the classical rules only.
 2. Saved results are local to one machine. They are switched off if the secret file can be read by other users. Someone who can read the secret can forge saved results.
 3. Checking the large Metamath library `set.mm` with Node.js was slow and used a lot of memory in the first preview. It was NOT RUN with Node.js for this preview. See `examples/FETCH_SET_MM.md`.
 4. A Metamath file with no theorems, which includes a file cut off before its first theorem, answers UNDECIDED.
 5. `set.mm` and Mathlib are not included.
 6. The command line tool checks a Metamath file as a single file. A file that uses the include command `$[` answers UNDECIDED. The loader called directly can read includes, but it does not check every rule about where an include may appear or whether an included file ends with a complete statement.
 7. This checker follows the Metamath book and refuses a variable whose `$f` type changes between scopes. It is stricter than the official Metamath program, which accepts such a change between separate scopes. It also follows the book and refuses a `$e` hypothesis that uses a variable without an active `$f`, even when no theorem uses that hypothesis; the official program accepted one such regression file.
-9. This second preview was tested on Linux x64 only. Linux ARM, macOS and Windows have not been run for this preview, with or without the native runner. The first preview passed its tests on Linux, Linux ARM and Windows. The workflow in `.github/workflows/ci.yml` is configured to run the tests on all four systems and can be started by hand. It does not build the native runner.
+8. Before publishing, this third preview was tested on Linux x64 only. Each push to `main` runs the tests in `.github/workflows/ci.yml` on Linux x64, Linux ARM, macOS and Windows with Node.js 22. The second preview passed there on all four systems (https://github.com/trinityinvestor/proofs/actions/runs/52666490042). That workflow does not install Lean, so it does not build the native runners or rerun the Lean proofs.
 
 ## Licence
 

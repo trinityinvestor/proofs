@@ -19,6 +19,10 @@ const EXAMPLES = [
   { id: "unsat_second", args: ["examples/unsat-3var.uor.json"], repeat: 2 },
   { id: "sat_cex", args: ["examples/sat-3var-cex.uor.json"], repeat: 1 },
   { id: "mm_demo", args: ["examples/demo-id.mm", "--node"], repeat: 1 },
+  { id: "prop_proven", args: ["p -> p"], repeat: 1 },
+  { id: "prop_refuted", args: ["p -> q"], repeat: 1 },
+  { id: "prop_undecided", args: ["Nat.avg_comm"], repeat: 1 },
+  { id: "prop_proof", args: ["rules/propositional-prism/examples/proven.uor.json"], repeat: 1 },
 ];
 
 function runExample(ex) {

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Proofs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="prism.css">
+  <script src="prism-ui.js"></script>
+  <script type="module" src="prism.js"></script>
+  <script src="blake3-page.js"></script>
+  <script src="supplied-checker.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div data-slot="app">
+    <header data-slot="toolbar">
+      <div data-slot="brand" class="min-w-0">
+        <span data-slot="brand-mark" aria-hidden="true"><span data-slot="icon" data-icon="sparkles"></span></span>
+        <h1 data-slot="brand-name" class="truncate">Proofs</h1>
+      </div>
+      <button data-slot="button" data-variant="ghost" data-size="sm" type="button" id="back" aria-controls="intro" hidden>Back to samples</button>
+    </header>
+
+    <main class="flex flex-col flex-1 min-h-0 min-w-0 w-full max-w-3xl mx-auto">
+      <div data-slot="scroll-area" data-stick="bottom" id="checks" class="flex-1 min-w-0 break-words" tabindex="0" aria-label="Proof checks and conversions">
+        <section id="intro" class="flex flex-col items-center gap-3 px-4 sm:px-6 pt-8 pb-6 text-center">
+          <h2 id="intro-heading" tabindex="-1" class="font-display text-3xl font-semibold tracking-tight text-balance">Check basic logic formulas and proofs</h2>
+          <p class="max-w-lg text-base text-muted-foreground text-pretty">Enter a logic formula with up to six different variables, or a proof of one. The tool tries every combination of true and false, or checks each step of your proof.</p>
+          <p class="max-w-lg text-sm text-muted-foreground text-pretty">This tool does not check arithmetic yet, and no Mathlib answers work yet.</p>
+          <div class="flex flex-wrap justify-center gap-2 pt-2" role="group" aria-label="Samples">
+            <button data-slot="button" data-variant="outline" data-size="sm" type="button" data-sample="p -> p">Every statement implies itself</button>
+            <button data-slot="button" data-variant="outline" data-size="sm" type="button" data-sample="(p -> q)">If p, then q</button>
+            <button data-slot="button" data-variant="outline" data-size="sm" type="button" data-sample="(p \/ q) <-> (q \/ p)">Order does not matter with or</button>
+          </div>
+        </section>
+        <ol data-slot="thread" id="thread" class="min-w-0 max-w-full" aria-live="polite" aria-label="Results"></ol>
+      </div>
+
+      <p id="notation" class="px-4 pt-2 text-center text-sm text-muted-foreground break-words"><code>p &&amp; q</code> means and, <code>p \/ q</code> means or, <code>~p</code> means not, <code>p -> q</code> means implies, and <code>p &lt;-&gt; q</code> means if and only if.</p>
+      <p id="input-hint" class="px-4 pt-2 text-center text-sm" role="status" aria-live="polite"></p>
+      <form data-slot="composer" id="composer" autocomplete="off">
+        <label class="sr-only" for="request">Logic formula or proof</label>
+        <textarea data-slot="textarea" data-autosize id="request" class="min-w-0 flex-1" rows="1" placeholder="Logic formula or proof" aria-describedby="notation input-hint" spellcheck="false"></textarea>
+        <button data-slot="button" id="send" type="submit">Check</button>
+      </form>
+      <div class="px-4 pb-4 text-center text-xs text-muted-foreground break-words">
+        <p>Checked by rules written in LexLean, with some general proofs checked separately.</p>
+        <details id="about-checks" class="pt-1">
+          <summary class="cursor-pointer underline">About these checks</summary>
+          <div class="flex flex-col gap-2 pt-2 text-left max-w-xl mx-auto">
+            <p>The prism-code 0.12.0 build proves selected properties of the checker and its verdicts, and checks worked examples.</p>
+            <p>General proofs that the checker and truth table decisions are correct for all supported formulas and proofs, and that conversions lose nothing, are checked separately in native-proofs/ with lexlean 0.4.4, Lean 4.32.2 and leanchecker.</p>
+            <p>Those general proofs remain open for this build (PRF-07 in CONFORMANCE.md), because prism-code 0.12.0 cannot yet check proofs by induction. This page only displays the answers and is not itself proved.</p>
+          </div>
+        </details>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

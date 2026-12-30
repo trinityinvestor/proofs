@@ -1,0 +1,333 @@
+\begin{lexlean}{StepVerify}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PropLogic}
+\importmodule{Verdict}
+\importmodule{Codec}
+\importmodule{Descriptor}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: ruleProofK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:7bf6242e1d870bc1c40f2c36f45d659d49e14d5f1501cabe8cbd9251bf930861" : Bytes)
+}
+
+definition{
+  name: ruleVerifK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:e869ed0fcd34080d98fe69253b920b6bd375f340052cd3b11a19c875d53e7db9" : Bytes)
+}
+
+definition{
+  name: ruleConvK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:ad4b4f0fd65efc5ad63c01bc63805cc4d2dc90d04df1a7d8bdb3b238bc8594be" : Bytes)
+}
+
+definition{
+  name: ruleListK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:2e90c3ef84f27fc1859c47b1ecb86005cebcb38dd62ee63bfcf3a2595979a0f1" : Bytes)
+}
+
+definition{
+  name: ruleRelK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:6b09851aa85d1c83da6985ece36256f3ef39aa51469ef3ee6b9d0964a1b6d660" : Bytes)
+}
+
+definition{
+  name: ruleBridgeK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:ae778765617e37554411a3242411973de98cb678d1ba057feab94ead7f3977ae" : Bytes)
+}
+
+definition{
+  name: ruleEquivK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:f9628ca81173ce72f492331704f468d76b45d6517f1b583c8d2b4515ce95432c" : Bytes)
+}
+
+definition{
+  name: rulesPropClassicalK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:c0f53dd6a0aba519dc87dca5b21d7d3a5e1917c29a0151f44c5415941b3f724b" : Bytes)
+}
+
+definition{
+  name: rulesIntuitionisticK,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode "blake3:3d06ac060f42861c8839ae09ffcb06cdcffcbea7289c13e90a0090860c96deb1" : Bytes)
+}
+
+definition{
+  name: checkDerivForRules,
+  parameters: [rulesK : Bytes, d : PropLogic::Deriv, claim : PropLogic::Wff],
+  result: Nat,
+  body: (if (Codec::bytesEq rulesK (rulesPropClassicalK)) then (if (PropLogic::checkDeriv d claim) then 1 else 0) else (if (Codec::bytesEq rulesK (rulesIntuitionisticK)) then (if (PropLogic::checkDerivIntuitionistic d claim) then 1 else 0) else 2))
+}
+
+definition{
+  name: sepMarker,
+  parameters: [],
+  result: Bytes,
+  body: (prim utf8_encode " ||| " : Bytes)
+}
+
+definition{
+  name: findSepFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: (Option Nat),
+  body: (match fuel | Nat.zero => (ctor Option.none [Nat]) | Nat.succ f => (if (len <=? pos) then (ctor Option.none [Nat]) else (if (Codec::startsWithAt bs pos (sepMarker)) then (ctor Option.some [Nat] pos) else (findSepFuel f bs (pos + 1) len)))),
+  recursive_argument: fuel
+}
+
+structure{
+  name: BytesPair,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: left, type: Bytes},
+    {name: right, type: Bytes}
+  ]
+}
+
+definition{
+  name: splitNext,
+  parameters: [bs : Bytes],
+  result: BytesPair,
+  body: (let len : Nat := (prim length bs : Nat); (match (findSepFuel len bs 0 len) | Option.none => (record BytesPair {left := bs, right := (Codec::emptyBytes)}) | Option.some idx => (let l : Bytes := (match (prim slice bs 0 idx : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let r : Bytes := (Codec::sliceRest bs (idx + 5)); (record BytesPair {left := l, right := r})))))
+}
+
+definition{
+  name: listLenBytes,
+  parameters: [xs : (List Bytes)],
+  result: Nat,
+  body: (match xs | List.nil => 0 | List.cons h t => (1 + (listLenBytes t))),
+  recursive_argument: xs
+}
+
+definition{
+  name: nthBytes,
+  parameters: [xs : (List Bytes), idx : Nat],
+  result: Bytes,
+  body: (match xs | List.nil => (Codec::emptyBytes) | List.cons h t => (match idx | Nat.zero => h | Nat.succ k => (nthBytes t k))),
+  recursive_argument: xs
+}
+
+structure{
+  name: ParseKListRes,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: ok, type: Bool},
+    {name: items, type: (List Bytes)},
+    {name: nextPos, type: Nat}
+  ]
+}
+
+definition{
+  name: parseKListTailFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: ParseKListRes,
+  body: (match fuel | Nat.zero => (record ParseKListRes {ok := false, items := (nil Bytes), nextPos := pos}) | Nat.succ f => (if ((Codec::byteAt bs pos) =? 93) then (record ParseKListRes {ok := true, items := (nil Bytes), nextPos := pos}) else (if (((Codec::byteAt bs pos) =? 44) && (((Codec::byteAt bs (pos + 1)) =? 34) && ((Descriptor::isValidKappaAt bs (pos + 2)) && ((Codec::byteAt bs (pos + 73)) =? 34)))) then (let k : Bytes := (match (prim slice bs (pos + 2) 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let tail : ParseKListRes := (parseKListTailFuel f bs (pos + 74) len); (if (project tail ok) then (record ParseKListRes {ok := true, items := (cons k (project tail items)), nextPos := (project tail nextPos)}) else (record ParseKListRes {ok := false, items := (nil Bytes), nextPos := pos})))) else (record ParseKListRes {ok := false, items := (nil Bytes), nextPos := pos})))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: parseKList,
+  parameters: [bs : Bytes, pos : Nat, len : Nat],
+  result: ParseKListRes,
+  body: (if ((Codec::byteAt bs pos) =? 93) then (record ParseKListRes {ok := true, items := (nil Bytes), nextPos := pos}) else (if (((Codec::byteAt bs pos) =? 34) && ((Descriptor::isValidKappaAt bs (pos + 1)) && ((Codec::byteAt bs (pos + 72)) =? 34))) then (let k : Bytes := (match (prim slice bs (pos + 1) 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let tail : ParseKListRes := (parseKListTailFuel len bs (pos + 73) len); (if (project tail ok) then (record ParseKListRes {ok := true, items := (cons k (project tail items)), nextPos := (project tail nextPos)}) else (record ParseKListRes {ok := false, items := (nil Bytes), nextPos := pos})))) else (record ParseKListRes {ok := false, items := (nil Bytes), nextPos := pos})))
+}
+
+structure{
+  name: StepNode,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: ok, type: Bool},
+    {name: inputs, type: (List Bytes)},
+    {name: outputK, type: Bytes},
+    {name: ruleK, type: Bytes}
+  ]
+}
+
+definition{
+  name: badStep,
+  parameters: [],
+  result: StepNode,
+  body: (record StepNode {ok := false, inputs := (nil Bytes), outputK := (Codec::emptyBytes), ruleK := (Codec::emptyBytes)})
+}
+
+definition{
+  name: parseStepJson,
+  parameters: [bs : Bytes],
+  result: StepNode,
+  body: (let len : Nat := (prim length bs : Nat); (let pfx : Bytes := (prim utf8_encode "{\"inputs\":[" : Bytes); (if (not (Codec::startsWithAt bs 0 pfx)) then (badStep) else (let kr : ParseKListRes := (parseKList bs 11 len); (if (not (project kr ok)) then (badStep) else (let p1 : Nat := (project kr nextPos); (let mid1 : Bytes := (prim utf8_encode "],\"output\":\"" : Bytes); (let mid2 : Bytes := (prim utf8_encode "\",\"rule\":\"" : Bytes); (let suf : Bytes := (prim utf8_encode "\"}" : Bytes); (let oPos : Nat := (p1 + 12); (let m2Pos : Nat := (oPos + 71); (let rPos : Nat := (m2Pos + 10); (let endPos : Nat := (rPos + 71); (if (((((((endPos + 2) =? len) && (Codec::startsWithAt bs p1 mid1)) && (Descriptor::isValidKappaAt bs oPos)) && (Codec::startsWithAt bs m2Pos mid2)) && (Descriptor::isValidKappaAt bs rPos)) && (Codec::startsWithAt bs endPos suf)) then (let outK : Bytes := (match (prim slice bs oPos 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (let rK : Bytes := (match (prim slice bs rPos 71 : (Option Bytes)) | Option.none => (Codec::emptyBytes) | Option.some s => s); (record StepNode {ok := true, inputs := (project kr items), outputK := outK, ruleK := rK}))) else (badStep)))))))))))))))
+}
+
+definition{
+  name: kappaInCsvFuel,
+  parameters: [fuel : Nat, target : Bytes, csv : Bytes, pos : Nat, len : Nat],
+  result: Bool,
+  body: (match fuel | Nat.zero => false | Nat.succ f => (if (len <=? pos) then false else (if ((pos + 71) <=? len) then (if ((Codec::startsWithAt csv pos target) && (((pos + 71) =? len) || ((Codec::byteAt csv (pos + 71)) =? 44))) then true else (if ((Codec::byteAt csv (pos + 71)) =? 44) then (kappaInCsvFuel f target csv (pos + 72) len) else false)) else false))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: kappaInCsv,
+  parameters: [target : Bytes, csv : Bytes],
+  result: Bool,
+  body: (let len : Nat := (prim length csv : Nat); (if ((prim length target : Nat) =? 71) then (kappaInCsvFuel len target csv 0 len) else false))
+}
+
+definition{
+  name: joinSpaces,
+  parameters: [xs : (List Bytes)],
+  result: Bytes,
+  body: (match xs | List.nil => (Codec::emptyBytes) | List.cons h t => (prim append (prim append (prim utf8_encode " " : Bytes) h : Bytes) (joinSpaces t) : Bytes)),
+  recursive_argument: xs
+}
+
+definition{
+  name: joinQuotedKappas,
+  parameters: [xs : (List Bytes)],
+  result: Bytes,
+  body: (match xs | List.nil => (Codec::emptyBytes) | List.cons h t => (let q : Bytes := (prim append (prim append (prim utf8_encode "\"" : Bytes) h : Bytes) (prim utf8_encode "\"" : Bytes) : Bytes); (match t | List.nil => q | List.cons h2 t2 => (prim append (prim append q (prim utf8_encode "," : Bytes) : Bytes) (joinQuotedKappas t) : Bytes)))),
+  recursive_argument: xs
+}
+
+definition{
+  name: canonicalBundleOutput,
+  parameters: [kindBytes : Bytes, inputs : (List Bytes)],
+  result: Bytes,
+  body: (prim append (prim append (prim append (prim append (prim utf8_encode "{\"items\":[" : Bytes) (joinQuotedKappas inputs) : Bytes) (prim utf8_encode "],\"kind\":\"" : Bytes) : Bytes) kindBytes : Bytes) (prim utf8_encode "\"}" : Bytes) : Bytes)
+}
+
+definition{
+  name: checkChildVerdictsFuel,
+  parameters: [fuel : Nat, csv : Bytes, pos : Nat, len : Nat, remaining : Nat],
+  result: Bool,
+  body: (match fuel | Nat.zero => false | Nat.succ f => (match remaining | Nat.zero => (pos =? len) | Nat.succ rem1 => (if (Codec::startsWithAt csv pos (prim utf8_encode "PROVEN" : Bytes)) then (let np : Nat := (pos + 6); (match rem1 | Nat.zero => (np =? len) | Nat.succ r2 => (if ((Codec::byteAt csv np) =? 44) then (checkChildVerdictsFuel f csv (np + 1) len rem1) else false))) else (if (Codec::startsWithAt csv pos (prim utf8_encode "VERIFIED" : Bytes)) then (let np : Nat := (pos + 8); (match rem1 | Nat.zero => (np =? len) | Nat.succ r2 => (if ((Codec::byteAt csv np) =? 44) then (checkChildVerdictsFuel f csv (np + 1) len rem1) else false))) else false)))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: handleInspect,
+  parameters: [stepBytes : Bytes],
+  result: Bytes,
+  body: (let st : StepNode := (parseStepJson stepBytes); (if (not (project st ok)) then (prim utf8_encode "ERR NON_CANONICAL_STEP" : Bytes) else (let rk : Bytes := (project st ruleK); (let ins : (List Bytes) := (project st inputs); (let n : Nat := (listLenBytes ins); (let outK : Bytes := (project st outputK); (if (Codec::bytesEq rk (ruleProofK)) then (if (n =? 2) then (prim append (prim append (prim utf8_encode "OK PROOF " : Bytes) outK : Bytes) (joinSpaces ins) : Bytes) else (prim utf8_encode "ERR BAD_ARITY" : Bytes)) else (if (Codec::bytesEq rk (ruleVerifK)) then (if (n =? 2) then (prim append (prim append (prim utf8_encode "OK VERIF " : Bytes) outK : Bytes) (joinSpaces ins) : Bytes) else (prim utf8_encode "ERR BAD_ARITY" : Bytes)) else (if (Codec::bytesEq rk (ruleConvK)) then (if (n =? 1) then (prim append (prim append (prim utf8_encode "OK CONV " : Bytes) outK : Bytes) (joinSpaces ins) : Bytes) else (prim utf8_encode "ERR BAD_ARITY" : Bytes)) else (if (Codec::bytesEq rk (ruleListK)) then (prim append (prim append (prim utf8_encode "OK LIST " : Bytes) outK : Bytes) (joinSpaces ins) : Bytes) else (if (Codec::bytesEq rk (ruleRelK)) then (prim append (prim append (prim utf8_encode "OK RELEASE " : Bytes) outK : Bytes) (joinSpaces ins) : Bytes) else (if (Codec::bytesEq rk (ruleBridgeK)) then (if (n =? 3) then (prim append (prim append (prim utf8_encode "OK BRIDGE " : Bytes) outK : Bytes) (joinSpaces ins) : Bytes) else (prim utf8_encode "ERR BAD_ARITY" : Bytes)) else (if (Codec::bytesEq rk (ruleEquivK)) then (if (n =? 4) then (prim append (prim append (prim utf8_encode "OK EQUIV " : Bytes) outK : Bytes) (joinSpaces ins) : Bytes) else (prim utf8_encode "ERR BAD_ARITY" : Bytes)) else (prim utf8_encode "ERR UNKNOWN_RULE" : Bytes))))))))))))))
+}
+
+definition{
+  name: isNamedClaimBytes,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (((((((((((Codec::bytesEq bs (prim utf8_encode "imp_iff_not_or" : Bytes)) || (Codec::bytesEq bs (prim utf8_encode "imor" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "id" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "ax1" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "ax2" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "ax3" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "lem" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "dne" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "contraposition" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "de_morgan_and" : Bytes))) || (Codec::bytesEq bs (prim utf8_encode "de_morgan_or" : Bytes)))
+}
+
+definition{
+  name: isCanonicalClaimBytes,
+  parameters: [bs : Bytes, w : PropLogic::Wff],
+  result: Bool,
+  body: ((((Codec::bytesEq bs (Codec::printLex w)) || (Codec::bytesEq bs (Codec::printMm w))) || (Codec::bytesEq bs (Codec::printLean w))) || (isNamedClaimBytes bs))
+}
+
+definition{
+  name: isCanonicalDerivBytes,
+  parameters: [bs : Bytes, d : PropLogic::Deriv],
+  result: Bool,
+  body: (((Codec::bytesEq bs (Codec::printDeriv d)) || (Codec::bytesEq bs (Codec::printMmProof d))) || (Codec::bytesEq bs (Codec::printLeanProof d)))
+}
+
+definition{
+  name: handleStepProof,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let p1 : BytesPair := (splitNext rest); (let stepBytes : Bytes := (project p1 left); (let p2 : BytesPair := (splitNext (project p1 right)); (let derivBytes : Bytes := (project p2 left); (let p3 : BytesPair := (splitNext (project p2 right)); (let claimBytes : Bytes := (project p3 left); (let p4 : BytesPair := (splitNext (project p3 right)); (let allowedRulesCsv : Bytes := (project p4 left); (let targetSys : Bytes := (project p4 right); (let st : StepNode := (parseStepJson stepBytes); (if (not (project st ok)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_STEP\nThe step descriptor is not canonical." : Bytes) else (if (not ((Codec::bytesEq (project st ruleK) (ruleProofK)) && ((listLenBytes (project st inputs)) =? 2))) then (prim utf8_encode "UNDECIDED\nBAD_PROOF_STEP\nThe step is not a valid proof check step." : Bytes) else (let rulesK : Bytes := (nthBytes (project st inputs) 0); (if (not (kappaInCsv rulesK allowedRulesCsv)) then (prim utf8_encode "UNDECIDED\nRULES_NOT_ALLOWED\nThe recorded rule set is not on your accepted list." : Bytes) else (match (Codec::parseAnyWff (Codec::trimBytes claimBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nPARSE_ERROR\nThe claim bytes could not be read as a propositional formula." : Bytes) | Option.some claimWff => (if (not (isCanonicalClaimBytes claimBytes claimWff)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_CLAIM\nThe stored claim bytes are not the canonical spelling, so one claim would have more than one kappa." : Bytes) else (match (Codec::parseAnyDeriv (Codec::trimBytes derivBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nPROOF_REJECTED\nThe derivation bytes could not be read." : Bytes) | Option.some d => (if (not (isCanonicalDerivBytes derivBytes d)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_PROOF\nThe stored proof bytes are not the canonical spelling, so one proof would have more than one kappa." : Bytes) else (let chk : Nat := (checkDerivForRules rulesK d claimWff); (if (chk =? 2) then (prim utf8_encode "UNDECIDED\nUNKNOWN_RULESET\nNo checker is implemented for this rule set, so derivability cannot be established." : Bytes) else (if (not (chk =? 1)) then (prim utf8_encode "UNDECIDED\nPROOF_REJECTED\nThe derivation did not check for this exact claim under the named rule set." : Bytes) else (if ((not ((prim length targetSys : Nat) =? 0)) && (not (Codec::bytesEq targetSys rulesK))) then (prim append (prim append (prim append (prim utf8_encode "NEED_BRIDGE " : Bytes) rulesK : Bytes) (prim utf8_encode " " : Bytes) : Bytes) targetSys : Bytes) else (prim append (prim append (prim utf8_encode "PROVEN\nPROVEN_IN_SYSTEM\nThis checker, using these rules, accepts this proof of the claim " : Bytes) (Codec::printLean claimWff) : Bytes) (prim utf8_encode "." : Bytes) : Bytes)))))))))))))))))))))))
+}
+
+definition{
+  name: handleStepBridge,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let p1 : BytesPair := (splitNext rest); (let bBytes : Bytes := (project p1 left); (let p2 : BytesPair := (splitNext (project p1 right)); (let fromR : Bytes := (project p2 left); (let p3 : BytesPair := (splitNext (project p2 right)); (let toR : Bytes := (project p3 left); (let p4 : BytesPair := (splitNext (project p3 right)); (let claimBytes : Bytes := (project p4 left); (let p5 : BytesPair := (splitNext (project p4 right)); (let evidenceBytes : Bytes := (project p5 left); (let p6 : BytesPair := (splitNext (project p5 right)); (let bridgeOutBytes : Bytes := (project p6 left); (let allowedRulesCsv : Bytes := (project p6 right); (let st : StepNode := (parseStepJson bBytes); (if (not (project st ok)) then (prim utf8_encode "UNDECIDED\nBAD_BRIDGE_NODE\nThe bridge node is not canonical." : Bytes) else (if (not ((Codec::bytesEq (project st ruleK) (ruleBridgeK)) && ((listLenBytes (project st inputs)) =? 3))) then (prim utf8_encode "UNDECIDED\nBAD_BRIDGE_NODE\nThe bridge node has the wrong rule or arity." : Bytes) else (let bFrom : Bytes := (nthBytes (project st inputs) 0); (let bTo : Bytes := (nthBytes (project st inputs) 1); (if (not ((Codec::bytesEq bFrom fromR) && (Codec::bytesEq bTo toR))) then (prim utf8_encode "UNDECIDED\nBRIDGE_SYSTEM_MISMATCH\nThe bridge rule sets do not match the source and target systems in order." : Bytes) else (if (not (kappaInCsv toR allowedRulesCsv)) then (prim utf8_encode "UNDECIDED\nTARGET_RULES_NOT_ALLOWED\nThe target rule set is not on your accepted list." : Bytes) else (match (Codec::parseAnyWff (Codec::trimBytes claimBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nBRIDGE_CLAIM_UNREADABLE\nThe claim could not be read as a propositional formula." : Bytes) | Option.some claimWff => (if (not (isCanonicalClaimBytes claimBytes claimWff)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_CLAIM\nThe stored claim bytes are not the canonical spelling, so one claim would have more than one kappa." : Bytes) else (match (Codec::parseAnyWff (Codec::trimBytes bridgeOutBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nBRIDGE_CLAIM_MISMATCH\nThe bridge output does not match the target claim." : Bytes) | Option.some outWff => (if (not (isCanonicalClaimBytes bridgeOutBytes outWff)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_CLAIM\nThe stored claim bytes are not the canonical spelling, so one claim would have more than one kappa." : Bytes) else (if (not (PropLogic::wffEq claimWff outWff)) then (prim utf8_encode "UNDECIDED\nBRIDGE_CLAIM_MISMATCH\nThe bridge output names a different claim than the proof." : Bytes) else (match (Codec::parseAnyDeriv (Codec::trimBytes evidenceBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nBRIDGE_EVIDENCE_INVALID\nNo proved general bridge exists for this pair of rule sets and the supplied evidence is not a valid derivation of this claim in the target system." : Bytes) | Option.some d => (if (not (isCanonicalDerivBytes evidenceBytes d)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_PROOF\nThe stored proof bytes are not the canonical spelling, so one proof would have more than one kappa." : Bytes) else (let chk : Nat := (checkDerivForRules toR d claimWff); (if (chk =? 2) then (prim utf8_encode "UNDECIDED\nUNKNOWN_RULESET\nNo checker is implemented for the target rule set." : Bytes) else (if (chk =? 1) then (prim append (prim append (prim utf8_encode "PROVEN\nRECHECKED_IN_TARGET_SYSTEM\nThis checker, using the target rules, accepts this proof of the claim " : Bytes) (Codec::printLean claimWff) : Bytes) (prim utf8_encode "." : Bytes) : Bytes) else (prim utf8_encode "UNDECIDED\nBRIDGE_EVIDENCE_INVALID\nThe bridge evidence derivation did not check for this exact claim in the target system." : Bytes)))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: handleStepEquiv,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let p1 : BytesPair := (splitNext rest); (let lBytes : Bytes := (project p1 left); (let p2 : BytesPair := (splitNext (project p1 right)); (let expectedRulesK : Bytes := (project p2 left); (let p3 : BytesPair := (splitNext (project p2 right)); (let curClaimK : Bytes := (project p3 left); (let p4 : BytesPair := (splitNext (project p3 right)); (let aBytes : Bytes := (project p4 left); (let p5 : BytesPair := (splitNext (project p4 right)); (let bBytes : Bytes := (project p5 left); (let p6 : BytesPair := (splitNext (project p5 right)); (let iffBytes : Bytes := (project p6 left); (let proofBytes : Bytes := (project p6 right); (let st : StepNode := (parseStepJson lBytes); (if (not (project st ok)) then (prim utf8_encode "UNDECIDED\nBAD_EQUIV_LINK\nThe equivalence link is not canonical." : Bytes) else (if (not ((Codec::bytesEq (project st ruleK) (ruleEquivK)) && ((listLenBytes (project st inputs)) =? 4))) then (prim utf8_encode "UNDECIDED\nBAD_EQUIV_LINK\nThe equivalence link has the wrong rule or arity." : Bytes) else (let linkRulesK : Bytes := (nthBytes (project st inputs) 0); (let claimAK : Bytes := (nthBytes (project st inputs) 1); (let claimBK : Bytes := (nthBytes (project st inputs) 2); (if (not (Codec::bytesEq linkRulesK expectedRulesK)) then (prim utf8_encode "UNDECIDED\nLINK_WRONG_RULESET\nThe equivalence link belongs to a different rule set." : Bytes) else (if (not (Codec::bytesEq claimAK curClaimK)) then (prim utf8_encode "UNDECIDED\nLINK_DISCONNECTED\nThe equivalence link does not start from the current claim." : Bytes) else (let expectedIff : Bytes := (prim append (prim append (prim append (prim append (prim utf8_encode "(iff " : Bytes) aBytes : Bytes) (prim utf8_encode " " : Bytes) : Bytes) bBytes : Bytes) (prim utf8_encode ")" : Bytes) : Bytes); (if (not (Codec::bytesEq iffBytes expectedIff)) then (prim utf8_encode "UNDECIDED\nLINK_NOT_BIIMPLICATION\nAn equivalence link must prove a full biimplication, not a one way implication." : Bytes) else (match (Codec::parseAnyWff (Codec::trimBytes iffBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nFORGED_LINK\nThe equivalence statement could not be read." : Bytes) | Option.some iffWff => (match (Codec::parseAnyWff aBytes) | Option.none => (prim utf8_encode "UNDECIDED\nNON_CANONICAL_CLAIM\nThe stored claim bytes are not the canonical spelling, so one claim would have more than one kappa." : Bytes) | Option.some aCanonWff => (match (Codec::parseAnyWff bBytes) | Option.none => (prim utf8_encode "UNDECIDED\nNON_CANONICAL_CLAIM\nThe stored claim bytes are not the canonical spelling, so one claim would have more than one kappa." : Bytes) | Option.some bCanonWff => (if (not ((isCanonicalClaimBytes aBytes aCanonWff) && (isCanonicalClaimBytes bBytes bCanonWff))) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_CLAIM\nThe stored claim bytes are not the canonical spelling, so one claim would have more than one kappa." : Bytes) else (if (Codec::bytesEq proofBytes (prim utf8_encode "truth-table" : Bytes)) then (if (Codec::bytesEq expectedRulesK (rulesPropClassicalK)) then (if ((project (PropLogic::decideWff iffWff) verdict) =? 1) then (prim append (prim utf8_encode "OK " : Bytes) claimBK : Bytes) else (prim utf8_encode "UNDECIDED\nFORGED_LINK\nThe biimplication did not hold under all truth assignments." : Bytes)) else (prim utf8_encode "UNDECIDED\nFORGED_LINK\nTruth table checking is only valid for classical propositional rules." : Bytes)) else (match (Codec::parseAnyDeriv (Codec::trimBytes proofBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nFORGED_LINK\nThe equivalence proof could not be read." : Bytes) | Option.some d => (if (not (isCanonicalDerivBytes proofBytes d)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_PROOF\nThe stored proof bytes are not the canonical spelling, so one proof would have more than one kappa." : Bytes) else (if ((checkDerivForRules expectedRulesK d iffWff) =? 1) then (prim append (prim utf8_encode "OK " : Bytes) claimBK : Bytes) else (prim utf8_encode "UNDECIDED\nFORGED_LINK\nThe equivalence derivation did not check under the active rule set." : Bytes))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: sameRunningChecker,
+  parameters: [namedK : Bytes, runningK : Bytes],
+  result: Bool,
+  body: ((Descriptor::isValidKappa runningK) && (Codec::bytesEq namedK runningK))
+}
+
+definition{
+  name: handleStepVerif,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let p1 : BytesPair := (splitNext rest); (let stepBytes : Bytes := (project p1 left); (let p2 : BytesPair := (splitNext (project p1 right)); (let allowedCheckersCsv : Bytes := (project p2 left); (let p3 : BytesPair := (splitNext (project p2 right)); (let childOutK : Bytes := (project p3 left); (let p4 : BytesPair := (splitNext (project p3 right)); (let runningK : Bytes := (project p4 left); (let p5 : BytesPair := (splitNext (project p4 right)); (let actualClaimK : Bytes := (project p5 left); (let p6 : BytesPair := (splitNext (project p5 right)); (let childK : Bytes := (project p6 left); (let p7 : BytesPair := (splitNext (project p6 right)); (let actualChildK : Bytes := (project p7 left); (let childVerdict : Bytes := (project p7 right); (let st : StepNode := (parseStepJson stepBytes); (if (not (project st ok)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_STEP\nThe verifiable step is not canonical." : Bytes) else (if (not ((Codec::bytesEq (project st ruleK) (ruleVerifK)) && ((listLenBytes (project st inputs)) =? 2))) then (prim utf8_encode "UNDECIDED\nBAD_ARITY\nThe verifiable step has the wrong rule or arity." : Bytes) else (if (not (sameRunningChecker (nthBytes (project st inputs) 0) runningK)) then (prim append (prim utf8_encode "UNDECIDED\nCHECKER_MISMATCH\nThe named checker " : Bytes) (prim append (nthBytes (project st inputs) 0) (prim append (prim utf8_encode " is not the running checker " : Bytes) (prim append runningK (prim utf8_encode ". Listing a checker in allowedCheckers does not make it this checker." : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) else (if (not (kappaInCsv (nthBytes (project st inputs) 0) allowedCheckersCsv)) then (prim utf8_encode "UNDECIDED\nCHECKER_NOT_ALLOWED\nThe checker is not on your accepted list." : Bytes) else (if (not (Codec::bytesEq (project st outputK) childOutK)) then (prim utf8_encode "UNDECIDED\nOUTPUT_MISMATCH\nThe verifiable output does not match its wrapped proof output." : Bytes) else (if (not ((Descriptor::isValidKappa actualClaimK) && (Codec::bytesEq (project st outputK) actualClaimK))) then (prim utf8_encode "UNDECIDED\nCLAIM_KAPPA_MISMATCH\nThe claim kappa named by the verifiable wrapper is not the kappa recomputed from the canonical claim bytes." : Bytes) else (if (not ((Descriptor::isValidKappa actualChildK) && ((Codec::bytesEq (nthBytes (project st inputs) 1) childK) && (Codec::bytesEq childK actualChildK)))) then (prim utf8_encode "UNDECIDED\nPROOF_KAPPA_MISMATCH\nThe proof kappa named by the verifiable wrapper is not the kappa recomputed from the stored proof bytes." : Bytes) else (if (Codec::bytesEq childVerdict (prim utf8_encode "PROVEN" : Bytes)) then (prim utf8_encode "PROVEN\nVERIFIABLE_PROVEN\nThis checker, using these rules, accepts this proof of this claim." : Bytes) else (prim utf8_encode "UNDECIDED\nCHILD_NOT_PROVEN\nThe wrapped proof was not proven." : Bytes)))))))))))))))))))))))))
+}
+
+theorem{
+  name: store_running_checker_is_exact,
+  parameters: [namedK : Bytes, runningK : Bytes],
+  statement: ((sameRunningChecker namedK runningK) = ((Descriptor::isValidKappa runningK) && (Codec::bytesEq namedK runningK))),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: handleStepConv,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let p1 : BytesPair := (splitNext rest); (let stepBytes : Bytes := (project p1 left); (let p2 : BytesPair := (splitNext (project p1 right)); (let srcBytes : Bytes := (project p2 left); (let gotOutK : Bytes := (project p2 right); (let st : StepNode := (parseStepJson stepBytes); (if (not (project st ok)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_STEP\nThe conversion step is not canonical." : Bytes) else (if (not ((Codec::bytesEq (project st ruleK) (ruleConvK)) && ((listLenBytes (project st inputs)) =? 1))) then (prim utf8_encode "UNDECIDED\nBAD_ARITY\nThe conversion step has the wrong rule or arity." : Bytes) else (match (Codec::parseAnyWff (Codec::trimBytes srcBytes)) | Option.none => (prim utf8_encode "UNDECIDED\nCONVERSION_REFUSED\nThe source input could not be read as a propositional formula, so no exact conversion exists." : Bytes) | Option.some w => (if (not (isCanonicalClaimBytes srcBytes w)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_CLAIM\nThe stored claim bytes are not the canonical spelling, so one claim would have more than one kappa." : Bytes) else (if (Codec::bytesEq (project st outputK) gotOutK) then (prim utf8_encode "VERIFIED\nCONVERSION_MATCH\nThe conversion output matches the recorded content address byte for byte. This confirms an exact syntax translation, not a new logical proof." : Bytes) else (prim utf8_encode "UNDECIDED\nOUTPUT_MISMATCH\nThe recomputed conversion output does not match the recorded content address." : Bytes))))))))))))
+}
+
+definition{
+  name: handleStepBundle,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let p1 : BytesPair := (splitNext rest); (let stepBytes : Bytes := (project p1 left); (let p2 : BytesPair := (splitNext (project p1 right)); (let outputBytes : Bytes := (project p2 left); (let childVerdictsCsv : Bytes := (project p2 right); (let st : StepNode := (parseStepJson stepBytes); (if (not (project st ok)) then (prim utf8_encode "UNDECIDED\nNON_CANONICAL_STEP\nThe bundle step is not canonical." : Bytes) else (let isList : Bool := (Codec::bytesEq (project st ruleK) (ruleListK)); (let isRel : Bool := (Codec::bytesEq (project st ruleK) (ruleRelK)); (if (not (isList || isRel)) then (prim utf8_encode "UNDECIDED\nBAD_BUNDLE_RULE\nThe step is neither a list nor a release." : Bytes) else (let ins : (List Bytes) := (project st inputs); (let n : Nat := (listLenBytes ins); (if (n =? 0) then (if isRel then (prim utf8_encode "UNDECIDED\nEMPTY_RELEASE\nAn empty release contains no items to verify, so nothing is proven or verified." : Bytes) else (prim utf8_encode "UNDECIDED\nEMPTY_LIST\nAn empty list contains no items to verify, so nothing is proven or verified." : Bytes)) else (let kindBytes : Bytes := (if isRel then (prim utf8_encode "release" : Bytes) else (prim utf8_encode "list" : Bytes)); (let expectedOut : Bytes := (canonicalBundleOutput kindBytes ins); (if (not (Codec::bytesEq outputBytes expectedOut)) then (prim utf8_encode "UNDECIDED\nOUTPUT_NOT_BOUND_TO_INPUTS\nThe bundle output does not canonically bind its exact input addresses." : Bytes) else (let csvLen : Nat := (prim length childVerdictsCsv : Nat); (if (checkChildVerdictsFuel (n + 1) childVerdictsCsv 0 csvLen n) then (if isRel then (prim utf8_encode "VERIFIED\nRELEASE_VERIFIED\nEvery item in this release was checked and the release output binds those exact items. This confirms bundle integrity and item checks, not a single new mathematical claim." : Bytes) else (prim utf8_encode "VERIFIED\nLIST_VERIFIED\nEvery item in this list was checked and the list output binds those exact items. This confirms bundle integrity and item checks, not a single new mathematical claim." : Bytes)) else (prim utf8_encode "UNDECIDED\nCHILD_NOT_VERIFIED\nAt least one item in this bundle did not pass verification." : Bytes)))))))))))))))))))
+}
+
+definition{
+  name: digitAt,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Nat,
+  body: (let b : Nat := (Codec::byteAt bs pos); (if ((48 <=? b) && (b <=? 57)) then (prim subtract b 48 : Nat) else 0))
+}
+
+definition{
+  name: handleStepCache,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let t : Bytes := (Codec::trimBytes rest); (if ((prim length t : Nat) =? 6) then (let vf : Nat := (digitAt t 0); (let sd : Nat := (digitAt t 1); (let cm : Nat := (digitAt t 2); (let em : Nat := (digitAt t 3); (let km : Nat := (digitAt t 4); (let sv : Nat := (digitAt t 5); (if ((sd =? 1) && (Verdict::canReuseCache vf cm em km sv)) then (prim utf8_encode "ALLOW" : Bytes) else (prim utf8_encode "RECHECK" : Bytes)))))))) else (prim utf8_encode "RECHECK" : Bytes)))
+}
+
+definition{
+  name: handleStep,
+  parameters: [rest : Bytes],
+  result: Bytes,
+  body: (let p : Nat := (Codec::skipSpaces rest 0); (if (Codec::startsWithAt rest p (prim utf8_encode "inspect " : Bytes)) then (handleInspect (Codec::sliceRest rest (p + 8))) else (if (Codec::startsWithAt rest p (prim utf8_encode "proof " : Bytes)) then (handleStepProof (Codec::sliceRest rest (p + 6))) else (if (Codec::startsWithAt rest p (prim utf8_encode "bridge " : Bytes)) then (handleStepBridge (Codec::sliceRest rest (p + 7))) else (if (Codec::startsWithAt rest p (prim utf8_encode "equiv " : Bytes)) then (handleStepEquiv (Codec::sliceRest rest (p + 6))) else (if (Codec::startsWithAt rest p (prim utf8_encode "verif " : Bytes)) then (handleStepVerif (Codec::sliceRest rest (p + 6))) else (if (Codec::startsWithAt rest p (prim utf8_encode "conv " : Bytes)) then (handleStepConv (Codec::sliceRest rest (p + 5))) else (if (Codec::startsWithAt rest p (prim utf8_encode "bundle " : Bytes)) then (handleStepBundle (Codec::sliceRest rest (p + 7))) else (if (Codec::startsWithAt rest p (prim utf8_encode "cache " : Bytes)) then (handleStepCache (Codec::sliceRest rest (p + 6))) else (prim utf8_encode "UNDECIDED\nUNKNOWN_STEP_COMMAND\nUnknown step verification subcommand." : Bytes))))))))))
+}
+\end{semanticmodule}
+\end{lexlean}

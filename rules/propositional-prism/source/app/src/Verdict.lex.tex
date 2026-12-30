@@ -1,0 +1,176 @@
+\begin{lexlean}{Verdict}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: verdictProven, parameters: [], result: Nat, body: 1}
+definition{name: verdictRefuted, parameters: [], result: Nat, body: 2}
+definition{name: verdictUndecided, parameters: [], result: Nat, body: 3}
+
+definition{name: reasonNone, parameters: [], result: Nat, body: 0}
+definition{name: reasonNoProof, parameters: [], result: Nat, body: 1}
+definition{name: reasonOutsideFragment, parameters: [], result: Nat, body: 2}
+definition{name: reasonProofRejected, parameters: [], result: Nat, body: 3}
+definition{name: reasonStatementMismatch, parameters: [], result: Nat, body: 4}
+definition{name: reasonTamperedBytes, parameters: [], result: Nat, body: 5}
+definition{name: reasonLimitReached, parameters: [], result: Nat, body: 6}
+definition{name: reasonParseError, parameters: [], result: Nat, body: 7}
+
+definition{
+  name: verdictGate,
+  parameters: [hasValidProof : Nat, claimMatches : Nat, kappasMatch : Nat, axiomsOk : Nat, inFragment : Nat, hasValidRefutation : Nat],
+  result: Nat,
+  body: (if ((((((hasValidProof =? 1) && (claimMatches =? 1)) && (kappasMatch =? 1)) && (axiomsOk =? 1)) && (inFragment =? 1)) && (hasValidRefutation =? 0)) then (verdictProven) else (if ((((hasValidRefutation =? 1) && (hasValidProof =? 0)) && (kappasMatch =? 1)) && (inFragment =? 1)) then (verdictRefuted) else (verdictUndecided)))
+}
+
+definition{
+  name: breaksNeverBoth,
+  parameters: [p : Nat, c : Nat, k : Nat, a : Nat, f : Nat, r : Nat],
+  result: Bool,
+  body: (let v : Nat := (verdictGate p c k a f r); ((v =? (verdictProven)) && (v =? (verdictRefuted))))
+}
+
+theorem{
+  name: never_both_proven_and_refuted,
+  parameters: [p : Nat, c : Nat, k : Nat, a : Nat, f : Nat, r : Nat],
+  statement: ((breaksNeverBoth p c k a f r) = false),
+  proof: linear_arithmetic{definitions: [breaksNeverBoth, verdictGate, verdictProven, verdictRefuted, verdictUndecided]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksTampered,
+  parameters: [p : Nat, c : Nat, a : Nat, f : Nat, r : Nat],
+  result: Bool,
+  body: ((verdictGate p c 0 a f r) =? (verdictProven))
+}
+
+theorem{
+  name: tampered_never_proven,
+  parameters: [p : Nat, c : Nat, a : Nat, f : Nat, r : Nat],
+  statement: ((breaksTampered p c a f r) = false),
+  proof: linear_arithmetic{definitions: [breaksTampered, verdictGate, verdictProven, verdictRefuted, verdictUndecided]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksMismatch,
+  parameters: [p : Nat, k : Nat, a : Nat, f : Nat, r : Nat],
+  result: Bool,
+  body: ((verdictGate p 0 k a f r) =? (verdictProven))
+}
+
+theorem{
+  name: mismatched_claim_never_proven,
+  parameters: [p : Nat, k : Nat, a : Nat, f : Nat, r : Nat],
+  statement: ((breaksMismatch p k a f r) = false),
+  proof: linear_arithmetic{definitions: [breaksMismatch, verdictGate, verdictProven, verdictRefuted, verdictUndecided]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksBadAxioms,
+  parameters: [p : Nat, c : Nat, k : Nat, f : Nat, r : Nat],
+  result: Bool,
+  body: ((verdictGate p c k 0 f r) =? (verdictProven))
+}
+
+theorem{
+  name: bad_axioms_never_proven,
+  parameters: [p : Nat, c : Nat, k : Nat, f : Nat, r : Nat],
+  statement: ((breaksBadAxioms p c k f r) = false),
+  proof: linear_arithmetic{definitions: [breaksBadAxioms, verdictGate, verdictProven, verdictRefuted, verdictUndecided]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksOutsideFragment,
+  parameters: [p : Nat, c : Nat, k : Nat, a : Nat, r : Nat],
+  result: Bool,
+  body: ((verdictGate p c k a 0 r) =? (verdictProven))
+}
+
+theorem{
+  name: outside_fragment_never_proven,
+  parameters: [p : Nat, c : Nat, k : Nat, a : Nat, r : Nat],
+  statement: ((breaksOutsideFragment p c k a r) = false),
+  proof: linear_arithmetic{definitions: [breaksOutsideFragment, verdictGate, verdictProven, verdictRefuted, verdictUndecided]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksNoProof,
+  parameters: [c : Nat, k : Nat, a : Nat, f : Nat, r : Nat],
+  result: Bool,
+  body: ((verdictGate 0 c k a f r) =? (verdictProven))
+}
+
+theorem{
+  name: no_proof_never_proven,
+  parameters: [c : Nat, k : Nat, a : Nat, f : Nat, r : Nat],
+  statement: ((breaksNoProof c k a f r) = false),
+  proof: linear_arithmetic{definitions: [breaksNoProof, verdictGate, verdictProven, verdictRefuted, verdictUndecided]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: canReuseCache,
+  parameters: [verifyFlag : Nat, claimMatch : Nat, evidenceMatch : Nat, checkerMatch : Nat, storedVerdict : Nat],
+  result: Bool,
+  body: (((((verifyFlag =? 0) && (claimMatch =? 1)) && (evidenceMatch =? 1)) && (checkerMatch =? 1)) && ((storedVerdict =? (verdictProven)) || (storedVerdict =? (verdictRefuted))))
+}
+
+definition{
+  name: breaksHk37,
+  parameters: [c : Nat, e : Nat, k : Nat, sv : Nat],
+  result: Bool,
+  body: (canReuseCache 1 c e k sv)
+}
+
+theorem{
+  name: hk37_verify_never_reuses,
+  parameters: [c : Nat, e : Nat, k : Nat, sv : Nat],
+  statement: ((breaksHk37 c e k sv) = false),
+  proof: linear_arithmetic{definitions: [breaksHk37, canReuseCache, verdictProven, verdictRefuted]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksCacheKappas,
+  parameters: [vf : Nat, c : Nat, e : Nat, k : Nat, sv : Nat],
+  result: Bool,
+  body: ((canReuseCache vf c e k sv) && (((c =? 0) || (e =? 0)) || (k =? 0)))
+}
+
+theorem{
+  name: cache_requires_all_kappas,
+  parameters: [vf : Nat, c : Nat, e : Nat, k : Nat, sv : Nat],
+  statement: ((breaksCacheKappas vf c e k sv) = false),
+  proof: linear_arithmetic{definitions: [breaksCacheKappas, canReuseCache, verdictProven, verdictRefuted]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: reasonPhrase,
+  parameters: [reason : Nat],
+  result: Bytes,
+  body: (if (reason =? (reasonParseError)) then (prim utf8_encode "the input could not be read as a propositional claim or derivation" : Bytes) else (if (reason =? (reasonOutsideFragment)) then (prim utf8_encode "the claim is outside the propositional fragment without quantifiers" : Bytes) else (if (reason =? (reasonProofRejected)) then (prim utf8_encode "the supplied derivation did not pass the propositional checker" : Bytes) else (if (reason =? (reasonStatementMismatch)) then (prim utf8_encode "the supplied derivation proves a different statement than the requested claim" : Bytes) else (if (reason =? (reasonLimitReached)) then (prim utf8_encode "the formula uses more than six propositional variables, which exceeds the truth table limit" : Bytes) else (prim utf8_encode "verification could not be completed" : Bytes))))))
+}
+
+definition{
+  name: formatVerdictParagraph,
+  parameters: [v : Nat, reason : Nat, fromDeriv : Bool, fromCache : Bool, claimText : Bytes, cexText : Bytes],
+  result: Bytes,
+  body: (if (v =? (verdictProven)) then (if fromCache then (prim utf8_encode "PROVEN\nThis is true. It was checked earlier on this device, and the saved result still matches the claim and proof." : Bytes) else (if fromDeriv then (prim utf8_encode "PROVEN\nThis is true. The tool checked every step of the proof you supplied, and all of them follow the rules." : Bytes) else (prim utf8_encode "PROVEN\nThis is always true. The tool tried every combination of true and false, and all of them made it true." : Bytes))) else (if (v =? (verdictRefuted)) then (prim append (prim utf8_encode "REFUTED\nThis is not always true. One case makes it false: " : Bytes) (prim append cexText (prim utf8_encode "." : Bytes) : Bytes) : Bytes) else (if ((reason =? (reasonParseError)) || (reason =? (reasonOutsideFragment))) then (prim utf8_encode "UNDECIDED\nThis tool can't check arithmetic or this notation yet, so this answer does not say whether your claim is true or false. Try a basic logic formula such as p → p." : Bytes) else (if (reason =? (reasonProofRejected)) then (prim utf8_encode "UNDECIDED\nThe proof you supplied did not pass the check. This answer does not say whether your claim is true or false." : Bytes) else (if (reason =? (reasonStatementMismatch)) then (prim utf8_encode "UNDECIDED\nThe proof you supplied proves a different statement. This answer does not say whether your claim is true or false." : Bytes) else (if (reason =? (reasonLimitReached)) then (prim utf8_encode "UNDECIDED\nThis formula uses more than six different variables, which is more than this tool can check. This answer does not say whether your claim is true or false." : Bytes) else (prim utf8_encode "UNDECIDED\nThe tool could not finish this check. This answer does not say whether your claim is true or false." : Bytes)))))))
+}
+
+definition{
+  name: technicalVerdictParagraph,
+  parameters: [v : Nat, reason : Nat, fromDeriv : Bool, fromCache : Bool, claimText : Bytes, cexText : Bytes],
+  result: Bytes,
+  body: (if (v =? (verdictProven)) then (if fromCache then (prim append (prim append (prim utf8_encode "PROVEN\nThe claim " : Bytes) claimText : Bytes) (prim utf8_encode " follows from classical propositional rules without quantifiers. This result was verified earlier on this device and every content address matches. Run ask with verify to run the checker live again." : Bytes) : Bytes) else (if fromDeriv then (prim append (prim append (prim utf8_encode "PROVEN\nThe claim " : Bytes) claimText : Bytes) (prim utf8_encode " follows from classical propositional rules without quantifiers. Every axiom and modus ponens step in the supplied derivation was checked live by the LexLean propositional checker." : Bytes) : Bytes) else (prim append (prim append (prim utf8_encode "PROVEN\nThe claim " : Bytes) claimText : Bytes) (prim utf8_encode " follows from classical propositional rules without quantifiers. Every truth assignment makes this formula true, checked live by the LexLean propositional decider." : Bytes) : Bytes))) else (if (v =? (verdictRefuted)) then (prim append (prim append (prim append (prim append (prim utf8_encode "REFUTED\nThe claim " : Bytes) claimText : Bytes) (prim utf8_encode " is not valid for all values under classical propositional rules without quantifiers. Under the assignment (" : Bytes) : Bytes) cexText : Bytes) (prim utf8_encode ") the formula evaluates to false." : Bytes) : Bytes) else (if (reason =? (reasonParseError)) then (prim utf8_encode "UNDECIDED\nYour input could not be read as a propositional claim or derivation. Write a formula without quantifiers, such as p → p or (imp p p), and check again." : Bytes) else (prim append (prim append (prim utf8_encode "UNDECIDED\nThis could not be settled under classical propositional rules without quantifiers because " : Bytes) (reasonPhrase reason) : Bytes) (prim utf8_encode ". Do not treat this as proven or refuted." : Bytes) : Bytes))))
+}
+
+\end{semanticmodule}
+\end{lexlean}

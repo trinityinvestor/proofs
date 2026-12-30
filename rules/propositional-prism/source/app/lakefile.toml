@@ -1,0 +1,6 @@
+name = "PrismProofToolPrism"
+version = "0.1.0"
+defaultTargets = ["PrismProofToolPrism"]
+
+[[lean_lib]]
+name = "PrismProofToolPrism"

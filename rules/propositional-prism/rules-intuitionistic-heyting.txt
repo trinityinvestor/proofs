@@ -1,0 +1,9 @@
+uor/rules/intuitionistic-heyting/1
+logic: intuitionistic propositional logic without quantifiers
+formula syntax (LexLean projection): (imp A B) (iff A B) (or A B) (and A B) (not A) (or3 A B C) (and3 A B C), variables p q r s t u or vN
+axiom ax1 A B: (imp A (imp B A))
+axiom ax2 A B C: (imp (imp A (imp B C)) (imp (imp A B) (imp A C)))
+inference mp: from A and (imp A B) conclude B
+refused: ax3, dfBi, dfOr, dfAn
+hypotheses: none allowed in a checked proof
+decision: none, a claim is PROVEN only by a checked derivation

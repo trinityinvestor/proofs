@@ -1,0 +1,576 @@
+\begin{lexlean}{Codec}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PropLogic}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: emptyBytes, parameters: [], result: Bytes, body: (prim utf8_encode "" : Bytes)}
+definition{name: digitGlyphs, parameters: [], result: Bytes, body: (prim utf8_encode "0123456789" : Bytes)}
+
+definition{
+  name: digitByte,
+  parameters: [d : Nat],
+  result: Bytes,
+  body: (match (prim slice (digitGlyphs) d 1 : (Option Bytes)) | Option.none => (prim utf8_encode "0" : Bytes) | Option.some b => b)
+}
+
+definition{
+  name: natToBytesFuel,
+  parameters: [fuel : Nat, n : Nat],
+  result: Bytes,
+  body: (match fuel | Nat.zero => (emptyBytes) | Nat.succ f => (if (n <? 10) then (digitByte n) else (prim append (natToBytesFuel f (prim quotient n 10 0 : Nat)) (digitByte (prim remainder n 10 0 : Nat)) : Bytes))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: natToBytes,
+  parameters: [n : Nat],
+  result: Bytes,
+  body: (natToBytesFuel 12 n)
+}
+
+definition{
+  name: byteAt,
+  parameters: [bs : Bytes, idx : Nat],
+  result: Nat,
+  body: (match (prim index bs idx : (Option UInt8)) | Option.none => 0 | Option.some u => (prim to_nat u : Nat))
+}
+
+definition{
+  name: bytesEqFuel,
+  parameters: [fuel : Nat, a : Bytes, b : Bytes, pos : Nat, len : Nat],
+  result: Bool,
+  body: (match fuel | Nat.zero => true | Nat.succ f => (if (len <=? pos) then true else (if ((byteAt a pos) =? (byteAt b pos)) then (bytesEqFuel f a b (pos + 1) len) else false))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: bytesEq,
+  parameters: [a : Bytes, b : Bytes],
+  result: Bool,
+  body: (let la : Nat := (prim length a : Nat); (let lb : Nat := (prim length b : Nat); (if (la =? lb) then (bytesEqFuel la a b 0 la) else false)))
+}
+
+definition{
+  name: isSpaceByte,
+  parameters: [b : Nat],
+  result: Bool,
+  body: ((((b =? 32) || (b =? 9)) || (b =? 10)) || (b =? 13))
+}
+
+definition{
+  name: isDigitByte,
+  parameters: [b : Nat],
+  result: Bool,
+  body: ((48 <=? b) && (b <=? 57))
+}
+
+definition{
+  name: isIdentChar,
+  parameters: [b : Nat],
+  result: Bool,
+  body: (((((97 <=? b) && (b <=? 122)) || ((65 <=? b) && (b <=? 90))) || ((48 <=? b) && (b <=? 57))) || (b =? 95))
+}
+
+definition{
+  name: skipSpacesFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: Nat,
+  body: (match fuel | Nat.zero => pos | Nat.succ f => (if (len <=? pos) then pos else (if (isSpaceByte (byteAt bs pos)) then (skipSpacesFuel f bs (pos + 1) len) else pos))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: skipSpaces,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Nat,
+  body: (let len : Nat := (prim length bs : Nat); (skipSpacesFuel (prim subtract len pos : Nat) bs pos len))
+}
+
+definition{
+  name: startsWithAt,
+  parameters: [bs : Bytes, pos : Nat, pat : Bytes],
+  result: Bool,
+  body: (let plen : Nat := (prim length pat : Nat); (match (prim slice bs pos plen : (Option Bytes)) | Option.none => false | Option.some sub => (bytesEq sub pat)))
+}
+
+definition{
+  name: sliceRest,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Bytes,
+  body: (let len : Nat := (prim length bs : Nat); (if (len <=? pos) then (emptyBytes) else (match (prim slice bs pos (prim subtract len pos : Nat) : (Option Bytes)) | Option.none => (emptyBytes) | Option.some sub => sub)))
+}
+
+definition{
+  name: trimEndFuel,
+  parameters: [fuel : Nat, bs : Bytes, endPos : Nat],
+  result: Nat,
+  body: (match fuel | Nat.zero => endPos | Nat.succ f => (if (endPos =? 0) then 0 else (if (isSpaceByte (byteAt bs (prim subtract endPos 1 : Nat))) then (trimEndFuel f bs (prim subtract endPos 1 : Nat)) else endPos))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: trimBytes,
+  parameters: [bs : Bytes],
+  result: Bytes,
+  body: (let len : Nat := (prim length bs : Nat); (let s : Nat := (skipSpacesFuel len bs 0 len); (let e : Nat := (trimEndFuel len bs len); (if (e <=? s) then (emptyBytes) else (match (prim slice bs s (prim subtract e s : Nat) : (Option Bytes)) | Option.none => (emptyBytes) | Option.some sub => sub)))))
+}
+
+definition{
+  name: wordEndFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: Nat,
+  body: (match fuel | Nat.zero => pos | Nat.succ f => (if (len <=? pos) then pos else (if (isSpaceByte (byteAt bs pos)) then pos else (wordEndFuel f bs (pos + 1) len)))),
+  recursive_argument: fuel
+}
+
+structure{
+  name: ParseNatRes,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: ok, type: Bool}, {name: val, type: Nat}, {name: nextPos, type: Nat}]
+}
+
+definition{
+  name: parseNatFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat, acc : Nat, seen : Bool],
+  result: ParseNatRes,
+  body: (match fuel | Nat.zero => (record ParseNatRes {ok := seen, val := acc, nextPos := pos}) | Nat.succ f => (if (len <=? pos) then (record ParseNatRes {ok := seen, val := acc, nextPos := pos}) else (let b : Nat := (byteAt bs pos); (if (isDigitByte b) then (parseNatFuel f bs (pos + 1) len ((prim multiply acc 10 : Nat) + (prim subtract b 48 : Nat)) true) else (record ParseNatRes {ok := seen, val := acc, nextPos := pos}))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: printMmVar,
+  parameters: [n : Nat],
+  result: Bytes,
+  body: (if (n =? 0) then (prim utf8_encode "ph" : Bytes) else (if (n =? 1) then (prim utf8_encode "ps" : Bytes) else (if (n =? 2) then (prim utf8_encode "ch" : Bytes) else (if (n =? 3) then (prim utf8_encode "th" : Bytes) else (if (n =? 4) then (prim utf8_encode "ta" : Bytes) else (if (n =? 5) then (prim utf8_encode "et" : Bytes) else (prim append (prim utf8_encode "v" : Bytes) (natToBytes n) : Bytes)))))))
+}
+
+definition{
+  name: printLeanVar,
+  parameters: [n : Nat],
+  result: Bytes,
+  body: (if (n =? 0) then (prim utf8_encode "p" : Bytes) else (if (n =? 1) then (prim utf8_encode "q" : Bytes) else (if (n =? 2) then (prim utf8_encode "r" : Bytes) else (if (n =? 3) then (prim utf8_encode "s" : Bytes) else (if (n =? 4) then (prim utf8_encode "t" : Bytes) else (if (n =? 5) then (prim utf8_encode "u" : Bytes) else (prim append (prim utf8_encode "v" : Bytes) (natToBytes n) : Bytes)))))))
+}
+
+definition{
+  name: printMm,
+  parameters: [w : PropLogic::Wff],
+  result: Bytes,
+  body: (match w
+    | PropLogic::Wff.var n => (printMmVar n)
+    | PropLogic::Wff.neg a => (prim append (prim utf8_encode "-. " : Bytes) (printMm a) : Bytes)
+    | PropLogic::Wff.imp a b => (prim append (prim append (prim append (prim append (prim utf8_encode "( " : Bytes) (printMm a) : Bytes) (prim utf8_encode " -> " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode " )" : Bytes) : Bytes)
+    | PropLogic::Wff.iff a b => (prim append (prim append (prim append (prim append (prim utf8_encode "( " : Bytes) (printMm a) : Bytes) (prim utf8_encode " <-> " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode " )" : Bytes) : Bytes)
+    | PropLogic::Wff.disj a b => (prim append (prim append (prim append (prim append (prim utf8_encode "( " : Bytes) (printMm a) : Bytes) (prim utf8_encode " \\/ " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode " )" : Bytes) : Bytes)
+    | PropLogic::Wff.conj a b => (prim append (prim append (prim append (prim append (prim utf8_encode "( " : Bytes) (printMm a) : Bytes) (prim utf8_encode " /\\ " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode " )" : Bytes) : Bytes)
+    | PropLogic::Wff.disj3 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "( " : Bytes) (printMm a) : Bytes) (prim utf8_encode " \\/ " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode " \\/ " : Bytes) : Bytes) (printMm c) : Bytes) (prim utf8_encode " )" : Bytes) : Bytes)
+    | PropLogic::Wff.conj3 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "( " : Bytes) (printMm a) : Bytes) (prim utf8_encode " /\\ " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode " /\\ " : Bytes) : Bytes) (printMm c) : Bytes) (prim utf8_encode " )" : Bytes) : Bytes)),
+  recursive_argument: w
+}
+
+definition{
+  name: printLean,
+  parameters: [w : PropLogic::Wff],
+  result: Bytes,
+  body: (match w
+    | PropLogic::Wff.var n => (printLeanVar n)
+    | PropLogic::Wff.neg a => (prim append (prim append (prim utf8_encode "(¬" : Bytes) (printLean a) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.imp a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(" : Bytes) (printLean a) : Bytes) (prim utf8_encode " → " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.iff a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(" : Bytes) (printLean a) : Bytes) (prim utf8_encode " ↔ " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.disj a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(" : Bytes) (printLean a) : Bytes) (prim utf8_encode " ∨ " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.conj a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(" : Bytes) (printLean a) : Bytes) (prim utf8_encode " ∧ " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.disj3 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "(" : Bytes) (printLean a) : Bytes) (prim utf8_encode " ∨ " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode " ∨ " : Bytes) : Bytes) (printLean c) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.conj3 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "(" : Bytes) (printLean a) : Bytes) (prim utf8_encode " ∧ " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode " ∧ " : Bytes) : Bytes) (printLean c) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)),
+  recursive_argument: w
+}
+
+definition{
+  name: printLex,
+  parameters: [w : PropLogic::Wff],
+  result: Bytes,
+  body: (match w
+    | PropLogic::Wff.var n => (printLeanVar n)
+    | PropLogic::Wff.neg a => (prim append (prim append (prim utf8_encode "(not " : Bytes) (printLex a) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.imp a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(imp " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.iff a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(iff " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.disj a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(or " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.conj a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(and " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.disj3 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "(or3 " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex c) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Wff.conj3 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "(and3 " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex c) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)),
+  recursive_argument: w
+}
+
+structure{
+  name: ParseWffRes,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: ok, type: Bool}, {name: wff, type: PropLogic::Wff}, {name: nextPos, type: Nat}]
+}
+
+definition{
+  name: failWff,
+  parameters: [pos : Nat],
+  result: ParseWffRes,
+  body: (record ParseWffRes {ok := false, wff := (ctor PropLogic::Wff.var [] 0), nextPos := pos})
+}
+
+definition{
+  name: parseMmVar,
+  parameters: [bs : Bytes, pos : Nat, len : Nat],
+  result: ParseWffRes,
+  body: (let p : Nat := (skipSpacesFuel len bs pos len); (if (startsWithAt bs p (prim utf8_encode "ph" : Bytes)) then (if (isIdentChar (byteAt bs (p + 2))) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] 0), nextPos := (p + 2)})) else (if (startsWithAt bs p (prim utf8_encode "ps" : Bytes)) then (if (isIdentChar (byteAt bs (p + 2))) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] 1), nextPos := (p + 2)})) else (if (startsWithAt bs p (prim utf8_encode "ch" : Bytes)) then (if (isIdentChar (byteAt bs (p + 2))) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] 2), nextPos := (p + 2)})) else (if (startsWithAt bs p (prim utf8_encode "th" : Bytes)) then (if (isIdentChar (byteAt bs (p + 2))) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] 3), nextPos := (p + 2)})) else (if (startsWithAt bs p (prim utf8_encode "ta" : Bytes)) then (if (isIdentChar (byteAt bs (p + 2))) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] 4), nextPos := (p + 2)})) else (if (startsWithAt bs p (prim utf8_encode "et" : Bytes)) then (if (isIdentChar (byteAt bs (p + 2))) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] 5), nextPos := (p + 2)})) else (if (((byteAt bs p) =? 118) && (not ((byteAt bs (p + 1)) =? 48))) then (let nr : ParseNatRes := (parseNatFuel 8 bs (p + 1) len 0 false); (if ((project nr ok) && ((6 <=? (project nr val)) && (not (isIdentChar (byteAt bs (project nr nextPos)))))) then (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] (project nr val)), nextPos := (project nr nextPos)}) else (failWff p))) else (failWff p)))))))))
+}
+
+definition{
+  name: parseLeanVar,
+  parameters: [bs : Bytes, pos : Nat, len : Nat],
+  result: ParseWffRes,
+  body: (let p : Nat := (skipSpacesFuel len bs pos len); (let b : Nat := (byteAt bs p); (if (((112 <=? b) && (b <=? 117)) && (not (isIdentChar (byteAt bs (p + 1))))) then (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] (prim subtract b 112 : Nat)), nextPos := (p + 1)}) else (if ((b =? 118) && (not ((byteAt bs (p + 1)) =? 48))) then (let nr : ParseNatRes := (parseNatFuel 8 bs (p + 1) len 0 false); (if ((project nr ok) && ((6 <=? (project nr val)) && (not (isIdentChar (byteAt bs (project nr nextPos)))))) then (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.var [] (project nr val)), nextPos := (project nr nextPos)}) else (failWff p))) else (failWff p)))))
+}
+
+definition{
+  name: matchIffOp,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Nat,
+  body: (if (startsWithAt bs pos (prim utf8_encode "<->" : Bytes)) then 3 else (if (startsWithAt bs pos (prim utf8_encode "↔" : Bytes)) then 3 else 0))
+}
+
+definition{
+  name: matchImpOp,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Nat,
+  body: (if (startsWithAt bs pos (prim utf8_encode "->" : Bytes)) then 2 else (if (startsWithAt bs pos (prim utf8_encode "→" : Bytes)) then 3 else 0))
+}
+
+definition{
+  name: matchDisjOp,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Nat,
+  body: (if (startsWithAt bs pos (prim utf8_encode "\\/" : Bytes)) then 2 else (if (startsWithAt bs pos (prim utf8_encode "∨" : Bytes)) then 3 else (if (startsWithAt bs pos (prim utf8_encode "||" : Bytes)) then 2 else (if (startsWithAt bs pos (prim utf8_encode "|" : Bytes)) then 1 else 0))))
+}
+
+definition{
+  name: matchConjOp,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Nat,
+  body: (if (startsWithAt bs pos (prim utf8_encode "/\\" : Bytes)) then 2 else (if (startsWithAt bs pos (prim utf8_encode "∧" : Bytes)) then 3 else (if (startsWithAt bs pos (prim utf8_encode "&&" : Bytes)) then 2 else (if (startsWithAt bs pos (prim utf8_encode "&" : Bytes)) then 1 else 0))))
+}
+
+definition{
+  name: matchNegOp,
+  parameters: [bs : Bytes, pos : Nat],
+  result: Nat,
+  body: (if (startsWithAt bs pos (prim utf8_encode "-." : Bytes)) then 2 else (if (startsWithAt bs pos (prim utf8_encode "¬" : Bytes)) then 2 else (if (startsWithAt bs pos (prim utf8_encode "~" : Bytes)) then 1 else (if (startsWithAt bs pos (prim utf8_encode "!" : Bytes)) then 1 else 0))))
+}
+
+definition{
+  name: parseInfixFuel,
+  parameters: [fuel : Nat, isMm : Bool, mode : Nat, lhs : PropLogic::Wff, bs : Bytes, pos : Nat, len : Nat],
+  result: ParseWffRes,
+  body: (match fuel | Nat.zero => (failWff pos) | Nat.succ f => (let p : Nat := (skipSpacesFuel len bs pos len); (if (mode =? 0) then (let r1 : ParseWffRes := (parseInfixFuel f isMm 1 lhs bs p len); (if (not (project r1 ok)) then (failWff p) else (let opP : Nat := (skipSpacesFuel len bs (project r1 nextPos) len); (let opL : Nat := (matchIffOp bs opP); (if (opL =? 0) then r1 else (let r2 : ParseWffRes := (parseInfixFuel f isMm 1 lhs bs (opP + opL) len); (if (not (project r2 ok)) then (failWff p) else (let afterP : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if (not ((matchIffOp bs afterP) =? 0)) then (failWff afterP) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.iff [] (project r1 wff) (project r2 wff)), nextPos := (project r2 nextPos)})))))))))) else (if (mode =? 1) then (let r1 : ParseWffRes := (parseInfixFuel f isMm 2 lhs bs p len); (if (not (project r1 ok)) then (failWff p) else (let opP : Nat := (skipSpacesFuel len bs (project r1 nextPos) len); (let opL : Nat := (matchImpOp bs opP); (if (opL =? 0) then r1 else (let r2 : ParseWffRes := (parseInfixFuel f isMm 1 lhs bs (opP + opL) len); (if (not (project r2 ok)) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.imp [] (project r1 wff) (project r2 wff)), nextPos := (project r2 nextPos)})))))))) else (if (mode =? 2) then (let r1 : ParseWffRes := (parseInfixFuel f isMm 3 lhs bs p len); (if (not (project r1 ok)) then (failWff p) else (let op1P : Nat := (skipSpacesFuel len bs (project r1 nextPos) len); (let op1L : Nat := (matchDisjOp bs op1P); (if (op1L =? 0) then r1 else (let r2 : ParseWffRes := (parseInfixFuel f isMm 3 lhs bs (op1P + op1L) len); (if (not (project r2 ok)) then (failWff p) else (let op2P : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (let op2L : Nat := (matchDisjOp bs op2P); (if (op2L =? 0) then (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.disj [] (project r1 wff) (project r2 wff)), nextPos := (project r2 nextPos)}) else (let r3 : ParseWffRes := (parseInfixFuel f isMm 3 lhs bs (op2P + op2L) len); (if (not (project r3 ok)) then (failWff p) else (parseInfixFuel f isMm 12 (ctor PropLogic::Wff.disj3 [] (project r1 wff) (project r2 wff) (project r3 wff)) bs (project r3 nextPos) len))))))))))))) else (if (mode =? 12) then (let opL : Nat := (matchDisjOp bs p); (if (opL =? 0) then (record ParseWffRes {ok := true, wff := lhs, nextPos := pos}) else (let r2 : ParseWffRes := (parseInfixFuel f isMm 3 lhs bs (p + opL) len); (if (not (project r2 ok)) then (failWff p) else (parseInfixFuel f isMm 12 (ctor PropLogic::Wff.disj [] lhs (project r2 wff)) bs (project r2 nextPos) len))))) else (if (mode =? 3) then (let r1 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs p len); (if (not (project r1 ok)) then (failWff p) else (let op1P : Nat := (skipSpacesFuel len bs (project r1 nextPos) len); (let op1L : Nat := (matchConjOp bs op1P); (if (op1L =? 0) then r1 else (let r2 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs (op1P + op1L) len); (if (not (project r2 ok)) then (failWff p) else (let op2P : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (let op2L : Nat := (matchConjOp bs op2P); (if (op2L =? 0) then (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.conj [] (project r1 wff) (project r2 wff)), nextPos := (project r2 nextPos)}) else (let r3 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs (op2P + op2L) len); (if (not (project r3 ok)) then (failWff p) else (parseInfixFuel f isMm 13 (ctor PropLogic::Wff.conj3 [] (project r1 wff) (project r2 wff) (project r3 wff)) bs (project r3 nextPos) len))))))))))))) else (if (mode =? 13) then (let opL : Nat := (matchConjOp bs p); (if (opL =? 0) then (record ParseWffRes {ok := true, wff := lhs, nextPos := pos}) else (let r2 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs (p + opL) len); (if (not (project r2 ok)) then (failWff p) else (parseInfixFuel f isMm 13 (ctor PropLogic::Wff.conj [] lhs (project r2 wff)) bs (project r2 nextPos) len))))) else (let negL : Nat := (matchNegOp bs p); (if (not (negL =? 0)) then (let r1 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs (p + negL) len); (if (not (project r1 ok)) then (failWff p) else (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.neg [] (project r1 wff)), nextPos := (project r1 nextPos)}))) else (if ((byteAt bs p) =? 40) then (let wq : Nat := (skipSpacesFuel len bs (p + 1) len); (if (isMm && ((startsWithAt bs wq (prim utf8_encode "w3a " : Bytes)) || (startsWithAt bs wq (prim utf8_encode "w3o " : Bytes)))) then (let isW3a : Bool := (startsWithAt bs wq (prim utf8_encode "w3a " : Bytes)); (let w1 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs (wq + 4) len); (if (not (project w1 ok)) then (failWff p) else (let w2 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs (project w1 nextPos) len); (if (not (project w2 ok)) then (failWff p) else (let w3 : ParseWffRes := (parseInfixFuel f isMm 4 lhs bs (project w2 nextPos) len); (if (not (project w3 ok)) then (failWff p) else (let cp : Nat := (skipSpacesFuel len bs (project w3 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseWffRes {ok := true, wff := (if isW3a then (ctor PropLogic::Wff.conj3 [] (project w1 wff) (project w2 wff) (project w3 wff)) else (ctor PropLogic::Wff.disj3 [] (project w1 wff) (project w2 wff) (project w3 wff))), nextPos := (cp + 1)}) else (failWff p)))))))))) else (let r1 : ParseWffRes := (parseInfixFuel f isMm 0 lhs bs (p + 1) len); (if (not (project r1 ok)) then (failWff p) else (let cp : Nat := (skipSpacesFuel len bs (project r1 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseWffRes {ok := true, wff := (project r1 wff), nextPos := (cp + 1)}) else (failWff p))))))) else (if isMm then (parseMmVar bs p len) else (parseLeanVar bs p len))))))))))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: parseMm,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Wff),
+  body: (let len : Nat := (prim length bs : Nat); (let r : ParseWffRes := (parseInfixFuel ((prim multiply len 8 : Nat) + 64) true 0 (ctor PropLogic::Wff.var [] 0) bs 0 len); (if (not (project r ok)) then (ctor Option.none [PropLogic::Wff]) else (let endP : Nat := (skipSpacesFuel len bs (project r nextPos) len); (if (endP =? len) then (ctor Option.some [PropLogic::Wff] (project r wff)) else (ctor Option.none [PropLogic::Wff]))))))
+}
+
+definition{
+  name: parseLean,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Wff),
+  body: (let len : Nat := (prim length bs : Nat); (let r : ParseWffRes := (parseInfixFuel ((prim multiply len 8 : Nat) + 64) false 0 (ctor PropLogic::Wff.var [] 0) bs 0 len); (if (not (project r ok)) then (ctor Option.none [PropLogic::Wff]) else (let endP : Nat := (skipSpacesFuel len bs (project r nextPos) len); (if (endP =? len) then (ctor Option.some [PropLogic::Wff] (project r wff)) else (ctor Option.none [PropLogic::Wff]))))))
+}
+
+definition{
+  name: parseLexFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: ParseWffRes,
+  body: (match fuel | Nat.zero => (failWff pos) | Nat.succ f => (let p : Nat := (skipSpacesFuel len bs pos len); (if ((byteAt bs p) =? 40) then (let kp : Nat := (skipSpacesFuel len bs (p + 1) len); (if (startsWithAt bs kp (prim utf8_encode "not " : Bytes)) then (let r1 : ParseWffRes := (parseLexFuel f bs (kp + 4) len); (if (not (project r1 ok)) then (failWff p) else (let cp : Nat := (skipSpacesFuel len bs (project r1 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseWffRes {ok := true, wff := (ctor PropLogic::Wff.neg [] (project r1 wff)), nextPos := (cp + 1)}) else (failWff p))))) else (if ((startsWithAt bs kp (prim utf8_encode "or3 " : Bytes)) || (startsWithAt bs kp (prim utf8_encode "and3 " : Bytes))) then (let isOr3 : Bool := (startsWithAt bs kp (prim utf8_encode "or3 " : Bytes)); (let oLen : Nat := (if isOr3 then 4 else 5); (let r1 : ParseWffRes := (parseLexFuel f bs (kp + oLen) len); (if (not (project r1 ok)) then (failWff p) else (let r2 : ParseWffRes := (parseLexFuel f bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failWff p) else (let r3 : ParseWffRes := (parseLexFuel f bs (project r2 nextPos) len); (if (not (project r3 ok)) then (failWff p) else (let cp : Nat := (skipSpacesFuel len bs (project r3 nextPos) len); (if ((byteAt bs cp) =? 41) then (let combined : PropLogic::Wff := (if isOr3 then (ctor PropLogic::Wff.disj3 [] (project r1 wff) (project r2 wff) (project r3 wff)) else (ctor PropLogic::Wff.conj3 [] (project r1 wff) (project r2 wff) (project r3 wff))); (record ParseWffRes {ok := true, wff := combined, nextPos := (cp + 1)})) else (failWff p))))))))))) else (let opKind : Nat := (if (startsWithAt bs kp (prim utf8_encode "imp " : Bytes)) then 1 else (if (startsWithAt bs kp (prim utf8_encode "iff " : Bytes)) then 2 else (if (startsWithAt bs kp (prim utf8_encode "or " : Bytes)) then 3 else (if (startsWithAt bs kp (prim utf8_encode "and " : Bytes)) then 4 else 0)))); (let opLen : Nat := (if (opKind =? 3) then 3 else 4); (if (opKind =? 0) then (failWff p) else (let r1 : ParseWffRes := (parseLexFuel f bs (kp + opLen) len); (if (not (project r1 ok)) then (failWff p) else (let r2 : ParseWffRes := (parseLexFuel f bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failWff p) else (let cp : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if ((byteAt bs cp) =? 41) then (let combined : PropLogic::Wff := (if (opKind =? 1) then (ctor PropLogic::Wff.imp [] (project r1 wff) (project r2 wff)) else (if (opKind =? 2) then (ctor PropLogic::Wff.iff [] (project r1 wff) (project r2 wff)) else (if (opKind =? 3) then (ctor PropLogic::Wff.disj [] (project r1 wff) (project r2 wff)) else (ctor PropLogic::Wff.conj [] (project r1 wff) (project r2 wff))))); (record ParseWffRes {ok := true, wff := combined, nextPos := (cp + 1)})) else (failWff p))))))))))))) else (parseLeanVar bs p len)))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: parseLex,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Wff),
+  body: (let len : Nat := (prim length bs : Nat); (let r : ParseWffRes := (parseLexFuel (len + 1) bs 0 len); (if (not (project r ok)) then (ctor Option.none [PropLogic::Wff]) else (let endP : Nat := (skipSpacesFuel len bs (project r nextPos) len); (if (endP =? len) then (ctor Option.some [PropLogic::Wff] (project r wff)) else (ctor Option.none [PropLogic::Wff]))))))
+}
+
+definition{
+  name: printDeriv,
+  parameters: [d : PropLogic::Deriv],
+  result: Bytes,
+  body: (match d
+    | PropLogic::Deriv.ax1 a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(ax1 " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.ax2 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "(ax2 " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex c) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.ax3 a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(ax3 " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.mp d1 d2 => (prim append (prim append (prim append (prim append (prim utf8_encode "(mp " : Bytes) (printDeriv d1) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printDeriv d2) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfBi a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dfBi " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfOr a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dfOr " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfAn a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dfAn " : Bytes) (printLex a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.hyp idx w => (prim append (prim append (prim append (prim append (prim utf8_encode "(hyp " : Bytes) (natToBytes idx) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLex w) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)),
+  recursive_argument: d
+}
+
+structure{
+  name: ParseDerivRes,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: ok, type: Bool}, {name: deriv, type: PropLogic::Deriv}, {name: nextPos, type: Nat}]
+}
+
+definition{
+  name: failDeriv,
+  parameters: [pos : Nat],
+  result: ParseDerivRes,
+  body: (record ParseDerivRes {ok := false, deriv := (ctor PropLogic::Deriv.ax1 [] (ctor PropLogic::Wff.var [] 0) (ctor PropLogic::Wff.var [] 0)), nextPos := pos})
+}
+
+definition{
+  name: parseDerivFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: ParseDerivRes,
+  body: (match fuel | Nat.zero => (failDeriv pos) | Nat.succ f => (let p : Nat := (skipSpacesFuel len bs pos len); (if (not ((byteAt bs p) =? 40)) then (failDeriv p) else (let kp : Nat := (skipSpacesFuel len bs (p + 1) len); (if (startsWithAt bs kp (prim utf8_encode "mp " : Bytes)) then (let r1 : ParseDerivRes := (parseDerivFuel f bs (kp + 3) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseDerivRes := (parseDerivFuel f bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.mp [] (project r1 deriv) (project r2 deriv)), nextPos := (cp + 1)}) else (failDeriv p))))))) else (if (startsWithAt bs kp (prim utf8_encode "hyp " : Bytes)) then (let nr : ParseNatRes := (parseNatFuel 8 bs (skipSpacesFuel len bs (kp + 4) len) len 0 false); (if (not (project nr ok)) then (failDeriv p) else (let rw : ParseWffRes := (parseLexFuel len bs (project nr nextPos) len); (if (not (project rw ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project rw nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.hyp [] (project nr val) (project rw wff)), nextPos := (cp + 1)}) else (failDeriv p))))))) else (if (startsWithAt bs kp (prim utf8_encode "ax2 " : Bytes)) then (let r1 : ParseWffRes := (parseLexFuel len bs (kp + 4) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseWffRes := (parseLexFuel len bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let r3 : ParseWffRes := (parseLexFuel len bs (project r2 nextPos) len); (if (not (project r3 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r3 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.ax2 [] (project r1 wff) (project r2 wff) (project r3 wff)), nextPos := (cp + 1)}) else (failDeriv p))))))))) else (let k : Nat := (if (startsWithAt bs kp (prim utf8_encode "ax1 " : Bytes)) then 1 else (if (startsWithAt bs kp (prim utf8_encode "ax3 " : Bytes)) then 3 else (if (startsWithAt bs kp (prim utf8_encode "dfBi " : Bytes)) then 4 else (if (startsWithAt bs kp (prim utf8_encode "dfOr " : Bytes)) then 5 else (if (startsWithAt bs kp (prim utf8_encode "dfAn " : Bytes)) then 6 else 0))))); (let klen : Nat := (if ((k =? 1) || (k =? 3)) then 4 else 5); (if (k =? 0) then (failDeriv p) else (let r1 : ParseWffRes := (parseLexFuel len bs (kp + klen) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseWffRes := (parseLexFuel len bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if ((byteAt bs cp) =? 41) then (let d : PropLogic::Deriv := (if (k =? 1) then (ctor PropLogic::Deriv.ax1 [] (project r1 wff) (project r2 wff)) else (if (k =? 3) then (ctor PropLogic::Deriv.ax3 [] (project r1 wff) (project r2 wff)) else (if (k =? 4) then (ctor PropLogic::Deriv.dfBi [] (project r1 wff) (project r2 wff)) else (if (k =? 5) then (ctor PropLogic::Deriv.dfOr [] (project r1 wff) (project r2 wff)) else (ctor PropLogic::Deriv.dfAn [] (project r1 wff) (project r2 wff)))))); (record ParseDerivRes {ok := true, deriv := d, nextPos := (cp + 1)})) else (failDeriv p))))))))))))))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: parseDeriv,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Deriv),
+  body: (let len : Nat := (prim length bs : Nat); (let r : ParseDerivRes := (parseDerivFuel (len + 1) bs 0 len); (if (not (project r ok)) then (ctor Option.none [PropLogic::Deriv]) else (let endP : Nat := (skipSpacesFuel len bs (project r nextPos) len); (if (endP =? len) then (ctor Option.some [PropLogic::Deriv] (project r deriv)) else (ctor Option.none [PropLogic::Deriv]))))))
+}
+
+definition{
+  name: printLeanProof,
+  parameters: [d : PropLogic::Deriv],
+  result: Bytes,
+  body: (match d
+    | PropLogic::Deriv.ax1 a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dict_wi_ax1 " : Bytes) (printLean a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.ax2 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "(dict_wi_ax2 " : Bytes) (printLean a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLean c) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.ax3 a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dict_wi_ax3 " : Bytes) (printLean a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.mp d1 d2 => (prim append (prim append (prim append (prim append (prim utf8_encode "(dict_wi_mp " : Bytes) (printLeanProof d1) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLeanProof d2) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfBi a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dict_wb_dfbi " : Bytes) (printLean a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfOr a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dict_wo_dfor " : Bytes) (printLean a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfAn a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(dict_wa_dfan " : Bytes) (printLean a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printLean b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.hyp idx w => (prim append (prim append (prim append (prim append (prim utf8_encode "(h" : Bytes) (natToBytes idx) : Bytes) (prim utf8_encode " : " : Bytes) : Bytes) (printLean w) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)),
+  recursive_argument: d
+}
+
+definition{
+  name: printMmProof,
+  parameters: [d : PropLogic::Deriv],
+  result: Bytes,
+  body: (match d
+    | PropLogic::Deriv.ax1 a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(ax-1 " : Bytes) (printMm a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.ax2 a b c => (prim append (prim append (prim append (prim append (prim append (prim append (prim utf8_encode "(ax-2 " : Bytes) (printMm a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm c) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.ax3 a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(ax-3 " : Bytes) (printMm a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.mp d1 d2 => (prim append (prim append (prim append (prim append (prim utf8_encode "(ax-mp " : Bytes) (printMmProof d1) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMmProof d2) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfBi a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(df-bi " : Bytes) (printMm a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfOr a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(df-or " : Bytes) (printMm a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.dfAn a b => (prim append (prim append (prim append (prim append (prim utf8_encode "(df-an " : Bytes) (printMm a) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm b) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)
+    | PropLogic::Deriv.hyp idx w => (prim append (prim append (prim append (prim append (prim utf8_encode "(h" : Bytes) (natToBytes idx) : Bytes) (prim utf8_encode " " : Bytes) : Bytes) (printMm w) : Bytes) (prim utf8_encode ")" : Bytes) : Bytes)),
+  recursive_argument: d
+}
+
+definition{
+  name: parseLeanProofFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: ParseDerivRes,
+  body: (match fuel | Nat.zero => (failDeriv pos) | Nat.succ f => (let p : Nat := (skipSpacesFuel len bs pos len); (let wf : Nat := ((prim multiply len 8 : Nat) + 64); (if (not ((byteAt bs p) =? 40)) then (failDeriv p) else (let kp : Nat := (skipSpacesFuel len bs (p + 1) len); (if (startsWithAt bs kp (prim utf8_encode "dict_wi_mp " : Bytes)) then (let r1 : ParseDerivRes := (parseLeanProofFuel f bs (kp + 11) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseDerivRes := (parseLeanProofFuel f bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.mp [] (project r1 deriv) (project r2 deriv)), nextPos := (cp + 1)}) else (failDeriv p))))))) else (if ((byteAt bs kp) =? 104) then (let nr : ParseNatRes := (parseNatFuel 8 bs (kp + 1) len 0 false); (if (not (project nr ok)) then (failDeriv p) else (let colP : Nat := (skipSpacesFuel len bs (project nr nextPos) len); (if (not ((byteAt bs colP) =? 58)) then (failDeriv p) else (let rw : ParseWffRes := (parseInfixFuel wf false 0 (ctor PropLogic::Wff.var [] 0) bs (colP + 1) len); (if (not (project rw ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project rw nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.hyp [] (project nr val) (project rw wff)), nextPos := (cp + 1)}) else (failDeriv p))))))))) else (if (startsWithAt bs kp (prim utf8_encode "dict_wi_ax2 " : Bytes)) then (let r1 : ParseWffRes := (parseInfixFuel wf false 0 (ctor PropLogic::Wff.var [] 0) bs (kp + 12) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseWffRes := (parseInfixFuel wf false 0 (ctor PropLogic::Wff.var [] 0) bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let r3 : ParseWffRes := (parseInfixFuel wf false 0 (ctor PropLogic::Wff.var [] 0) bs (project r2 nextPos) len); (if (not (project r3 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r3 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.ax2 [] (project r1 wff) (project r2 wff) (project r3 wff)), nextPos := (cp + 1)}) else (failDeriv p))))))))) else (let k : Nat := (if (startsWithAt bs kp (prim utf8_encode "dict_wi_ax1 " : Bytes)) then 1 else (if (startsWithAt bs kp (prim utf8_encode "dict_wi_ax3 " : Bytes)) then 3 else (if (startsWithAt bs kp (prim utf8_encode "dict_wb_dfbi " : Bytes)) then 4 else (if (startsWithAt bs kp (prim utf8_encode "dict_wo_dfor " : Bytes)) then 5 else (if (startsWithAt bs kp (prim utf8_encode "dict_wa_dfan " : Bytes)) then 6 else 0))))); (let klen : Nat := (if ((k =? 1) || (k =? 3)) then 12 else 13); (if (k =? 0) then (failDeriv p) else (let r1 : ParseWffRes := (parseInfixFuel wf false 0 (ctor PropLogic::Wff.var [] 0) bs (kp + klen) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseWffRes := (parseInfixFuel wf false 0 (ctor PropLogic::Wff.var [] 0) bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if ((byteAt bs cp) =? 41) then (let d : PropLogic::Deriv := (if (k =? 1) then (ctor PropLogic::Deriv.ax1 [] (project r1 wff) (project r2 wff)) else (if (k =? 3) then (ctor PropLogic::Deriv.ax3 [] (project r1 wff) (project r2 wff)) else (if (k =? 4) then (ctor PropLogic::Deriv.dfBi [] (project r1 wff) (project r2 wff)) else (if (k =? 5) then (ctor PropLogic::Deriv.dfOr [] (project r1 wff) (project r2 wff)) else (ctor PropLogic::Deriv.dfAn [] (project r1 wff) (project r2 wff)))))); (record ParseDerivRes {ok := true, deriv := d, nextPos := (cp + 1)})) else (failDeriv p)))))))))))))))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: parseLeanProof,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Deriv),
+  body: (let len : Nat := (prim length bs : Nat); (let r : ParseDerivRes := (parseLeanProofFuel (len + 1) bs 0 len); (if (not (project r ok)) then (ctor Option.none [PropLogic::Deriv]) else (let endP : Nat := (skipSpacesFuel len bs (project r nextPos) len); (if (endP =? len) then (ctor Option.some [PropLogic::Deriv] (project r deriv)) else (ctor Option.none [PropLogic::Deriv]))))))
+}
+
+definition{
+  name: parseMmProofFuel,
+  parameters: [fuel : Nat, bs : Bytes, pos : Nat, len : Nat],
+  result: ParseDerivRes,
+  body: (match fuel | Nat.zero => (failDeriv pos) | Nat.succ f => (let p : Nat := (skipSpacesFuel len bs pos len); (let wf : Nat := ((prim multiply len 8 : Nat) + 64); (if (not ((byteAt bs p) =? 40)) then (failDeriv p) else (let kp : Nat := (skipSpacesFuel len bs (p + 1) len); (if (startsWithAt bs kp (prim utf8_encode "ax-mp " : Bytes)) then (let r1 : ParseDerivRes := (parseMmProofFuel f bs (kp + 6) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseDerivRes := (parseMmProofFuel f bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.mp [] (project r1 deriv) (project r2 deriv)), nextPos := (cp + 1)}) else (failDeriv p))))))) else (if ((byteAt bs kp) =? 104) then (let nr : ParseNatRes := (parseNatFuel 8 bs (kp + 1) len 0 false); (if (not (project nr ok)) then (failDeriv p) else (let rw : ParseWffRes := (parseInfixFuel wf true 0 (ctor PropLogic::Wff.var [] 0) bs (project nr nextPos) len); (if (not (project rw ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project rw nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.hyp [] (project nr val) (project rw wff)), nextPos := (cp + 1)}) else (failDeriv p))))))) else (if (startsWithAt bs kp (prim utf8_encode "ax-2 " : Bytes)) then (let r1 : ParseWffRes := (parseInfixFuel wf true 0 (ctor PropLogic::Wff.var [] 0) bs (kp + 5) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseWffRes := (parseInfixFuel wf true 0 (ctor PropLogic::Wff.var [] 0) bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let r3 : ParseWffRes := (parseInfixFuel wf true 0 (ctor PropLogic::Wff.var [] 0) bs (project r2 nextPos) len); (if (not (project r3 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r3 nextPos) len); (if ((byteAt bs cp) =? 41) then (record ParseDerivRes {ok := true, deriv := (ctor PropLogic::Deriv.ax2 [] (project r1 wff) (project r2 wff) (project r3 wff)), nextPos := (cp + 1)}) else (failDeriv p))))))))) else (let k : Nat := (if (startsWithAt bs kp (prim utf8_encode "ax-1 " : Bytes)) then 1 else (if (startsWithAt bs kp (prim utf8_encode "ax-3 " : Bytes)) then 3 else (if (startsWithAt bs kp (prim utf8_encode "df-bi " : Bytes)) then 4 else (if (startsWithAt bs kp (prim utf8_encode "df-or " : Bytes)) then 5 else (if (startsWithAt bs kp (prim utf8_encode "df-an " : Bytes)) then 6 else 0))))); (let klen : Nat := (if ((k =? 1) || (k =? 3)) then 5 else 6); (if (k =? 0) then (failDeriv p) else (let r1 : ParseWffRes := (parseInfixFuel wf true 0 (ctor PropLogic::Wff.var [] 0) bs (kp + klen) len); (if (not (project r1 ok)) then (failDeriv p) else (let r2 : ParseWffRes := (parseInfixFuel wf true 0 (ctor PropLogic::Wff.var [] 0) bs (project r1 nextPos) len); (if (not (project r2 ok)) then (failDeriv p) else (let cp : Nat := (skipSpacesFuel len bs (project r2 nextPos) len); (if ((byteAt bs cp) =? 41) then (let d : PropLogic::Deriv := (if (k =? 1) then (ctor PropLogic::Deriv.ax1 [] (project r1 wff) (project r2 wff)) else (if (k =? 3) then (ctor PropLogic::Deriv.ax3 [] (project r1 wff) (project r2 wff)) else (if (k =? 4) then (ctor PropLogic::Deriv.dfBi [] (project r1 wff) (project r2 wff)) else (if (k =? 5) then (ctor PropLogic::Deriv.dfOr [] (project r1 wff) (project r2 wff)) else (ctor PropLogic::Deriv.dfAn [] (project r1 wff) (project r2 wff)))))); (record ParseDerivRes {ok := true, deriv := d, nextPos := (cp + 1)})) else (failDeriv p)))))))))))))))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: parseMmProof,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Deriv),
+  body: (let len : Nat := (prim length bs : Nat); (let r : ParseDerivRes := (parseMmProofFuel (len + 1) bs 0 len); (if (not (project r ok)) then (ctor Option.none [PropLogic::Deriv]) else (let endP : Nat := (skipSpacesFuel len bs (project r nextPos) len); (if (endP =? len) then (ctor Option.some [PropLogic::Deriv] (project r deriv)) else (ctor Option.none [PropLogic::Deriv]))))))
+}
+
+definition{
+  name: parseAnyDeriv,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Deriv),
+  body: (match (parseDeriv bs)
+    | Option.some d => (ctor Option.some [PropLogic::Deriv] d)
+    | Option.none => (match (parseLeanProof bs)
+      | Option.some d => (ctor Option.some [PropLogic::Deriv] d)
+      | Option.none => (parseMmProof bs)))
+}
+
+definition{
+  name: lookupNamedWff,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Wff),
+  body: (let t : Bytes := (trimBytes bs); (let p : PropLogic::Wff := (ctor PropLogic::Wff.var [] 0); (let q : PropLogic::Wff := (ctor PropLogic::Wff.var [] 1); (let r : PropLogic::Wff := (ctor PropLogic::Wff.var [] 2); (if ((bytesEq t (prim utf8_encode "imp_iff_not_or" : Bytes)) || (bytesEq t (prim utf8_encode "imor" : Bytes))) then (ctor Option.some [PropLogic::Wff] (PropLogic::wffImor)) else (if (bytesEq t (prim utf8_encode "id" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.imp [] p p)) else (if (bytesEq t (prim utf8_encode "ax1" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.imp [] p (ctor PropLogic::Wff.imp [] q p))) else (if (bytesEq t (prim utf8_encode "ax2" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.imp [] (ctor PropLogic::Wff.imp [] p (ctor PropLogic::Wff.imp [] q r)) (ctor PropLogic::Wff.imp [] (ctor PropLogic::Wff.imp [] p q) (ctor PropLogic::Wff.imp [] p r)))) else (if (bytesEq t (prim utf8_encode "ax3" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.imp [] (ctor PropLogic::Wff.imp [] (ctor PropLogic::Wff.neg [] p) (ctor PropLogic::Wff.neg [] q)) (ctor PropLogic::Wff.imp [] q p))) else (if (bytesEq t (prim utf8_encode "lem" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.disj [] p (ctor PropLogic::Wff.neg [] p))) else (if (bytesEq t (prim utf8_encode "dne" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.iff [] (ctor PropLogic::Wff.neg [] (ctor PropLogic::Wff.neg [] p)) p)) else (if (bytesEq t (prim utf8_encode "contraposition" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.iff [] (ctor PropLogic::Wff.imp [] p q) (ctor PropLogic::Wff.imp [] (ctor PropLogic::Wff.neg [] q) (ctor PropLogic::Wff.neg [] p)))) else (if (bytesEq t (prim utf8_encode "de_morgan_and" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.iff [] (ctor PropLogic::Wff.neg [] (ctor PropLogic::Wff.conj [] p q)) (ctor PropLogic::Wff.disj [] (ctor PropLogic::Wff.neg [] p) (ctor PropLogic::Wff.neg [] q)))) else (if (bytesEq t (prim utf8_encode "de_morgan_or" : Bytes)) then (ctor Option.some [PropLogic::Wff] (ctor PropLogic::Wff.iff [] (ctor PropLogic::Wff.neg [] (ctor PropLogic::Wff.disj [] p q)) (ctor PropLogic::Wff.conj [] (ctor PropLogic::Wff.neg [] p) (ctor PropLogic::Wff.neg [] q)))) else (ctor Option.none [PropLogic::Wff])))))))))))))))
+}
+
+definition{
+  name: isKnownOutsideTheorem,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (let t : Bytes := (trimBytes bs); ((((bytesEq t (prim utf8_encode "Nat.avg_comm" : Bytes)) || (bytesEq t (prim utf8_encode "negb_involutive" : Bytes))) || (bytesEq t (prim utf8_encode "not_involutive" : Bytes))) || (bytesEq t (prim utf8_encode "barrier_plane" : Bytes))))
+}
+
+definition{
+  name: parseAnyWff,
+  parameters: [bs : Bytes],
+  result: (Option PropLogic::Wff),
+  body: (match (lookupNamedWff bs)
+    | Option.some w => (ctor Option.some [PropLogic::Wff] w)
+    | Option.none => (match (parseLex bs)
+      | Option.some w => (ctor Option.some [PropLogic::Wff] w)
+      | Option.none => (match (parseMm bs)
+        | Option.some w => (ctor Option.some [PropLogic::Wff] w)
+        | Option.none => (parseLean bs))))
+}
+
+definition{
+  name: formatValVarEntry,
+  parameters: [mask : Nat, bitIdx : Nat, varId : Nat],
+  result: Bytes,
+  body: (prim append (prim append (printLeanVar varId) (prim utf8_encode " is " : Bytes) : Bytes) (if (PropLogic::bitAt mask bitIdx) then (prim utf8_encode "true" : Bytes) else (prim utf8_encode "false" : Bytes)) : Bytes)
+}
+
+definition{
+  name: formatValuationVarsRec,
+  parameters: [mask : Nat, bitIdx : Nat, vars : (List Nat)],
+  result: Bytes,
+  body: (match vars
+    | List.nil => (emptyBytes)
+    | List.cons h t => (let entry : Bytes := (formatValVarEntry mask bitIdx h); (match t | List.nil => entry | List.cons h2 t2 => (prim append (prim append entry (prim utf8_encode ", " : Bytes) : Bytes) (formatValuationVarsRec mask (bitIdx + 1) t) : Bytes)))),
+  recursive_argument: vars
+}
+
+definition{
+  name: formatValuationVars,
+  parameters: [mask : Nat, vars : (List Nat)],
+  result: Bytes,
+  body: (formatValuationVarsRec mask 0 vars)
+}
+
+definition{
+  name: wffAllCtors,
+  parameters: [],
+  result: PropLogic::Wff,
+  body: (ctor PropLogic::Wff.iff [] (ctor PropLogic::Wff.conj [] (ctor PropLogic::Wff.var [] 0) (ctor PropLogic::Wff.neg [] (ctor PropLogic::Wff.var [] 1))) (ctor PropLogic::Wff.disj [] (ctor PropLogic::Wff.imp [] (ctor PropLogic::Wff.var [] 2) (ctor PropLogic::Wff.var [] 0)) (ctor PropLogic::Wff.var [] 1)))
+}
+
+definition{
+  name: optWffEq,
+  parameters: [ow : (Option PropLogic::Wff), expected : PropLogic::Wff],
+  result: Bool,
+  body: (match ow | Option.none => false | Option.some w => (PropLogic::wffEq w expected))
+}
+
+theorem{
+  name: mm_roundtrip_imor,
+  parameters: [],
+  statement: ((optWffEq (parseMm (printMm (PropLogic::wffImor))) (PropLogic::wffImor)) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: lean_roundtrip_imor,
+  parameters: [],
+  statement: ((optWffEq (parseLean (printLean (PropLogic::wffImor))) (PropLogic::wffImor)) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: lex_roundtrip_imor,
+  parameters: [],
+  statement: ((optWffEq (parseLex (printLex (PropLogic::wffImor))) (PropLogic::wffImor)) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: mm_roundtrip_all_ctors,
+  parameters: [],
+  statement: ((optWffEq (parseMm (printMm (wffAllCtors))) (wffAllCtors)) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: lean_roundtrip_all_ctors,
+  parameters: [],
+  statement: ((optWffEq (parseLean (printLean (wffAllCtors))) (wffAllCtors)) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: lex_roundtrip_all_ctors,
+  parameters: [],
+  statement: ((optWffEq (parseLex (printLex (wffAllCtors))) (wffAllCtors)) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: parse_unbracketed_id,
+  parameters: [],
+  statement: ((optWffEq (parseAnyWff (prim utf8_encode "p -> p" : Bytes)) (ctor PropLogic::Wff.imp [] (ctor PropLogic::Wff.var [] 0) (ctor PropLogic::Wff.var [] 0))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: parse_rejects_v0_and_v00,
+  parameters: [],
+  statement: (((match (parseAnyWff (prim utf8_encode "(iff v0 p)" : Bytes)) | Option.none => true | Option.some w => false) && (match (parseAnyWff (prim utf8_encode "(iff v00 p)" : Bytes)) | Option.none => true | Option.some w => false)) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: roundtrip_disj3_conj3,
+  parameters: [],
+  statement: ((let w : PropLogic::Wff := (ctor PropLogic::Wff.disj3 [] (ctor PropLogic::Wff.var [] 0) (ctor PropLogic::Wff.var [] 1) (ctor PropLogic::Wff.var [] 2)); ((optWffEq (parseMm (printMm w)) w) && ((optWffEq (parseLean (printLean w)) w) && (optWffEq (parseLex (printLex w)) w)))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: proof_roundtrip_mm_lean_lex,
+  parameters: [],
+  statement: ((let d : PropLogic::Deriv := (PropLogic::derivMp2); ((match (parseMmProof (printMmProof d)) | Option.none => false | Option.some d1 => (bytesEq (printDeriv d1) (printDeriv d))) && (match (parseLeanProof (printLeanProof d)) | Option.none => false | Option.some d2 => (bytesEq (printDeriv d2) (printDeriv d))))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+theorem{
+  name: mm_w3a_w3o_examples,
+  parameters: [],
+  statement: (((optWffEq (parseMm (prim utf8_encode "( w3a ph ps ch )" : Bytes)) (ctor PropLogic::Wff.conj3 [] (ctor PropLogic::Wff.var [] 0) (ctor PropLogic::Wff.var [] 1) (ctor PropLogic::Wff.var [] 2))) && ((optWffEq (parseMm (prim utf8_encode "( w3o ph ps ch )" : Bytes)) (ctor PropLogic::Wff.disj3 [] (ctor PropLogic::Wff.var [] 0) (ctor PropLogic::Wff.var [] 1) (ctor PropLogic::Wff.var [] 2))) && ((match (parseMm (prim utf8_encode "( w3a ph ps )" : Bytes)) | Option.none => true | Option.some w => false) && ((match (parseMm (prim utf8_encode "( w3o ph ps ch ph )" : Bytes)) | Option.none => true | Option.some w => false) && (match (parseMm (prim utf8_encode "( w3abc ph ps ch )" : Bytes)) | Option.none => true | Option.some w => false))))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+\end{semanticmodule}
+\end{lexlean}

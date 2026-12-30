@@ -1,0 +1,47 @@
+{
+  "schema": "prism/session/2",
+  "starter": null,
+  "status": {
+    "checked": {
+      "source": "blake3:f6d33483015af3c9988db87e0f7255ab4b64b1027c0fadd457c8a514d758ef4f",
+      "at": "2026-12-30T02:30:57.191Z",
+      "where": "wasm",
+      "ms": 386,
+      "semanticId": "sha256:8908e0c0d620ac4808f61724ca8cd759a5520dec6546e37caa67549f689cd895"
+    },
+    "proved": {
+      "source": "blake3:f6d33483015af3c9988db87e0f7255ab4b64b1027c0fadd457c8a514d758ef4f",
+      "at": "2026-12-30T02:31:01.461Z",
+      "where": "kernel",
+      "seconds": 0,
+      "semanticId": "sha256:8908e0c0d620ac4808f61724ca8cd759a5520dec6546e37caa67549f689cd895"
+    },
+    "holo": ".prism/build/proof-tool-prism.holo",
+    "built": {
+      "text": "blake3:f6d33483015af3c9988db87e0f7255ab4b64b1027c0fadd457c8a514d758ef4f",
+      "page": "blake3:8399b35340d9caf87d5d5f831c9282bd17670e0030bba232bb94b4319352deae",
+      "pageKind": "authored",
+      "path": ".prism/build/proof-tool-prism.holo",
+      "site": ".prism/site",
+      "address": "blake3:4e5dc743b884a72996d466997f746bf7bf8093328e750756b53e3019dea3bf36",
+      "semanticId": "sha256:8908e0c0d620ac4808f61724ca8cd759a5520dec6546e37caa67549f689cd895",
+      "at": "2026-12-30T02:34:35.780Z",
+      "seconds": 0.5,
+      "passed": 12,
+      "total": 12,
+      "builder": "evaluator-guest",
+      "carries": {
+        "snapshot": true,
+        "sources": true,
+        "proof": true
+      }
+    },
+    "lastBuild": {
+      "text": "blake3:f6d33483015af3c9988db87e0f7255ab4b64b1027c0fadd457c8a514d758ef4f",
+      "result": {
+        "ok": true,
+        "address": "blake3:4e5dc743b884a72996d466997f746bf7bf8093328e750756b53e3019dea3bf36"
+      }
+    }
+  }
+}

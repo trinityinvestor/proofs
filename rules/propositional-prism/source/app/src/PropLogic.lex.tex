@@ -1,0 +1,537 @@
+\begin{lexlean}{PropLogic}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\title{Text application model}
+\begin{semanticmodule}
+inductive{
+  name: Wff,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: var, fields: [Nat]},
+    {name: neg, fields: [Wff]},
+    {name: imp, fields: [Wff, Wff]},
+    {name: iff, fields: [Wff, Wff]},
+    {name: disj, fields: [Wff, Wff]},
+    {name: conj, fields: [Wff, Wff]},
+    {name: disj3, fields: [Wff, Wff, Wff]},
+    {name: conj3, fields: [Wff, Wff, Wff]}
+  ]
+}
+
+inductive{
+  name: OptWff,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: none, fields: []},
+    {name: some, fields: [Wff]}
+  ]
+}
+
+inductive{
+  name: OptNat,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: none, fields: []},
+    {name: some, fields: [Nat]}
+  ]
+}
+
+inductive{
+  name: Deriv,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: ax1, fields: [Wff, Wff]},
+    {name: ax2, fields: [Wff, Wff, Wff]},
+    {name: ax3, fields: [Wff, Wff]},
+    {name: mp, fields: [Deriv, Deriv]},
+    {name: dfBi, fields: [Wff, Wff]},
+    {name: dfOr, fields: [Wff, Wff]},
+    {name: dfAn, fields: [Wff, Wff]},
+    {name: hyp, fields: [Nat, Wff]}
+  ]
+}
+
+definition{
+  name: bitAt,
+  parameters: [env : Nat, k : Nat],
+  result: Bool,
+  body: (match k | Nat.zero => ((prim remainder env 2 0 : Nat) =? 1) | Nat.succ k1 => (bitAt (prim quotient env 2 0 : Nat) k1)),
+  recursive_argument: k
+}
+
+definition{
+  name: boolImp,
+  parameters: [a : Bool, b : Bool],
+  result: Bool,
+  body: ((not a) || b)
+}
+
+definition{
+  name: boolIff,
+  parameters: [a : Bool, b : Bool],
+  result: Bool,
+  body: ((boolImp a b) && (boolImp b a))
+}
+
+definition{
+  name: natToBool,
+  parameters: [n : Nat],
+  result: Bool,
+  body: (n =? 1)
+}
+
+definition{
+  name: evalWff,
+  parameters: [env : Nat, w : Wff],
+  result: Bool,
+  body: (match w | Wff.var n => (bitAt env n) | Wff.neg a => (not (evalWff env a)) | Wff.imp a b => (boolImp (evalWff env a) (evalWff env b)) | Wff.iff a b => (boolIff (evalWff env a) (evalWff env b)) | Wff.disj a b => ((evalWff env a) || (evalWff env b)) | Wff.conj a b => ((evalWff env a) && (evalWff env b)) | Wff.disj3 a b c => ((evalWff env a) || ((evalWff env b) || (evalWff env c))) | Wff.conj3 a b c => ((evalWff env a) && ((evalWff env b) && (evalWff env c)))),
+  recursive_argument: w
+}
+
+definition{
+  name: wffEq,
+  parameters: [a : Wff, b : Wff],
+  result: Bool,
+  body: (match a
+    | Wff.var n1 => (match b | Wff.var n2 => (n1 =? n2) | Wff.neg x => false | Wff.imp x y => false | Wff.iff x y => false | Wff.disj x y => false | Wff.conj x y => false | Wff.disj3 x y z => false | Wff.conj3 x y z => false)
+    | Wff.neg a1 => (match b | Wff.var x => false | Wff.neg b1 => (wffEq a1 b1) | Wff.imp x y => false | Wff.iff x y => false | Wff.disj x y => false | Wff.conj x y => false | Wff.disj3 x y z => false | Wff.conj3 x y z => false)
+    | Wff.imp a1 a2 => (match b | Wff.var x => false | Wff.neg x => false | Wff.imp b1 b2 => ((wffEq a1 b1) && (wffEq a2 b2)) | Wff.iff x y => false | Wff.disj x y => false | Wff.conj x y => false | Wff.disj3 x y z => false | Wff.conj3 x y z => false)
+    | Wff.iff a1 a2 => (match b | Wff.var x => false | Wff.neg x => false | Wff.imp x y => false | Wff.iff b1 b2 => ((wffEq a1 b1) && (wffEq a2 b2)) | Wff.disj x y => false | Wff.conj x y => false | Wff.disj3 x y z => false | Wff.conj3 x y z => false)
+    | Wff.disj a1 a2 => (match b | Wff.var x => false | Wff.neg x => false | Wff.imp x y => false | Wff.iff x y => false | Wff.disj b1 b2 => ((wffEq a1 b1) && (wffEq a2 b2)) | Wff.conj x y => false | Wff.disj3 x y z => false | Wff.conj3 x y z => false)
+    | Wff.conj a1 a2 => (match b | Wff.var x => false | Wff.neg x => false | Wff.imp x y => false | Wff.iff x y => false | Wff.disj x y => false | Wff.conj b1 b2 => ((wffEq a1 b1) && (wffEq a2 b2)) | Wff.disj3 x y z => false | Wff.conj3 x y z => false)
+    | Wff.disj3 a1 a2 a3 => (match b | Wff.var x => false | Wff.neg x => false | Wff.imp x y => false | Wff.iff x y => false | Wff.disj x y => false | Wff.conj x y => false | Wff.disj3 b1 b2 b3 => ((wffEq a1 b1) && ((wffEq a2 b2) && (wffEq a3 b3))) | Wff.conj3 x y z => false)
+    | Wff.conj3 a1 a2 a3 => (match b | Wff.var x => false | Wff.neg x => false | Wff.imp x y => false | Wff.iff x y => false | Wff.disj x y => false | Wff.conj x y => false | Wff.disj3 x y z => false | Wff.conj3 b1 b2 b3 => ((wffEq a1 b1) && ((wffEq a2 b2) && (wffEq a3 b3))))),
+  recursive_argument: a
+}
+
+definition{
+  name: maxNat,
+  parameters: [a : Nat, b : Nat],
+  result: Nat,
+  body: (if (a <=? b) then b else a)
+}
+
+definition{
+  name: maxVar,
+  parameters: [w : Wff],
+  result: Nat,
+  body: (match w | Wff.var n => n | Wff.neg a => (maxVar a) | Wff.imp a b => (maxNat (maxVar a) (maxVar b)) | Wff.iff a b => (maxNat (maxVar a) (maxVar b)) | Wff.disj a b => (maxNat (maxVar a) (maxVar b)) | Wff.conj a b => (maxNat (maxVar a) (maxVar b)) | Wff.disj3 a b c => (maxNat (maxVar a) (maxNat (maxVar b) (maxVar c))) | Wff.conj3 a b c => (maxNat (maxVar a) (maxNat (maxVar b) (maxVar c)))),
+  recursive_argument: w
+}
+
+definition{
+  name: insertSortedUnique,
+  parameters: [x : Nat, xs : (List Nat)],
+  result: (List Nat),
+  body: (match xs | List.nil => (cons x (nil Nat)) | List.cons h t => (if (x =? h) then (cons h t) else (if (x <? h) then (cons x (cons h t)) else (cons h (insertSortedUnique x t))))),
+  recursive_argument: xs
+}
+
+definition{
+  name: collectVarsAcc,
+  parameters: [w : Wff, acc : (List Nat)],
+  result: (List Nat),
+  body: (match w | Wff.var n => (insertSortedUnique n acc) | Wff.neg a => (collectVarsAcc a acc) | Wff.imp a b => (collectVarsAcc b (collectVarsAcc a acc)) | Wff.iff a b => (collectVarsAcc b (collectVarsAcc a acc)) | Wff.disj a b => (collectVarsAcc b (collectVarsAcc a acc)) | Wff.conj a b => (collectVarsAcc b (collectVarsAcc a acc)) | Wff.disj3 a b c => (collectVarsAcc c (collectVarsAcc b (collectVarsAcc a acc))) | Wff.conj3 a b c => (collectVarsAcc c (collectVarsAcc b (collectVarsAcc a acc)))),
+  recursive_argument: w
+}
+
+definition{
+  name: distinctVars,
+  parameters: [w : Wff],
+  result: (List Nat),
+  body: (collectVarsAcc w (nil Nat))
+}
+
+definition{
+  name: listNatLen,
+  parameters: [xs : (List Nat)],
+  result: Nat,
+  body: (match xs | List.nil => 0 | List.cons h t => (1 + (listNatLen t))),
+  recursive_argument: xs
+}
+
+definition{
+  name: indexOfNat,
+  parameters: [xs : (List Nat), x : Nat],
+  result: Nat,
+  body: (match xs | List.nil => 0 | List.cons h t => (if (x =? h) then 0 else (1 + (indexOfNat t x)))),
+  recursive_argument: xs
+}
+
+definition{
+  name: evalWffMapped,
+  parameters: [vars : (List Nat), mask : Nat, w : Wff],
+  result: Bool,
+  body: (match w | Wff.var n => (bitAt mask (indexOfNat vars n)) | Wff.neg a => (not (evalWffMapped vars mask a)) | Wff.imp a b => (boolImp (evalWffMapped vars mask a) (evalWffMapped vars mask b)) | Wff.iff a b => (boolIff (evalWffMapped vars mask a) (evalWffMapped vars mask b)) | Wff.disj a b => ((evalWffMapped vars mask a) || (evalWffMapped vars mask b)) | Wff.conj a b => ((evalWffMapped vars mask a) && (evalWffMapped vars mask b)) | Wff.disj3 a b c => ((evalWffMapped vars mask a) || ((evalWffMapped vars mask b) || (evalWffMapped vars mask c))) | Wff.conj3 a b c => ((evalWffMapped vars mask a) && ((evalWffMapped vars mask b) && (evalWffMapped vars mask c)))),
+  recursive_argument: w
+}
+
+definition{
+  name: pow2,
+  parameters: [n : Nat],
+  result: Nat,
+  body: (match n | Nat.zero => 1 | Nat.succ k => (prim multiply 2 (pow2 k) : Nat)),
+  recursive_argument: n
+}
+
+definition{
+  name: mpStep,
+  parameters: [o1 : OptWff, o2 : OptWff],
+  result: OptWff,
+  body: (match o1
+    | OptWff.none => (ctor OptWff.none [])
+    | OptWff.some w1 => (match o2
+      | OptWff.none => (ctor OptWff.none [])
+      | OptWff.some w2 => (match w2
+        | Wff.imp a b => (if (wffEq a w1) then (ctor OptWff.some [] b) else (ctor OptWff.none []))
+        | Wff.var x => (ctor OptWff.none [])
+        | Wff.neg x => (ctor OptWff.none [])
+        | Wff.iff x y => (ctor OptWff.none [])
+        | Wff.disj x y => (ctor OptWff.none [])
+        | Wff.conj x y => (ctor OptWff.none [])
+        | Wff.disj3 x y z => (ctor OptWff.none [])
+        | Wff.conj3 x y z => (ctor OptWff.none []))))
+}
+
+definition{
+  name: checkOpt,
+  parameters: [o : OptWff, claim : Wff],
+  result: Bool,
+  body: (match o | OptWff.none => false | OptWff.some w => (wffEq w claim))
+}
+
+definition{
+  name: derivConcl,
+  parameters: [d : Deriv],
+  result: OptWff,
+  body: (match d
+    | Deriv.ax1 a b => (ctor OptWff.some [] (ctor Wff.imp [] a (ctor Wff.imp [] b a)))
+    | Deriv.ax2 a b c => (ctor OptWff.some [] (ctor Wff.imp [] (ctor Wff.imp [] a (ctor Wff.imp [] b c)) (ctor Wff.imp [] (ctor Wff.imp [] a b) (ctor Wff.imp [] a c))))
+    | Deriv.ax3 a b => (ctor OptWff.some [] (ctor Wff.imp [] (ctor Wff.imp [] (ctor Wff.neg [] a) (ctor Wff.neg [] b)) (ctor Wff.imp [] b a)))
+    | Deriv.mp d1 d2 => (mpStep (derivConcl d1) (derivConcl d2))
+    | Deriv.dfBi a b => (ctor OptWff.some [] (ctor Wff.neg [] (ctor Wff.imp [] (ctor Wff.imp [] (ctor Wff.iff [] a b) (ctor Wff.neg [] (ctor Wff.imp [] (ctor Wff.imp [] a b) (ctor Wff.neg [] (ctor Wff.imp [] b a))))) (ctor Wff.neg [] (ctor Wff.imp [] (ctor Wff.neg [] (ctor Wff.imp [] (ctor Wff.imp [] a b) (ctor Wff.neg [] (ctor Wff.imp [] b a)))) (ctor Wff.iff [] a b))))))
+    | Deriv.dfOr a b => (ctor OptWff.some [] (ctor Wff.iff [] (ctor Wff.disj [] a b) (ctor Wff.imp [] (ctor Wff.neg [] a) b)))
+    | Deriv.dfAn a b => (ctor OptWff.some [] (ctor Wff.iff [] (ctor Wff.conj [] a b) (ctor Wff.neg [] (ctor Wff.imp [] a (ctor Wff.neg [] b)))))
+    | Deriv.hyp idx w => (ctor OptWff.some [] w)),
+  recursive_argument: d
+}
+
+definition{
+  name: derivHasNoHyps,
+  parameters: [d : Deriv],
+  result: Bool,
+  body: (match d
+    | Deriv.ax1 a b => true
+    | Deriv.ax2 a b c => true
+    | Deriv.ax3 a b => true
+    | Deriv.mp d1 d2 => ((derivHasNoHyps d1) && (derivHasNoHyps d2))
+    | Deriv.dfBi a b => true
+    | Deriv.dfOr a b => true
+    | Deriv.dfAn a b => true
+    | Deriv.hyp idx w => false),
+  recursive_argument: d
+}
+
+definition{
+  name: derivIsIntuitionistic,
+  parameters: [d : Deriv],
+  result: Bool,
+  body: (match d
+    | Deriv.ax1 a b => true
+    | Deriv.ax2 a b c => true
+    | Deriv.ax3 a b => false
+    | Deriv.mp d1 d2 => ((derivIsIntuitionistic d1) && (derivIsIntuitionistic d2))
+    | Deriv.dfBi a b => false
+    | Deriv.dfOr a b => false
+    | Deriv.dfAn a b => false
+    | Deriv.hyp idx w => false),
+  recursive_argument: d
+}
+
+definition{
+  name: checkDerivWithHyps,
+  parameters: [d : Deriv, claim : Wff],
+  result: Bool,
+  body: (checkOpt (derivConcl d) claim)
+}
+
+definition{
+  name: checkDeriv,
+  parameters: [d : Deriv, claim : Wff],
+  result: Bool,
+  body: (if (derivHasNoHyps d) then (checkDerivWithHyps d claim) else false)
+}
+
+definition{
+  name: checkDerivIntuitionistic,
+  parameters: [d : Deriv, claim : Wff],
+  result: Bool,
+  body: (if (derivIsIntuitionistic d) then (checkDeriv d claim) else false)
+}
+
+definition{
+  name: findCounterexampleFuel,
+  parameters: [fuel : Nat, env : Nat, w : Wff],
+  result: OptNat,
+  body: (match fuel | Nat.zero => (ctor OptNat.none []) | Nat.succ f => (if (evalWff env w) then (findCounterexampleFuel f (env + 1) w) else (ctor OptNat.some [] env))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: findCounterexampleMapped,
+  parameters: [fuel : Nat, mask : Nat, vars : (List Nat), w : Wff],
+  result: OptNat,
+  body: (match fuel | Nat.zero => (ctor OptNat.none []) | Nat.succ f => (if (evalWffMapped vars mask w) then (findCounterexampleMapped f (mask + 1) vars w) else (ctor OptNat.some [] mask))),
+  recursive_argument: fuel
+}
+
+structure{
+  name: Decision,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: verdict, type: Nat},
+    {name: counterexample, type: Nat},
+    {name: maxVarIdx, type: Nat},
+    {name: reason, type: Nat}
+  ]
+}
+
+definition{
+  name: decideFromOpt,
+  parameters: [mv : Nat, o : OptNat],
+  result: Decision,
+  body: (match o | OptNat.none => (record Decision {verdict := 1, counterexample := 0, maxVarIdx := mv, reason := 0}) | OptNat.some cex => (record Decision {verdict := 2, counterexample := cex, maxVarIdx := mv, reason := 0}))
+}
+
+definition{
+  name: decideWithLimit,
+  parameters: [tooMany : Bool, mv : Nat, d : Decision],
+  result: Decision,
+  body: (match tooMany | Bool.true => (record Decision {verdict := 3, counterexample := 0, maxVarIdx := mv, reason := 6}) | Bool.false => d)
+}
+
+definition{
+  name: decideWff,
+  parameters: [w : Wff],
+  result: Decision,
+  body: (let vars : (List Nat) := (distinctVars w); (let k : Nat := (listNatLen vars); (let total : Nat := (pow2 k); (decideWithLimit (7 <=? k) k (decideFromOpt k (findCounterexampleMapped total 0 vars w))))))
+}
+
+definition{
+  name: ax1Holds,
+  parameters: [p : Nat, q : Nat],
+  result: Bool,
+  body: (let a : Bool := (natToBool p); (let b : Bool := (natToBool q); (boolImp a (boolImp b a))))
+}
+
+theorem{
+  name: ax1_sound,
+  parameters: [p : Nat, q : Nat],
+  statement: ((ax1Holds p q) = true),
+  proof: linear_arithmetic{definitions: [ax1Holds, boolImp, natToBool]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: ax2Holds,
+  parameters: [p : Nat, q : Nat, r : Nat],
+  result: Bool,
+  body: (let a : Bool := (natToBool p); (let b : Bool := (natToBool q); (let c : Bool := (natToBool r); (boolImp (boolImp a (boolImp b c)) (boolImp (boolImp a b) (boolImp a c))))))
+}
+
+theorem{
+  name: ax2_sound,
+  parameters: [p : Nat, q : Nat, r : Nat],
+  statement: ((ax2Holds p q r) = true),
+  proof: linear_arithmetic{definitions: [ax2Holds, boolImp, natToBool]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: ax3Holds,
+  parameters: [p : Nat, q : Nat],
+  result: Bool,
+  body: (let a : Bool := (natToBool p); (let b : Bool := (natToBool q); (boolImp (boolImp (not a) (not b)) (boolImp b a))))
+}
+
+theorem{
+  name: ax3_sound,
+  parameters: [p : Nat, q : Nat],
+  statement: ((ax3Holds p q) = true),
+  proof: linear_arithmetic{definitions: [ax3Holds, boolImp, natToBool]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: mpBreaks,
+  parameters: [p : Nat, q : Nat],
+  result: Bool,
+  body: (let a : Bool := (natToBool p); (let b : Bool := (natToBool q); ((a && (boolImp a b)) && (not b))))
+}
+
+theorem{
+  name: mp_sound,
+  parameters: [p : Nat, q : Nat],
+  statement: ((mpBreaks p q) = false),
+  proof: linear_arithmetic{definitions: [boolImp, mpBreaks, natToBool]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: dfBiHolds,
+  parameters: [p : Nat, q : Nat],
+  result: Bool,
+  body: (let a : Bool := (natToBool p); (let b : Bool := (natToBool q); (not (boolImp (boolImp (boolIff a b) (not (boolImp (boolImp a b) (not (boolImp b a))))) (not (boolImp (not (boolImp (boolImp a b) (not (boolImp b a)))) (boolIff a b)))))))
+}
+
+theorem{
+  name: dfBi_sound,
+  parameters: [p : Nat, q : Nat],
+  statement: ((dfBiHolds p q) = true),
+  proof: linear_arithmetic{definitions: [boolIff, boolImp, dfBiHolds, natToBool]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: dfOrHolds,
+  parameters: [p : Nat, q : Nat],
+  result: Bool,
+  body: (let a : Bool := (natToBool p); (let b : Bool := (natToBool q); (boolIff (a || b) (boolImp (not a) b))))
+}
+
+theorem{
+  name: dfOr_sound,
+  parameters: [p : Nat, q : Nat],
+  statement: ((dfOrHolds p q) = true),
+  proof: linear_arithmetic{definitions: [boolIff, boolImp, dfOrHolds, natToBool]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: dfAnHolds,
+  parameters: [p : Nat, q : Nat],
+  result: Bool,
+  body: (let a : Bool := (natToBool p); (let b : Bool := (natToBool q); (boolIff (a && b) (not (boolImp a (not b))))))
+}
+
+theorem{
+  name: dfAn_sound,
+  parameters: [p : Nat, q : Nat],
+  statement: ((dfAnHolds p q) = true),
+  proof: linear_arithmetic{definitions: [boolIff, boolImp, dfAnHolds, natToBool]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: refutes,
+  parameters: [env : Nat, w : Wff],
+  result: Bool,
+  body: (not (evalWff env w))
+}
+
+theorem{
+  name: refutes_is_not_eval,
+  parameters: [env : Nat, w : Wff],
+  statement: ((refutes env w) = (not (evalWff env w))),
+  proof: simplify{definitions: [refutes]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: refuterBreaksVal,
+  parameters: [v : Nat],
+  result: Bool,
+  body: (let b : Bool := (natToBool v); ((not b) && b))
+}
+
+theorem{
+  name: refuter_sound_val,
+  parameters: [v : Nat],
+  statement: ((refuterBreaksVal v) = false),
+  proof: linear_arithmetic{definitions: [natToBool, refuterBreaksVal]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: wffImor,
+  parameters: [],
+  result: Wff,
+  body: (ctor Wff.iff [] (ctor Wff.imp [] (ctor Wff.var [] 0) (ctor Wff.var [] 1)) (ctor Wff.disj [] (ctor Wff.neg [] (ctor Wff.var [] 0)) (ctor Wff.var [] 1)))
+}
+
+theorem{
+  name: tautology_imp_iff_not_or,
+  parameters: [],
+  statement: ((project (decideWff (wffImor)) verdict) = 1),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: wffImpPQ,
+  parameters: [],
+  result: Wff,
+  body: (ctor Wff.imp [] (ctor Wff.var [] 0) (ctor Wff.var [] 1))
+}
+
+theorem{
+  name: refuted_imp_counterexample,
+  parameters: [],
+  statement: ((((project (decideWff (wffImpPQ)) verdict) =? 2) && (not (evalWffMapped (distinctVars (wffImpPQ)) (project (decideWff (wffImpPQ)) counterexample) (wffImpPQ)))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: derivIdP,
+  parameters: [],
+  result: Deriv,
+  body: (let p : Wff := (ctor Wff.var [] 0); (let pp : Wff := (ctor Wff.imp [] p p); (ctor Deriv.mp [] (ctor Deriv.ax1 [] p p) (ctor Deriv.mp [] (ctor Deriv.ax1 [] p pp) (ctor Deriv.ax2 [] p pp p)))))
+}
+
+theorem{
+  name: deriv_checks_id_and_rejects_wrong,
+  parameters: [],
+  statement: (((checkDeriv (derivIdP) (ctor Wff.imp [] (ctor Wff.var [] 0) (ctor Wff.var [] 0))) && (not (checkDeriv (derivIdP) (wffImpPQ)))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: derivMp2,
+  parameters: [],
+  result: Deriv,
+  body: (let p : Wff := (ctor Wff.var [] 0); (let q : Wff := (ctor Wff.var [] 1); (let r : Wff := (ctor Wff.var [] 2); (ctor Deriv.mp [] (ctor Deriv.hyp [] 1 q) (ctor Deriv.mp [] (ctor Deriv.hyp [] 0 p) (ctor Deriv.hyp [] 2 (ctor Wff.imp [] p (ctor Wff.imp [] q r))))))))
+}
+
+theorem{
+  name: multi_premise_mp2_and_closed_refusal,
+  parameters: [],
+  statement: (((checkDerivWithHyps (derivMp2) (ctor Wff.var [] 2)) && (not (checkDeriv (derivMp2) (ctor Wff.var [] 2)))) = true),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: sparse_var_v7_refuted_not_limit,
+  parameters: [],
+  statement: ((project (decideWff (ctor Wff.var [] 7)) verdict) = 2),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: intuitionistic_rejects_ax3,
+  parameters: [],
+  statement: ((checkDerivIntuitionistic (ctor Deriv.ax3 [] (ctor Wff.var [] 0) (ctor Wff.var [] 1)) (ctor Wff.imp [] (ctor Wff.imp [] (ctor Wff.neg [] (ctor Wff.var [] 0)) (ctor Wff.neg [] (ctor Wff.var [] 1))) (ctor Wff.imp [] (ctor Wff.var [] 1) (ctor Wff.var [] 0)))) = false),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

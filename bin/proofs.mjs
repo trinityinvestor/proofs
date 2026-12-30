@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { KIND, contentKappa, makeObject } from "../core/lib/object.mjs";
@@ -15,9 +16,57 @@ import {
   RULE_NAME as CNF_RULE, registerCnfCert, encodeCnf, makeResEvidence, makeCexEvidence,
 } from "../core/examples/cnf-cert-rule.mjs";
 import { MM_RULE, registerMetamathRule, findMmRunner } from "../rules/metamath/adapter.mjs";
-import { PRISM_RULE, registerPrismSlot, findPrismHolo } from "../rules/propositional-prism/adapter.mjs";
+import { PRISM_RULE, registerPrismSlot, findPrismHolo, prismEvidence } from "../rules/propositional-prism/adapter.mjs";
+import { checkDimacsFile, satPublic } from "../rules/sat/cli.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Node.js can rarely deadlock inside process.exit(): the main thread joins a V8
+// background worker that is parked waiting for a garbage collection which only the
+// main thread can run. So this tool never calls process.exit(). It sets the exit
+// code and returns, and Node exits once the event loop is empty, after the isolate
+// has been disposed in the normal way.
+//
+// Watchdog. The command runs itself once more as a child process and waits for it.
+// If the child has not finished within the time limit, the parent stops the child,
+// prints UNDECIDED with a plain reason, and exits with code 3. The parent never
+// calls process.exit(), so the timeout answer ends with a normal exit code, not a
+// signal. UOR_PROOFS_TIMEOUT_MS sets the limit in milliseconds (default 120000).
+// A value of 0 switches the watchdog off. Exit codes: 0 answer printed, 2 usage
+// error, 3 time limit reached.
+const WATCHDOG_CHILD = "UOR_PROOFS_WATCHDOG_CHILD";
+const TIMEOUT_EXIT_CODE = 3;
+function timeoutMs() {
+  const raw = process.env.UOR_PROOFS_TIMEOUT_MS;
+  const ms = raw === undefined || raw === "" ? 120000 : Number(raw);
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+function runUnderWatchdog() {
+  const ms = timeoutMs();
+  const env = { ...process.env, [WATCHDOG_CHILD]: "1" };
+  const options = { stdio: "inherit", env };
+  if (ms > 0) { options.timeout = ms; options.killSignal = "SIGKILL"; }
+  const r = spawnSync(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...process.argv.slice(2)], options);
+  if (r.error && r.error.code === "ETIMEDOUT") {
+    const jsonMode = process.argv.includes("--json");
+    const reason = "The check did not finish within the time limit, so the answer is UNDECIDED. This does not say whether the claim is true or false.";
+    const text = jsonMode
+      ? JSON.stringify({
+        verdict: "UNDECIDED", label: "tested", reason,
+        claim_kappa: null, record_kappa: null, evidence_kappa: null, reused: false,
+      }, null, 2) + "\n"
+      : "Verdict:  UNDECIDED\nLabel:    tested\nReason:   " + reason + "\nReused:   no (fresh check)\n";
+    fs.writeSync(1, text);
+    process.exitCode = TIMEOUT_EXIT_CODE;
+    return;
+  }
+  if (r.error) {
+    fs.writeSync(2, "Could not start the check: " + r.error.message + "\n");
+    process.exitCode = 2;
+    return;
+  }
+  process.exitCode = r.status === null ? 1 : r.status;
+}
 const REPO_ROOT = path.resolve(__dirname, "..");
 
 // Saved results live in this user's cache folder, next to a random 32 byte secret that
@@ -101,6 +150,9 @@ function mapPublicVerdict(coreVerdict) {
 
 function plainReason(res) {
   if (res.reused) return "Answered from local verified saved result matching the exact claim, rule, checker, and evidence kappas.";
+  if (typeof res.reason === "string" && /^PRISM_(PROVEN|REFUTED|UNDECIDED): /.test(res.reason)) {
+    return res.reason.slice(res.reason.indexOf(": ") + 2);
+  }
   switch (res.reason) {
     case "RESOLUTION_DERIVED_EMPTY_CLAUSE":
       return "Binary resolution certificate derived the empty clause, proving the CNF formula unsatisfiable.";
@@ -129,7 +181,7 @@ function plainReason(res) {
   }
 }
 
-function printResult({ verdict, label, reason, claimKappa, recordKappa, evidenceKappa, reused, jsonMode }) {
+function printResult({ verdict, label, reason, claimKappa, recordKappa, evidenceKappa, checkerKappa, reused, jsonMode }) {
   const out = {
     verdict,
     label,
@@ -137,6 +189,7 @@ function printResult({ verdict, label, reason, claimKappa, recordKappa, evidence
     claim_kappa: claimKappa,
     record_kappa: recordKappa,
     evidence_kappa: evidenceKappa,
+    ...(checkerKappa ? { checker_kappa: checkerKappa } : {}),
     reused,
   };
   if (jsonMode) {
@@ -159,14 +212,73 @@ Examples:
   node bin/proofs.mjs examples/unsat-3var.uor.json
   node bin/proofs.mjs examples/sat-3var-cex.uor.json
   node bin/proofs.mjs examples/demo-id.mm
-  node bin/proofs.mjs "1;-1,2;-2" --proof "RES|0,1,1;3,2,2"`);
+  node bin/proofs.mjs "1;-1,2;-2" --proof "RES|0,1,1;3,2,2"
+  node bin/proofs.mjs "p -> p"
+  node bin/proofs.mjs rules/propositional-prism/examples/proven.uor.json
+  node bin/proofs.mjs rules/sat/examples/pigeonhole.cnf --proof rules/sat/examples/pigeonhole.lrat
+  node bin/proofs.mjs rules/sat/examples/satisfiable.cnf --model rules/sat/examples/satisfiable.model`);
+}
+
+function printPrism({ store, registry, reuseStore, save, jsonMode }, claimBytes, bundle) {
+  const claimK = store.putContent(claimBytes);
+  const rec = makeObject(PRISM_RULE, [claimK], "VALID");
+  const evidence = prismEvidence(claimK, bundle, makeObject);
+  const res = check({ registry, store, reuseStore, record: rec, evidence });
+  save();
+  printResult({
+    verdict: mapPublicVerdict(res.verdict),
+    label: res.label,
+    reason: plainReason(res),
+    claimKappa: claimK,
+    recordKappa: res.recordKappa,
+    evidenceKappa: res.evidenceKappa,
+    reused: res.reused,
+    jsonMode,
+  });
 }
 
 function main() {
+  // DIMACS files use the extended CNF rule. Other formats keep their existing behaviour.
+  const satArgs = process.argv.slice(2);
+  let satTarget = null;
+  for (let i = 0; i < satArgs.length; i++) {
+    if (satArgs[i] === '--proof' || satArgs[i] === '--model') { i++; continue; }
+    if (!satArgs[i].startsWith('--') && satTarget === null) satTarget = satArgs[i];
+  }
+  if (satTarget !== null && path.extname(satTarget).toLowerCase() === '.cnf' && !satArgs.includes('-h') && !satArgs.includes('--help')) {
+    let proof = null, model = null, error = null, noCache = false, jsonMode = false;
+    let targets = 0;
+    for (let i = 0; i < satArgs.length; i++) {
+      const a = satArgs[i];
+      if (a === '--no-cache') noCache = true;
+      else if (a === '--json') jsonMode = true;
+      else if (a === '--node') continue;
+      else if (a === '--proof' || a === '--model') {
+        if (i + 1 >= satArgs.length || satArgs[i + 1].startsWith('--')) error = 'Missing file for the proof or model option.';
+        else if (a === '--proof') { if (proof !== null) error = 'Give only one proof.'; proof = satArgs[++i]; }
+        else { if (model !== null) error = 'Give only one model.'; model = satArgs[++i]; }
+      } else if (a.startsWith('--')) error = 'Unknown option for a DIMACS check.';
+      else if (++targets > 1) error = 'Give only one DIMACS claim.';
+    }
+    let out;
+    if (error) out = satPublic({ verdict: 'UNDECIDED', reason: 'SAT_RESULT: ' + error });
+    else {
+      const store = new ObjectStore();
+      const registry = new RuleRegistry();
+      registerMetamathRule(registry, { mmRunnerPath: findMmRunner(REPO_ROOT, { forceNode: satArgs.includes('--node') }) });
+      registerPrismSlot(registry, { holoPath: findPrismHolo(REPO_ROOT) });
+      const { reuseStore, save } = loadPersistentReuseStore(noCache);
+      const result = checkDimacsFile({ target: satTarget, proof, model, store, registry, reuseStore });
+      save();
+      out = satPublic(result);
+    }
+    printResult({ ...out, jsonMode });
+    process.exitCode = 0; return;
+  }
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("-h") || args.includes("--help")) {
     usage();
-    process.exit(args.length === 0 ? 2 : 0);
+    process.exitCode = args.length === 0 ? 2 : 0; return;
   }
 
   let target = null;
@@ -186,7 +298,7 @@ function main() {
 
   if (!target) {
     usage();
-    process.exit(2);
+    process.exitCode = 2; return;
   }
 
   const store = new ObjectStore();
@@ -213,9 +325,26 @@ function main() {
           claimKappa: contentKappa(rawBytes), recordKappa: null, evidenceKappa: null,
           reused: false, jsonMode,
         });
-        process.exit(0);
+        process.exitCode = 0; return;
       }
-      if (bundle.kind === "cnf-unsat" && Array.isArray(bundle.clauses)) {
+      if (bundle && bundle.kind === "propositional") {
+        if (typeof bundle.claim !== "string" || (bundle.proof !== undefined && typeof bundle.proof !== "string")) {
+          printResult({
+            verdict: "UNDECIDED", label: LABEL.TESTED,
+            reason: "Propositional bundle must contain a claim string and, if supplied, a proof string.",
+            claimKappa: contentKappa(rawBytes), recordKappa: null, evidenceKappa: null,
+            reused: false, jsonMode,
+          });
+          process.exitCode = 0; return;
+        }
+        const effective = { ...bundle };
+        if (proofArg !== null) {
+          effective.proof = fs.existsSync(proofArg) && fs.statSync(proofArg).isFile() ? fs.readFileSync(proofArg, "utf8") : proofArg;
+        }
+        printPrism({ store, registry, reuseStore, save, jsonMode }, new TextEncoder().encode(bundle.claim), effective);
+        process.exitCode = 0; return;
+      }
+      if (bundle && bundle.kind === "cnf-unsat" && Array.isArray(bundle.clauses)) {
         const cnfBytes = encodeCnf(bundle.clauses);
         const claimK = store.putContent(cnfBytes);
         const rec = makeObject(CNF_RULE, [claimK], "UNSAT");
@@ -239,7 +368,7 @@ function main() {
           reused: res.reused,
           jsonMode,
         });
-        process.exit(0);
+        process.exitCode = 0; return;
       }
       printResult({
         verdict: "UNDECIDED", label: LABEL.ASSUMED,
@@ -247,7 +376,7 @@ function main() {
         claimKappa: contentKappa(rawBytes), recordKappa: null, evidenceKappa: null,
         reused: false, jsonMode,
       });
-      process.exit(0);
+      process.exitCode = 0; return;
     }
 
     if (ext === ".mm") {
@@ -266,7 +395,7 @@ function main() {
         reused: res.reused,
         jsonMode,
       });
-      process.exit(0);
+      process.exitCode = 0; return;
     }
 
     // Unknown file extension -> UNDECIDED with content kappa
@@ -276,7 +405,7 @@ function main() {
       claimKappa: contentKappa(rawBytes), recordKappa: null, evidenceKappa: null,
       reused: false, jsonMode,
     });
-    process.exit(0);
+    process.exitCode = 0; return;
   }
 
   // Case 2: Inline CNF claim (e.g. "1;-1,2;-2")
@@ -301,7 +430,17 @@ function main() {
       reused: res.reused,
       jsonMode,
     });
-    process.exit(0);
+    process.exitCode = 0; return;
+  }
+
+  // Inline propositional formula. Without the proof tool file, keep the earlier answer.
+  if (findPrismHolo(REPO_ROOT)) {
+    const bundle = {};
+    if (proofArg !== null) {
+      bundle.proof = fs.existsSync(proofArg) && fs.statSync(proofArg).isFile() ? fs.readFileSync(proofArg, "utf8") : proofArg;
+    }
+    printPrism({ store, registry, reuseStore, save, jsonMode }, claimBytes, bundle);
+    process.exitCode = 0; return;
   }
 
   // Fallback: unknown inline claim -> UNDECIDED (never guess!)
@@ -313,4 +452,5 @@ function main() {
   });
 }
 
-main();
+if (process.env[WATCHDOG_CHILD] === "1" || timeoutMs() === 0) main();
+else runUnderWatchdog();

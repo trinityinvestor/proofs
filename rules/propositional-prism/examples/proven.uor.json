@@ -1,0 +1,5 @@
+{
+  "kind": "propositional",
+  "claim": "(imp p (imp q p))",
+  "proof": "(ax1 p q)"
+}

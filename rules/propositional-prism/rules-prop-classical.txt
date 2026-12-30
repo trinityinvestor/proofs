@@ -1,0 +1,12 @@
+uor/rules/prop-classical/1
+logic: classical propositional logic without quantifiers
+formula syntax (LexLean projection): (imp A B) (iff A B) (or A B) (and A B) (not A) (or3 A B C) (and3 A B C), variables p q r s t u or vN
+axiom ax1 A B: (imp A (imp B A))
+axiom ax2 A B C: (imp (imp A (imp B C)) (imp (imp A B) (imp A C)))
+axiom ax3 A B: (imp (imp (not A) (not B)) (imp B A))
+definition dfBi A B: (not (imp (imp (iff A B) (not (imp (imp A B) (not (imp B A))))) (not (imp (not (imp (imp A B) (not (imp B A)))) (iff A B)))))
+definition dfOr A B: (iff (or A B) (imp (not A) B))
+definition dfAn A B: (iff (and A B) (not (imp A (not B))))
+inference mp: from A and (imp A B) conclude B
+hypotheses: none allowed in a checked proof
+decision: exhaustive truth table over the distinct variables, at most 6 distinct variables, otherwise UNDECIDED
