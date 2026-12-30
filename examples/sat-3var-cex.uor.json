@@ -1,0 +1,23 @@
+{
+  "kind": "cnf-unsat",
+  "description": "3-variable satisfiable implication chain with a checked satisfying counterexample",
+  "licence": "Apache-2.0 OR MIT",
+  "clauses": [
+    [
+      1
+    ],
+    [
+      -1,
+      2
+    ],
+    [
+      -2,
+      3
+    ]
+  ],
+  "counterexample": {
+    "1": true,
+    "2": true,
+    "3": true
+  }
+}

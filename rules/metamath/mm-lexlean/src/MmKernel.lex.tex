@@ -1,0 +1,953 @@
+\begin{lexlean}{MmKernel}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{mm.titles@1.0.0}
+\title{Metamath universal proof kernel}
+\begin{semanticmodule}
+
+inductive{
+  name: NatMap,
+  type_parameters: [Val],
+  parameters: [],
+  constructors: [
+    {name: empty, fields: []},
+    {name: node, fields: [(Option 'Val), (NatMap 'Val), (NatMap 'Val)]}
+  ]
+}
+
+definition{
+  name: natMapEmpty,
+  type_parameters: [Val],
+  parameters: [],
+  result: (NatMap 'Val),
+  body: (ctor NatMap.empty ['Val]),
+  executable: true
+}
+
+definition{
+  name: natMapGetFuel,
+  type_parameters: [Val],
+  parameters: [fuel : Nat, m : (NatMap 'Val), k : Nat],
+  result: (Option 'Val),
+  body: (match fuel
+    | Nat.zero => (ctor Option.none ['Val])
+    | Nat.succ f => (match m
+      | NatMap.empty => (ctor Option.none ['Val])
+      | NatMap.node v l r => (if (k =? 0) then v else (if ((prim remainder k 2 0 : Nat) =? 0) then (natMapGetFuel ['Val] f l (prim quotient k 2 0 : Nat)) else (natMapGetFuel ['Val] f r (prim quotient k 2 0 : Nat)))))),
+  executable: true,
+  recursive_argument: fuel
+}
+
+definition{
+  name: natMapGet,
+  type_parameters: [Val],
+  parameters: [m : (NatMap 'Val), k : Nat],
+  result: (Option 'Val),
+  body: (natMapGetFuel ['Val] 24 m k),
+  executable: true
+}
+
+definition{
+  name: natMapSetFuel,
+  type_parameters: [Val],
+  parameters: [fuel : Nat, m : (NatMap 'Val), k : Nat, v : 'Val],
+  result: (NatMap 'Val),
+  body: (match fuel
+    | Nat.zero => m
+    | Nat.succ f => (match m
+      | NatMap.empty => (if (k =? 0) then (ctor NatMap.node ['Val] (ctor Option.some ['Val] v) (ctor NatMap.empty ['Val]) (ctor NatMap.empty ['Val])) else (if ((prim remainder k 2 0 : Nat) =? 0) then (ctor NatMap.node ['Val] (ctor Option.none ['Val]) (natMapSetFuel ['Val] f (ctor NatMap.empty ['Val]) (prim quotient k 2 0 : Nat) v) (ctor NatMap.empty ['Val])) else (ctor NatMap.node ['Val] (ctor Option.none ['Val]) (ctor NatMap.empty ['Val]) (natMapSetFuel ['Val] f (ctor NatMap.empty ['Val]) (prim quotient k 2 0 : Nat) v))))
+      | NatMap.node cur l r => (if (k =? 0) then (ctor NatMap.node ['Val] (ctor Option.some ['Val] v) l r) else (if ((prim remainder k 2 0 : Nat) =? 0) then (ctor NatMap.node ['Val] cur (natMapSetFuel ['Val] f l (prim quotient k 2 0 : Nat) v) r) else (ctor NatMap.node ['Val] cur l (natMapSetFuel ['Val] f r (prim quotient k 2 0 : Nat) v)))))),
+  executable: true,
+  recursive_argument: fuel
+}
+
+definition{
+  name: natMapSet,
+  type_parameters: [Val],
+  parameters: [m : (NatMap 'Val), k : Nat, v : 'Val],
+  result: (NatMap 'Val),
+  body: (natMapSetFuel ['Val] 24 m k v),
+  executable: true
+}
+
+definition{
+  name: natMapHasBool,
+  parameters: [m : (NatMap Bool), k : Nat],
+  result: Bool,
+  body: (match (natMapGet [Bool] m k) | Option.none => false | Option.some b => b),
+  executable: true
+}
+
+definition{
+  name: natListEq,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: Bool,
+  body: (match a
+    | List.nil => (match b | List.nil => true | List.cons u0 u1 => false)
+    | List.cons ha ta => (match b | List.nil => false | List.cons hb tb => (if (ha =? hb) then (natListEq ta tb) else false))),
+  executable: true,
+  recursive_argument: a
+}
+
+definition{
+  name: natListMem,
+  parameters: [x : Nat, xs : (List Nat)],
+  result: Bool,
+  body: (match xs | List.nil => false | List.cons h t => (if (x =? h) then true else (natListMem x t))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: natListAppend,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: (List Nat),
+  body: (match a | List.nil => b | List.cons h t => (cons h (natListAppend t b))),
+  executable: true,
+  recursive_argument: a
+}
+
+definition{
+  name: listLen,
+  type_parameters: [Item],
+  parameters: [xs : (List 'Item)],
+  result: Nat,
+  body: (match xs | List.nil => 0 | List.cons u2 t => (1 + (listLen ['Item] t))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: listRevAux,
+  type_parameters: [Item],
+  parameters: [xs : (List 'Item), acc : (List 'Item)],
+  result: (List 'Item),
+  body: (match xs | List.nil => acc | List.cons h t => (listRevAux ['Item] t (cons h acc))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: listRev,
+  type_parameters: [Item],
+  parameters: [xs : (List 'Item)],
+  result: (List 'Item),
+  body: (listRevAux ['Item] xs (nil 'Item)),
+  executable: true
+}
+
+definition{
+  name: listAppend,
+  type_parameters: [Item],
+  parameters: [a : (List 'Item), b : (List 'Item)],
+  result: (List 'Item),
+  body: (match a | List.nil => b | List.cons h t => (cons h (listAppend ['Item] t b))),
+  executable: true,
+  recursive_argument: a
+}
+
+inductive{
+  name: DvPair,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [Nat, Nat]}
+  ]
+}
+
+inductive{
+  name: Hyp,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: float, fields: [Nat, Nat, Nat]},
+    {name: ess, fields: [Nat, (List Nat)]}
+  ]
+}
+
+definition{
+  name: hypLabel,
+  parameters: [h : Hyp],
+  result: Nat,
+  body: (match h | Hyp.float lbl u3 u4 => lbl | Hyp.ess lbl u5 => lbl),
+  executable: true
+}
+
+definition{
+  name: hypExpr,
+  parameters: [h : Hyp],
+  result: (List Nat),
+  body: (match h | Hyp.float u6 tc v => (cons tc (cons v (nil Nat))) | Hyp.ess u7 e => e),
+  executable: true
+}
+
+inductive{
+  name: Assertion,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [Bool, Nat, (List Nat), (List Hyp), (List DvPair)]}
+  ]
+}
+
+inductive{
+  name: ProofData,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: normal, fields: [(List Nat)]},
+    {name: compressed, fields: [(List Nat), (List Nat)]}
+  ]
+}
+
+inductive{
+  name: Stmt,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: beginScope, fields: []},
+    {name: endScope, fields: []},
+    {name: constDecl, fields: [(List Nat)]},
+    {name: varDecl, fields: [(List Nat)]},
+    {name: dvDecl, fields: [(List Nat)]},
+    {name: floatDecl, fields: [Nat, Nat, Nat]},
+    {name: essDecl, fields: [Nat, (List Nat)]},
+    {name: axiomDecl, fields: [Nat, (List Nat)]},
+    {name: provableDecl, fields: [Nat, (List Nat), ProofData]}
+  ]
+}
+
+inductive{
+  name: VerifyResult,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: ok, fields: []},
+    {name: err, fields: [Nat]}
+  ]
+}
+
+inductive{
+  name: SubstEntry,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [Nat, (List Nat)]}
+  ]
+}
+
+definition{
+  name: substLookup,
+  parameters: [s : (List SubstEntry), sym : Nat],
+  result: (Option (List Nat)),
+  body: (match s
+    | List.nil => (ctor Option.none [(List Nat)])
+    | List.cons entry rest => (match entry
+      | SubstEntry.mk v e => (if (v =? sym) then (ctor Option.some [(List Nat)] e) else (substLookup rest sym)))),
+  executable: true,
+  recursive_argument: s
+}
+
+definition{
+  name: substExpr,
+  parameters: [s : (List SubstEntry), e : (List Nat)],
+  result: (List Nat),
+  body: (match e
+    | List.nil => (nil Nat)
+    | List.cons sym rest => (match (substLookup s sym)
+      | Option.none => (cons sym (substExpr s rest))
+      | Option.some repl => (natListAppend repl (substExpr s rest)))),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: addDvPair,
+  parameters: [dvs : (NatMap (List Nat)), u : Nat, v : Nat],
+  result: (NatMap (List Nat)),
+  body: (let a : Nat := (if (u <=? v) then u else v);
+    (let b : Nat := (if (u <=? v) then v else u);
+      (match (natMapGet [(List Nat)] dvs a)
+        | Option.none => (natMapSet [(List Nat)] dvs a (cons b (nil Nat)))
+        | Option.some bs => (if (natListMem b bs) then dvs else (natMapSet [(List Nat)] dvs a (cons b bs)))))),
+  executable: true
+}
+
+definition{
+  name: hasDv,
+  parameters: [dvs : (NatMap (List Nat)), u : Nat, v : Nat],
+  result: Bool,
+  body: (if (u =? v) then false else (let a : Nat := (if (u <=? v) then u else v);
+    (let b : Nat := (if (u <=? v) then v else u);
+      (match (natMapGet [(List Nat)] dvs a)
+        | Option.none => false
+        | Option.some bs => (natListMem b bs))))),
+  executable: true
+}
+
+definition{
+  name: exprVars,
+  parameters: [activeVars : (NatMap Bool), e : (List Nat)],
+  result: (List Nat),
+  body: (match e
+    | List.nil => (nil Nat)
+    | List.cons s rest => (if (natMapHasBool activeVars s) then (cons s (exprVars activeVars rest)) else (exprVars activeVars rest))),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: checkDvOne,
+  parameters: [dvs : (NatMap (List Nat)), u : Nat, vs : (List Nat)],
+  result: Bool,
+  body: (match vs
+    | List.nil => true
+    | List.cons v rest => (if (hasDv dvs u v) then (checkDvOne dvs u rest) else false)),
+  executable: true,
+  recursive_argument: vs
+}
+
+definition{
+  name: checkDvLists,
+  parameters: [dvs : (NatMap (List Nat)), us : (List Nat), vs : (List Nat)],
+  result: Bool,
+  body: (match us
+    | List.nil => true
+    | List.cons u rest => (if (checkDvOne dvs u vs) then (checkDvLists dvs rest vs) else false)),
+  executable: true,
+  recursive_argument: us
+}
+
+definition{
+  name: substVarExpr,
+  parameters: [s : (List SubstEntry), v : Nat],
+  result: (List Nat),
+  body: (match (substLookup s v) | Option.none => (cons v (nil Nat)) | Option.some e => e),
+  executable: true
+}
+
+definition{
+  name: checkMandDvs,
+  parameters: [mandDvs : (List DvPair), s : (List SubstEntry), activeVars : (NatMap Bool), activeDvs : (NatMap (List Nat))],
+  result: Bool,
+  body: (match mandDvs
+    | List.nil => true
+    | List.cons p rest => (match p
+      | DvPair.mk x y => (let vx : (List Nat) := (exprVars activeVars (substVarExpr s x));
+        (let vy : (List Nat) := (exprVars activeVars (substVarExpr s y));
+          (if (checkDvLists activeDvs vx vy) then (checkMandDvs rest s activeVars activeDvs) else false))))),
+  executable: true,
+  recursive_argument: mandDvs
+}
+
+inductive{
+  name: PopRes,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [(List (List Nat)), (List (List Nat))]}
+  ]
+}
+
+definition{
+  name: popNAux,
+  parameters: [n : Nat, stack : (List (List Nat)), acc : (List (List Nat))],
+  result: (Option PopRes),
+  body: (match n
+    | Nat.zero => (ctor Option.some [PopRes] (ctor PopRes.mk acc stack))
+    | Nat.succ k => (match stack
+      | List.nil => (ctor Option.none [PopRes])
+      | List.cons top rest => (popNAux k rest (cons top acc)))),
+  executable: true,
+  recursive_argument: n
+}
+
+definition{
+  name: buildSubst,
+  parameters: [hyps : (List Hyp), exprs : (List (List Nat)), acc : (List SubstEntry)],
+  result: (Option (List SubstEntry)),
+  body: (match hyps
+    | List.nil => (match exprs
+      | List.nil => (ctor Option.some [(List SubstEntry)] acc)
+      | List.cons u8 u9 => (ctor Option.none [(List SubstEntry)]))
+    | List.cons h hrest => (match exprs
+      | List.nil => (ctor Option.none [(List SubstEntry)])
+      | List.cons e erest => (match h
+        | Hyp.float u10 tc v => (match e
+          | List.nil => (ctor Option.none [(List SubstEntry)])
+          | List.cons etc ebody => (if (etc =? tc) then (buildSubst hrest erest (cons (ctor SubstEntry.mk v ebody) acc)) else (ctor Option.none [(List SubstEntry)])))
+        | Hyp.ess u11 u12 => (buildSubst hrest erest acc)))),
+  executable: true,
+  recursive_argument: hyps
+}
+
+definition{
+  name: checkEssHyps,
+  parameters: [hyps : (List Hyp), exprs : (List (List Nat)), s : (List SubstEntry)],
+  result: Bool,
+  body: (match hyps
+    | List.nil => (match exprs | List.nil => true | List.cons u13 u14 => false)
+    | List.cons h hrest => (match exprs
+      | List.nil => false
+      | List.cons e erest => (match h
+        | Hyp.float u15 u16 u17 => (checkEssHyps hrest erest s)
+        | Hyp.ess u18 hexpr => (if (natListEq (substExpr s hexpr) e) then (checkEssHyps hrest erest s) else false)))),
+  executable: true,
+  recursive_argument: hyps
+}
+
+inductive{
+  name: StackRes,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: ok, fields: [(List (List Nat))]},
+    {name: err, fields: [Nat]}
+  ]
+}
+
+definition{
+  name: applyAssertion,
+  parameters: [a : Assertion, stack : (List (List Nat)), activeVars : (NatMap Bool), activeDvs : (NatMap (List Nat))],
+  result: StackRes,
+  body: (match a
+    | Assertion.mk u19 u20 astmt mhyps mdvs => (let k : Nat := (listLen [Hyp] mhyps);
+      (match (popNAux k stack (nil (List Nat)))
+        | Option.none => (ctor StackRes.err 3)
+        | Option.some pr => (match pr
+          | PopRes.mk popped rest => (match (buildSubst mhyps popped (nil SubstEntry))
+            | Option.none => (ctor StackRes.err 4)
+            | Option.some sigma => (if (checkEssHyps mhyps popped sigma) then (if (checkMandDvs mdvs sigma activeVars activeDvs) then (ctor StackRes.ok (cons (substExpr sigma astmt) rest)) else (ctor StackRes.err 6)) else (ctor StackRes.err 5))))))),
+  executable: true
+}
+
+definition{
+  name: stepLabel,
+  parameters: [lbl : Nat, stack : (List (List Nat)), activeHyps : (NatMap Hyp), assertions : (NatMap Assertion), activeVars : (NatMap Bool), activeDvs : (NatMap (List Nat))],
+  result: StackRes,
+  body: (if (lbl =? 0) then (ctor StackRes.err 1) else (match (natMapGet [Hyp] activeHyps lbl)
+    | Option.some h => (ctor StackRes.ok (cons (hypExpr h) stack))
+    | Option.none => (match (natMapGet [Assertion] assertions lbl)
+      | Option.none => (ctor StackRes.err 2)
+      | Option.some a => (applyAssertion a stack activeVars activeDvs)))),
+  executable: true
+}
+
+definition{
+  name: checkNormalSteps,
+  parameters: [steps : (List Nat), stack : (List (List Nat)), activeHyps : (NatMap Hyp), assertions : (NatMap Assertion), activeVars : (NatMap Bool), activeDvs : (NatMap (List Nat))],
+  result: StackRes,
+  body: (match steps
+    | List.nil => (ctor StackRes.ok stack)
+    | List.cons lbl rest => (match (stepLabel lbl stack activeHyps assertions activeVars activeDvs)
+      | StackRes.err c => (ctor StackRes.err c)
+      | StackRes.ok stack2 => (checkNormalSteps rest stack2 activeHyps assertions activeVars activeDvs))),
+  executable: true,
+  recursive_argument: steps
+}
+
+definition{
+  name: checkFinalStack,
+  parameters: [stack : (List (List Nat)), stmt : (List Nat)],
+  result: VerifyResult,
+  body: (match stack
+    | List.nil => (ctor VerifyResult.err 7)
+    | List.cons top rest => (match rest
+      | List.nil => (if (natListEq top stmt) then (ctor VerifyResult.ok) else (ctor VerifyResult.err 8))
+      | List.cons u21 u22 => (ctor VerifyResult.err 7))),
+  executable: true
+}
+
+definition{
+  name: indexHypsAux,
+  parameters: [hyps : (List Hyp), idx : Nat, m : (NatMap (List Nat))],
+  result: (NatMap (List Nat)),
+  body: (match hyps
+    | List.nil => m
+    | List.cons h rest => (indexHypsAux rest (idx + 1) (natMapSet [(List Nat)] m idx (hypExpr h)))),
+  executable: true,
+  recursive_argument: hyps
+}
+
+definition{
+  name: indexNatsAux,
+  parameters: [xs : (List Nat), idx : Nat, m : (NatMap Nat)],
+  result: (NatMap Nat),
+  body: (match xs
+    | List.nil => m
+    | List.cons x rest => (indexNatsAux rest (idx + 1) (natMapSet [Nat] m idx x))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: isSpaceByte,
+  parameters: [b : Nat],
+  result: Bool,
+  body: ((b =? 32) || ((b =? 9) || ((b =? 10) || ((b =? 12) || (b =? 13))))),
+  executable: true
+}
+
+definition{
+  name: execCompressedIndex,
+  parameters: [idx : Nat, mCount : Nat, nCount : Nat, savedCount : Nat, mandMap : (NatMap (List Nat)), labelMap : (NatMap Nat), savedMap : (NatMap (List Nat)), stack : (List (List Nat)), activeHyps : (NatMap Hyp), assertions : (NatMap Assertion), activeVars : (NatMap Bool), activeDvs : (NatMap (List Nat))],
+  result: StackRes,
+  body: (if (idx =? 0) then (ctor StackRes.err 9) else (if (idx <=? mCount) then (match (natMapGet [(List Nat)] mandMap (prim subtract idx 1 : Nat))
+    | Option.none => (ctor StackRes.err 9)
+    | Option.some e => (ctor StackRes.ok (cons e stack))) else (if (idx <=? (mCount + nCount)) then (match (natMapGet [Nat] labelMap (prim subtract idx (mCount + 1) : Nat))
+    | Option.none => (ctor StackRes.err 9)
+    | Option.some lbl => (stepLabel lbl stack activeHyps assertions activeVars activeDvs)) else (if (idx <=? ((mCount + nCount) + savedCount)) then (match (natMapGet [(List Nat)] savedMap (prim subtract idx ((mCount + nCount) + 1) : Nat))
+    | Option.none => (ctor StackRes.err 9)
+    | Option.some e => (ctor StackRes.ok (cons e stack))) else (ctor StackRes.err 9))))),
+  executable: true
+}
+
+inductive{
+  name: CompState,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [Nat, (List (List Nat)), (NatMap (List Nat)), Nat]}
+  ]
+}
+
+inductive{
+  name: CompCtx,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [Nat, Nat, (NatMap (List Nat)), (NatMap Nat), (NatMap Hyp), (NatMap Assertion), (NatMap Bool), (NatMap (List Nat))]}
+  ]
+}
+
+inductive{
+  name: CompStepRes,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: ok, fields: [CompState]},
+    {name: err, fields: [Nat]}
+  ]
+}
+
+definition{
+  name: finishComp,
+  parameters: [st : CompState],
+  result: StackRes,
+  body: (match st
+    | CompState.mk acc stack savedMap savedCount => (if (acc =? 0) then (ctor StackRes.ok stack) else (ctor StackRes.err 9))),
+  executable: true
+}
+
+definition{
+  name: stepCompressedByte,
+  parameters: [b : Nat, st : CompState, ctx : CompCtx],
+  result: CompStepRes,
+  body: (match st
+    | CompState.mk acc stack savedMap savedCount => (match ctx
+      | CompCtx.mk mCount nCount mandMap labelMap activeHyps assertions activeVars activeDvs => (if (isSpaceByte b) then (ctor CompStepRes.ok st) else (if (b =? 63) then (ctor CompStepRes.err 1) else (if ((65 <=? b) && (b <=? 84)) then (let idx : Nat := ((prim multiply acc 20 : Nat) + (prim subtract b 64 : Nat));
+        (match (execCompressedIndex idx mCount nCount savedCount mandMap labelMap savedMap stack activeHyps assertions activeVars activeDvs)
+          | StackRes.err c => (ctor CompStepRes.err c)
+          | StackRes.ok stack2 => (ctor CompStepRes.ok (ctor CompState.mk 0 stack2 savedMap savedCount)))) else (if ((85 <=? b) && (b <=? 89)) then (ctor CompStepRes.ok (ctor CompState.mk ((prim multiply acc 5 : Nat) + (prim subtract b 84 : Nat)) stack savedMap savedCount)) else (if (b =? 90) then (if (acc =? 0) then (match stack
+        | List.nil => (ctor CompStepRes.err 10)
+        | List.cons top uRest => (ctor CompStepRes.ok (ctor CompState.mk 0 stack (natMapSet [(List Nat)] savedMap savedCount top) (savedCount + 1)))) else (ctor CompStepRes.err 10)) else (ctor CompStepRes.err 9)))))))),
+  executable: true
+}
+
+definition{
+  name: checkCompressedBytes,
+  parameters: [bytes : (List Nat), st : CompState, ctx : CompCtx],
+  result: StackRes,
+  body: (match bytes
+    | List.nil => (finishComp st)
+    | List.cons b rest => (match (stepCompressedByte b st ctx)
+      | CompStepRes.err c => (ctor StackRes.err c)
+      | CompStepRes.ok st2 => (checkCompressedBytes rest st2 ctx))),
+  executable: true,
+  recursive_argument: bytes
+}
+
+definition{
+  name: checkTheorem,
+  parameters: [stmt : (List Nat), mandHyps : (List Hyp), activeHyps : (NatMap Hyp), assertions : (NatMap Assertion), activeVars : (NatMap Bool), activeDvs : (NatMap (List Nat)), proof : ProofData],
+  result: VerifyResult,
+  body: (match proof
+    | ProofData.normal steps => (match (checkNormalSteps steps (nil (List Nat)) activeHyps assertions activeVars activeDvs)
+      | StackRes.err c => (ctor VerifyResult.err c)
+      | StackRes.ok stack => (checkFinalStack stack stmt))
+    | ProofData.compressed labels codeBytes => (let mCount : Nat := (listLen [Hyp] mandHyps);
+      (let nCount : Nat := (listLen [Nat] labels);
+        (let mandMap : (NatMap (List Nat)) := (indexHypsAux mandHyps 0 (natMapEmpty [(List Nat)]));
+          (let labelMap : (NatMap Nat) := (indexNatsAux labels 0 (natMapEmpty [Nat]));
+            (let st0 : CompState := (ctor CompState.mk 0 (nil (List Nat)) (natMapEmpty [(List Nat)]) 0);
+              (let ctx : CompCtx := (ctor CompCtx.mk mCount nCount mandMap labelMap activeHyps assertions activeVars activeDvs);
+                (match (checkCompressedBytes codeBytes st0 ctx)
+                  | StackRes.err c => (ctor VerifyResult.err c)
+                  | StackRes.ok stack => (checkFinalStack stack stmt))))))))),
+  executable: true
+}
+
+inductive{
+  name: Frame,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [(List Nat), (List DvPair), (List Hyp)]}
+  ]
+}
+
+inductive{
+  name: DbState,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [(NatMap Bool), (List Frame), (NatMap Assertion), (NatMap Bool), Nat]}
+  ]
+}
+
+inductive{
+  name: DbRes,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: ok, fields: [DbState]},
+    {name: err, fields: [Nat, Nat]}
+  ]
+}
+
+definition{
+  name: initDbState,
+  parameters: [],
+  result: DbState,
+  body: (ctor DbState.mk (natMapEmpty [Bool]) (cons (ctor Frame.mk (nil Nat) (nil DvPair) (nil Hyp)) (nil Frame)) (natMapEmpty [Assertion]) (natMapEmpty [Bool]) 0),
+  executable: true
+}
+
+definition{
+  name: natListToMap,
+  parameters: [xs : (List Nat), m : (NatMap Bool)],
+  result: (NatMap Bool),
+  body: (match xs | List.nil => m | List.cons x rest => (natListToMap rest (natMapSet [Bool] m x true))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: collectActiveVars,
+  parameters: [frames : (List Frame), acc : (NatMap Bool)],
+  result: (NatMap Bool),
+  body: (match frames
+    | List.nil => acc
+    | List.cons fr rest => (match fr
+      | Frame.mk vs u24 u25 => (collectActiveVars rest (natListToMap vs acc)))),
+  executable: true,
+  recursive_argument: frames
+}
+
+definition{
+  name: addDvPairsList,
+  parameters: [pairs : (List DvPair), m : (NatMap (List Nat))],
+  result: (NatMap (List Nat)),
+  body: (match pairs
+    | List.nil => m
+    | List.cons p rest => (match p | DvPair.mk u v => (addDvPairsList rest (addDvPair m u v)))),
+  executable: true,
+  recursive_argument: pairs
+}
+
+definition{
+  name: collectActiveDvsMap,
+  parameters: [frames : (List Frame), acc : (NatMap (List Nat))],
+  result: (NatMap (List Nat)),
+  body: (match frames
+    | List.nil => acc
+    | List.cons fr rest => (match fr
+      | Frame.mk u26 dvs u27 => (collectActiveDvsMap rest (addDvPairsList dvs acc)))),
+  executable: true,
+  recursive_argument: frames
+}
+
+definition{
+  name: collectActiveDvsList,
+  parameters: [frames : (List Frame)],
+  result: (List DvPair),
+  body: (match frames
+    | List.nil => (nil DvPair)
+    | List.cons fr rest => (match fr
+      | Frame.mk u28 dvs u29 => (listAppend [DvPair] dvs (collectActiveDvsList rest)))),
+  executable: true,
+  recursive_argument: frames
+}
+
+definition{
+  name: collectActiveHypsInOrder,
+  parameters: [frames : (List Frame)],
+  result: (List Hyp),
+  body: (match frames
+    | List.nil => (nil Hyp)
+    | List.cons fr rest => (match fr
+      | Frame.mk u30 u31 hyps => (listAppend [Hyp] (collectActiveHypsInOrder rest) (listRev [Hyp] hyps)))),
+  executable: true,
+  recursive_argument: frames
+}
+
+definition{
+  name: hypsToMap,
+  parameters: [hyps : (List Hyp), m : (NatMap Hyp)],
+  result: (NatMap Hyp),
+  body: (match hyps
+    | List.nil => m
+    | List.cons h rest => (hypsToMap rest (natMapSet [Hyp] m (hypLabel h) h))),
+  executable: true,
+  recursive_argument: hyps
+}
+
+definition{
+  name: hasActiveFloatForVar,
+  parameters: [hyps : (List Hyp), v : Nat],
+  result: Bool,
+  body: (match hyps
+    | List.nil => false
+    | List.cons h rest => (match h
+      | Hyp.float u32 u33 hv => (if (hv =? v) then true else (hasActiveFloatForVar rest v))
+      | Hyp.ess u34 u35 => (hasActiveFloatForVar rest v))),
+  executable: true,
+  recursive_argument: hyps
+}
+
+definition{
+  name: markExprVars,
+  parameters: [e : (List Nat), activeVars : (NatMap Bool), m : (NatMap Bool)],
+  result: (NatMap Bool),
+  body: (match e
+    | List.nil => m
+    | List.cons s rest => (if (natMapHasBool activeVars s) then (markExprVars rest activeVars (natMapSet [Bool] m s true)) else (markExprVars rest activeVars m))),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: markEssVars,
+  parameters: [hyps : (List Hyp), activeVars : (NatMap Bool), m : (NatMap Bool)],
+  result: (NatMap Bool),
+  body: (match hyps
+    | List.nil => m
+    | List.cons h rest => (match h
+      | Hyp.float u36 u37 u38 => (markEssVars rest activeVars m)
+      | Hyp.ess u39 e => (markEssVars rest activeVars (markExprVars e activeVars m)))),
+  executable: true,
+  recursive_argument: hyps
+}
+
+definition{
+  name: filterMandHyps,
+  parameters: [hyps : (List Hyp), neededVars : (NatMap Bool)],
+  result: (List Hyp),
+  body: (match hyps
+    | List.nil => (nil Hyp)
+    | List.cons h rest => (match h
+      | Hyp.ess u40 u41 => (cons h (filterMandHyps rest neededVars))
+      | Hyp.float u42 u43 v => (if (natMapHasBool neededVars v) then (cons h (filterMandHyps rest neededVars)) else (filterMandHyps rest neededVars)))),
+  executable: true,
+  recursive_argument: hyps
+}
+
+definition{
+  name: filterMandDvs,
+  parameters: [dvs : (List DvPair), neededVars : (NatMap Bool)],
+  result: (List DvPair),
+  body: (match dvs
+    | List.nil => (nil DvPair)
+    | List.cons p rest => (match p
+      | DvPair.mk u v => (if ((natMapHasBool neededVars u) && (natMapHasBool neededVars v)) then (cons p (filterMandDvs rest neededVars)) else (filterMandDvs rest neededVars)))),
+  executable: true,
+  recursive_argument: dvs
+}
+
+definition{
+  name: allSymsActive,
+  parameters: [syms : (List Nat), consts : (NatMap Bool), activeVars : (NatMap Bool)],
+  result: Bool,
+  body: (match syms
+    | List.nil => true
+    | List.cons s rest => (if ((natMapHasBool consts s) || (natMapHasBool activeVars s)) then (allSymsActive rest consts activeVars) else false)),
+  executable: true,
+  recursive_argument: syms
+}
+
+definition{
+  name: isValidExpr,
+  parameters: [e : (List Nat), consts : (NatMap Bool), activeVars : (NatMap Bool)],
+  result: Bool,
+  body: (match e
+    | List.nil => false
+    | List.cons tc body => (if (natMapHasBool consts tc) then (allSymsActive body consts activeVars) else false)),
+  executable: true
+}
+
+definition{
+  name: addConsts,
+  parameters: [syms : (List Nat), consts : (NatMap Bool), activeVars : (NatMap Bool)],
+  result: (Option (NatMap Bool)),
+  body: (match syms
+    | List.nil => (ctor Option.some [(NatMap Bool)] consts)
+    | List.cons s rest => (if ((natMapHasBool consts s) || (natMapHasBool activeVars s)) then (ctor Option.none [(NatMap Bool)]) else (addConsts rest (natMapSet [Bool] consts s true) activeVars))),
+  executable: true,
+  recursive_argument: syms
+}
+
+definition{
+  name: addVars,
+  parameters: [syms : (List Nat), consts : (NatMap Bool), activeVars : (NatMap Bool), frameVars : (List Nat)],
+  result: (Option (List Nat)),
+  body: (match syms
+    | List.nil => (ctor Option.some [(List Nat)] frameVars)
+    | List.cons s rest => (if ((natMapHasBool consts s) || (natMapHasBool activeVars s)) then (ctor Option.none [(List Nat)]) else (addVars rest consts (natMapSet [Bool] activeVars s true) (cons s frameVars)))),
+  executable: true,
+  recursive_argument: syms
+}
+
+definition{
+  name: makePairsWith,
+  parameters: [x : Nat, ys : (List Nat), acc : (List DvPair)],
+  result: (List DvPair),
+  body: (match ys | List.nil => acc | List.cons y rest => (makePairsWith x rest (cons (ctor DvPair.mk x y) acc))),
+  executable: true,
+  recursive_argument: ys
+}
+
+definition{
+  name: makeAllDvPairs,
+  parameters: [vs : (List Nat), acc : (List DvPair)],
+  result: (List DvPair),
+  body: (match vs | List.nil => acc | List.cons x rest => (makeAllDvPairs rest (makePairsWith x rest acc))),
+  executable: true,
+  recursive_argument: vs
+}
+
+definition{
+  name: allDistinctActiveVars,
+  parameters: [vs : (List Nat), activeVars : (NatMap Bool), seen : (NatMap Bool)],
+  result: Bool,
+  body: (match vs
+    | List.nil => true
+    | List.cons v rest => (if ((natMapHasBool activeVars v) && (not (natMapHasBool seen v))) then (allDistinctActiveVars rest activeVars (natMapSet [Bool] seen v true)) else false)),
+  executable: true,
+  recursive_argument: vs
+}
+
+definition{
+  name: stepStmt,
+  parameters: [st : DbState, s : Stmt],
+  result: DbRes,
+  body: (match st
+    | DbState.mk consts frames assertions allLabels checkedCnt => (match s
+      | Stmt.beginScope => (ctor DbRes.ok (ctor DbState.mk consts (cons (ctor Frame.mk (nil Nat) (nil DvPair) (nil Hyp)) frames) assertions allLabels checkedCnt))
+      | Stmt.endScope => (match frames
+        | List.nil => (ctor DbRes.err 11 checkedCnt)
+        | List.cons u44 rest => (match rest
+          | List.nil => (ctor DbRes.err 11 checkedCnt)
+          | List.cons u45 u46 => (ctor DbRes.ok (ctor DbState.mk consts rest assertions allLabels checkedCnt))))
+      | Stmt.constDecl syms => (match frames
+        | List.nil => (ctor DbRes.err 11 checkedCnt)
+        | List.cons u47 rest => (match rest
+          | List.cons u48 u49 => (ctor DbRes.err 11 checkedCnt)
+          | List.nil => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
+            (match (addConsts syms consts av)
+              | Option.none => (ctor DbRes.err 11 checkedCnt)
+              | Option.some c2 => (ctor DbRes.ok (ctor DbState.mk c2 frames assertions allLabels checkedCnt))))))
+      | Stmt.varDecl syms => (match frames
+        | List.nil => (ctor DbRes.err 11 checkedCnt)
+        | List.cons fr rest => (match fr
+          | Frame.mk fvs fdvs fhyps => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
+            (match (addVars syms consts av fvs)
+              | Option.none => (ctor DbRes.err 11 checkedCnt)
+              | Option.some fvs2 => (ctor DbRes.ok (ctor DbState.mk consts (cons (ctor Frame.mk fvs2 fdvs fhyps) rest) assertions allLabels checkedCnt))))))
+      | Stmt.dvDecl vs => (match frames
+        | List.nil => (ctor DbRes.err 11 checkedCnt)
+        | List.cons fr rest => (match fr
+          | Frame.mk fvs fdvs fhyps => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
+            (if ((2 <=? (listLen [Nat] vs)) && (allDistinctActiveVars vs av (natMapEmpty [Bool]))) then (ctor DbRes.ok (ctor DbState.mk consts (cons (ctor Frame.mk fvs (makeAllDvPairs vs fdvs) fhyps) rest) assertions allLabels checkedCnt)) else (ctor DbRes.err 11 checkedCnt)))))
+      | Stmt.floatDecl lbl tc v => (match frames
+        | List.nil => (ctor DbRes.err 11 checkedCnt)
+        | List.cons fr rest => (match fr
+          | Frame.mk fvs fdvs fhyps => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
+            (let ahyps : (List Hyp) := (collectActiveHypsInOrder frames);
+              (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && ((natMapHasBool consts tc) && ((natMapHasBool av v) && (not (hasActiveFloatForVar ahyps v)))))) then (ctor DbRes.ok (ctor DbState.mk consts (cons (ctor Frame.mk fvs fdvs (cons (ctor Hyp.float lbl tc v) fhyps)) rest) assertions (natMapSet [Bool] allLabels lbl true) checkedCnt)) else (ctor DbRes.err 11 checkedCnt))))))
+      | Stmt.essDecl lbl expr => (match frames
+        | List.nil => (ctor DbRes.err 11 checkedCnt)
+        | List.cons fr rest => (match fr
+          | Frame.mk fvs fdvs fhyps => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
+            (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && (isValidExpr expr consts av))) then (ctor DbRes.ok (ctor DbState.mk consts (cons (ctor Frame.mk fvs fdvs (cons (ctor Hyp.ess lbl expr) fhyps)) rest) assertions (natMapSet [Bool] allLabels lbl true) checkedCnt)) else (ctor DbRes.err 11 checkedCnt)))))
+      | Stmt.axiomDecl lbl expr => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
+        (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && (isValidExpr expr consts av))) then (let ahyps : (List Hyp) := (collectActiveHypsInOrder frames);
+          (let needed : (NatMap Bool) := (markEssVars ahyps av (markExprVars expr av (natMapEmpty [Bool])));
+            (let mhyps : (List Hyp) := (filterMandHyps ahyps needed);
+              (let mdvs : (List DvPair) := (filterMandDvs (collectActiveDvsList frames) needed);
+                (let a : Assertion := (ctor Assertion.mk true lbl expr mhyps mdvs);
+                  (ctor DbRes.ok (ctor DbState.mk consts frames (natMapSet [Assertion] assertions lbl a) (natMapSet [Bool] allLabels lbl true) checkedCnt))))))) else (ctor DbRes.err 11 checkedCnt)))
+      | Stmt.provableDecl lbl expr proof => (let av : (NatMap Bool) := (collectActiveVars frames (natMapEmpty [Bool]));
+        (if ((not (lbl =? 0)) && ((not (natMapHasBool allLabels lbl)) && (isValidExpr expr consts av))) then (let ahyps : (List Hyp) := (collectActiveHypsInOrder frames);
+          (let needed : (NatMap Bool) := (markEssVars ahyps av (markExprVars expr av (natMapEmpty [Bool])));
+            (let mhyps : (List Hyp) := (filterMandHyps ahyps needed);
+              (let mdvs : (List DvPair) := (filterMandDvs (collectActiveDvsList frames) needed);
+                (let activeHypsMap : (NatMap Hyp) := (hypsToMap ahyps (natMapEmpty [Hyp]));
+                  (let activeDvsMap : (NatMap (List Nat)) := (collectActiveDvsMap frames (natMapEmpty [(List Nat)]));
+                    (match (checkTheorem expr mhyps activeHypsMap assertions av activeDvsMap proof)
+                      | VerifyResult.err code => (ctor DbRes.err code checkedCnt)
+                      | VerifyResult.ok => (let a : Assertion := (ctor Assertion.mk false lbl expr mhyps mdvs);
+                        (ctor DbRes.ok (ctor DbState.mk consts frames (natMapSet [Assertion] assertions lbl a) (natMapSet [Bool] allLabels lbl true) (checkedCnt + 1))))))))))) else (ctor DbRes.err 11 checkedCnt))))),
+  executable: true
+}
+
+definition{
+  name: checkDatabaseAux,
+  parameters: [stmts : (List Stmt), st : DbState],
+  result: DbRes,
+  body: (match stmts
+    | List.nil => (match st
+      | DbState.mk u50 frames u51 u52 checkedCnt => (match frames
+        | List.nil => (ctor DbRes.err 11 checkedCnt)
+        | List.cons u53 rest => (match rest
+          | List.nil => (ctor DbRes.ok st)
+          | List.cons u54 u55 => (ctor DbRes.err 11 checkedCnt))))
+    | List.cons s rest => (match (stepStmt st s)
+      | DbRes.err c k => (ctor DbRes.err c k)
+      | DbRes.ok st2 => (checkDatabaseAux rest st2))),
+  executable: true,
+  recursive_argument: stmts
+}
+
+definition{
+  name: checkDatabase,
+  parameters: [stmts : (List Stmt)],
+  result: DbRes,
+  body: (checkDatabaseAux stmts (initDbState)),
+  executable: true
+}
+
+
+definition{
+  name: verifyResultCode,
+  parameters: [r : VerifyResult],
+  result: Nat,
+  body: (match r | VerifyResult.ok => 0 | VerifyResult.err c => c),
+  executable: true
+}
+
+theorem{
+  name: question_mark_rejected_normal,
+  parameters: [],
+  statement: ((verifyResultCode (checkTheorem (cons 1 (cons 2 (nil Nat))) (nil Hyp) (natMapEmpty [Hyp]) (natMapEmpty [Assertion]) (natMapEmpty [Bool]) (natMapEmpty [(List Nat)]) (ctor ProofData.normal (cons 0 (nil Nat))))) = 1),
+  proof: decide{}
+}
+
+theorem{
+  name: question_mark_rejected_compressed,
+  parameters: [],
+  statement: ((verifyResultCode (checkTheorem (cons 1 (cons 2 (nil Nat))) (nil Hyp) (natMapEmpty [Hyp]) (natMapEmpty [Assertion]) (natMapEmpty [Bool]) (natMapEmpty [(List Nat)]) (ctor ProofData.compressed (nil Nat) (cons 63 (nil Nat))))) = 1),
+  proof: decide{}
+}
+
+\end{semanticmodule}
+\end{lexlean}

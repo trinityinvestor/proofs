@@ -1,0 +1,9 @@
+node_modules/
+.lake/
+.prism/
+.lexlean/
+*.olean
+*.ilean
+*.trace
+*.hash
+.cache/

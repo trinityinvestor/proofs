@@ -1,0 +1,24 @@
+{
+  "name": "uor-proofs",
+  "version": "0.1.0-preview.1",
+  "description": "Small content-addressed proof checker core with Lean 4 proofs and pluggable language rules",
+  "type": "module",
+  "license": "Apache-2.0 OR MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "proofs": "./bin/proofs.mjs"
+  },
+  "scripts": {
+    "test": "node core/run-all.mjs && node tests/verify-release.mjs && node tests/release-fixes.mjs && node tests/metamath-rules.mjs && node scripts/audit-lean.mjs && node scripts/proof-record.mjs check && node scripts/check-planted-defect.mjs && node scripts/safety-check.mjs",
+    "test:core": "node core/run-all.mjs",
+    "test:release": "node tests/verify-release.mjs",
+    "audit:lean": "node scripts/audit-lean.mjs",
+    "audit:defect": "node scripts/check-planted-defect.mjs",
+    "audit:safety": "node scripts/safety-check.mjs",
+    "kappa:root": "node scripts/compute-root-kappa.mjs",
+    "readme:examples": "node scripts/readme-examples.mjs",
+    "proof:record": "node scripts/proof-record.mjs check"
+  }
+}

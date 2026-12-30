@@ -1,0 +1,38 @@
+{
+  "kind": "cnf-unsat",
+  "description": "3-variable unsatisfiable implication chain (x1) & (-x1 | x2) & (-x2 | x3) & (-x3)",
+  "licence": "Apache-2.0 OR MIT",
+  "clauses": [
+    [
+      1
+    ],
+    [
+      -1,
+      2
+    ],
+    [
+      -2,
+      3
+    ],
+    [
+      -3
+    ]
+  ],
+  "resolution_steps": [
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      4,
+      2,
+      2
+    ],
+    [
+      5,
+      3,
+      3
+    ]
+  ]
+}

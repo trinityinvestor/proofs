@@ -1,0 +1,20 @@
+{
+  "spec": "uor/proof-record/1",
+  "lean_source": "lean-proofs/UniversalObject.lean",
+  "lean_source_kappa": "blake3:0886a5b7db1d0c65bd9fea73a4e936246797f2e3104dd9b41b7e4b5e9d3d83cd",
+  "statements": [
+    "checkResProof_sound",
+    "checkCounterexample_sound"
+  ],
+  "lean_version": "4.32.2",
+  "exit_code": 0,
+  "axioms": {
+    "checkResProof_sound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "checkCounterexample_sound": []
+  },
+  "about": "Lean functions checkResProof and checkCounterexample in lean-proofs/UniversalObject.lean",
+  "runner_gap": "The Lean proof is about the Lean function. The JavaScript that runs is a tested equivalent of that function, not a proved one."
+}

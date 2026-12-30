@@ -1,0 +1,16 @@
+name = "mm_host"
+version = "0.1.0"
+defaultTargets = ["MmSoundness", "mm-runner"]
+
+[[lean_lib]]
+name = "LexLeanRuntime"
+
+[[lean_lib]]
+name = "UniversalKernel"
+
+[[lean_lib]]
+name = "MmSoundness"
+
+[[lean_exe]]
+name = "mm-runner"
+root = "Main"

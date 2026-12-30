@@ -1,0 +1,129 @@
+\begin{lexlean}{App}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.View.Text.V1.Model}
+\title{Text application model}
+\begin{semanticmodule}
+
+definition{
+  name: carryVerdict,
+  parameters: [isEvidence : Nat, checkerKnown : Nat, inputsMatch : Nat, checkerAccepted : Nat, negationProved : Nat, cexChecked : Nat],
+  result: Nat,
+  body: (if (isEvidence =? 1) then 0 else (if (not (checkerKnown =? 1)) then 0 else (if (not (inputsMatch =? 1)) then 0 else (if (checkerAccepted =? 1) then 1 else (if ((negationProved =? 1) || (cexChecked =? 1)) then 2 else 0)))))
+}
+
+definition{
+  name: combineVerdict,
+  parameters: [carryV : Nat, linkProved : Nat, checkerSoundnessProved : Nat],
+  result: Nat,
+  body: (if ((carryV =? 1) && ((linkProved =? 1) || (checkerSoundnessProved =? 1))) then 1 else 0)
+}
+
+definition{
+  name: cacheLookup,
+  parameters: [sameDevice : Nat, macValid : Nat, inputsMatch : Nat, savedV : Nat],
+  result: Nat,
+  body: (if ((sameDevice =? 1) && ((macValid =? 1) && (inputsMatch =? 1))) then savedV else 0)
+}
+
+definition{
+  name: honestyLabel,
+  parameters: [verdict : Nat, ruleProved : Nat, runnerProved : Nat],
+  result: Nat,
+  body: (if (not (verdict =? 1)) then 0 else (if ((ruleProved =? 1) && (runnerProved =? 1)) then 2 else (if (ruleProved =? 1) then 1 else 0)))
+}
+
+theorem{
+  name: unknown_checker_is_undecided,
+  parameters: [isEvidence : Nat, inputsMatch : Nat, checkerAccepted : Nat, negationProved : Nat, cexChecked : Nat],
+  statement: ((carryVerdict isEvidence 0 inputsMatch checkerAccepted negationProved cexChecked) = 0),
+  proof: linear_arithmetic{definitions: [carryVerdict]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: changed_input_is_undecided,
+  parameters: [isEvidence : Nat, checkerKnown : Nat, checkerAccepted : Nat, negationProved : Nat, cexChecked : Nat],
+  statement: ((carryVerdict isEvidence checkerKnown 0 checkerAccepted negationProved cexChecked) = 0),
+  proof: linear_arithmetic{definitions: [carryVerdict]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: evidence_never_proven,
+  parameters: [checkerKnown : Nat, inputsMatch : Nat, checkerAccepted : Nat, negationProved : Nat, cexChecked : Nat],
+  statement: ((carryVerdict 1 checkerKnown inputsMatch checkerAccepted negationProved cexChecked) = 0),
+  proof: linear_arithmetic{definitions: [carryVerdict]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: combine_without_link_or_sound_checker_is_undecided,
+  parameters: [carryV : Nat],
+  statement: ((combineVerdict carryV 0 0) = 0),
+  proof: linear_arithmetic{definitions: [combineVerdict]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: combine_with_proved_checker_reflection,
+  parameters: [linkProved : Nat],
+  statement: ((combineVerdict 1 linkProved 1) = 1),
+  proof: linear_arithmetic{definitions: [combineVerdict]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: failed_proof_alone_never_refuted,
+  parameters: [isEvidence : Nat, checkerKnown : Nat, inputsMatch : Nat],
+  statement: ((carryVerdict isEvidence checkerKnown inputsMatch 0 0 0) = 0),
+  proof: linear_arithmetic{definitions: [carryVerdict]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: planted_false_cache_rejected,
+  parameters: [sameDevice : Nat, inputsMatch : Nat, savedV : Nat],
+  statement: ((cacheLookup sameDevice 0 inputsMatch savedV) = 0),
+  proof: linear_arithmetic{definitions: [cacheLookup]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: unproved_runner_never_plain_proved,
+  parameters: [verdict : Nat, ruleProved : Nat],
+  statement: ((honestyLabel verdict ruleProved 0) <= 1),
+  proof: linear_arithmetic{definitions: [honestyLabel]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: bitAt,
+  parameters: [bs : Bytes, idx : Nat],
+  result: Nat,
+  body: (match (prim index bs idx : (Option UInt8)) | Option.none => 0 | Option.some u => (if ((prim to_nat u : Nat) =? 49) then 1 else 0))
+}
+
+definition{name: respAcceptedProved, parameters: [], result: Bytes, body: (prim utf8_encode "ACCEPTED|proved" : Bytes)}
+definition{name: respAcceptedRuleProvedRunnerTested, parameters: [], result: Bytes, body: (prim utf8_encode "ACCEPTED|rule proved, runner tested" : Bytes)}
+definition{name: respAcceptedTested, parameters: [], result: Bytes, body: (prim utf8_encode "ACCEPTED|tested" : Bytes)}
+definition{name: respRefuted, parameters: [], result: Bytes, body: (prim utf8_encode "REFUTED|tested" : Bytes)}
+definition{name: respUndecided, parameters: [], result: Bytes, body: (prim utf8_encode "undecided" : Bytes)}
+
+definition{
+  name: dispatchFlags,
+  parameters: [bs : Bytes],
+  result: Bytes,
+  body: (if ((carryVerdict (bitAt bs 0) (bitAt bs 1) (bitAt bs 2) (bitAt bs 3) (bitAt bs 4) (bitAt bs 5)) =? 1) then (if ((honestyLabel 1 (bitAt bs 6) (bitAt bs 7)) =? 2) then (respAcceptedProved) else (if ((honestyLabel 1 (bitAt bs 6) (bitAt bs 7)) =? 1) then (respAcceptedRuleProvedRunnerTested) else (respAcceptedTested))) else (if ((carryVerdict (bitAt bs 0) (bitAt bs 1) (bitAt bs 2) (bitAt bs 3) (bitAt bs 4) (bitAt bs 5)) =? 2) then (respRefuted) else (respUndecided)))
+}
+
+definition{
+  name: dispatch,
+  parameters: [request : Bytes],
+  result: Bytes,
+  body: (if ((prim length request : Nat) =? 8) then (dispatchFlags request) else (respUndecided))
+}
+
+\end{semanticmodule}
+\end{lexlean}
