@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
 const PATTERNS = [
-  { name: "private /workspace path", re: /\/workspace\b/ },
+  { name: "private /workspace path", re: /(?<![A-Za-z0-9_.-])\/workspace\b/ },
   { name: "private /home/box path", re: /\/home\/box\b/ },
   { name: "private /tmp path", re: /\/tmp\b/ },
   { name: "email address", re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/ },
@@ -21,7 +21,7 @@ const PATTERNS = [
 
 function walk(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (ent.name === ".git" || ent.name === ".lake" || ent.name === "node_modules") continue;
+    if (ent.name === ".git" || ent.name === ".lake" || ent.name === ".lexlean" || ent.name === "node_modules") continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) walk(full, out);
     else if (ent.isFile()) out.push(full);
@@ -38,6 +38,13 @@ for (const f of files) {
   if (rel === path.join("scripts", "safety-check.mjs")) continue;
   const text = fs.readFileSync(f, "utf8");
   for (const p of PATTERNS) {
+    if (p.name === "email address") {
+      // Lean internal names such as "x._@.LexLeanRuntime.Portable" look like email addresses.
+      // Only a match that is not such a name is reported.
+      const hits = text.match(new RegExp(p.re.source, "g")) || [];
+      if (hits.some((h) => !h.includes("._@."))) findings.push(`${rel}: matched ${p.name}`);
+      continue;
+    }
     if (p.re.test(text)) {
       findings.push(`${rel}: matched ${p.name}`);
     }

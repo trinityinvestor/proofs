@@ -1,0 +1,21 @@
+spec = "lexlean/entry/1"
+id = "not-and-or-at"
+category = "proof-constant"
+signature = "(pi ((explicit a (sort prop)) (explicit b (sort prop))) (app (const lexlean.core::iff) (app (const lexlean.core::lnot) (app (const lexlean.core::land) (local a) (local b))) (app (const lexlean.core::lor) (app (const lexlean.core::lnot) (local a)) (app (const lexlean.core::lnot) (local b)))))"
+surface_arity = 2
+frame = "call"
+
+[denotation]
+kind = "lean"
+module = "UORSlice.Explicit"
+name = "UORExplicit.not_and_or"
+
+[[form]]
+id = "not-and-or-at"
+channel = "math"
+surface = "notandorat"
+canonical_source = true
+features = []
+
+[render]
+math = "(seq (operator-name notandorat) (paren (seq (slot 0) (token comma) (space) (slot 1))))"

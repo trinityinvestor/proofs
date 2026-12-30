@@ -262,7 +262,7 @@ Each time is one run of the runner itself, without the command line tool. Other 
 
 On the set of 94 rule files, the native runner and the Node.js runner gave the same accept or refuse result for 91. The other 3 contain include commands. In those cases the native runner refused the file, while the Node.js loader did not reject it. The command line tool gave the same verdict with both runners for 94 of the 94 files and refused every include.
 
-NOT RUN for this preview: `set.mm` through the command line tool, `set.mm` with Node.js, `iset.mm`, `nf.mm` and the earlier large suites of randomly altered files. The native runner in this release checks each file in sequence; no parallel runner is included.
+NOT RUN for this preview: `set.mm` through the command line tool, `set.mm` with Node.js, `iset.mm`, `nf.mm` and the earlier large suites of randomly altered files. The native runner checks each file in sequence. A separate multi core runner is described below.
 
 ### Assumed
 
@@ -281,7 +281,61 @@ NOT RUN for this preview: `set.mm` through the command line tool, `set.mm` with 
 5. `set.mm` and Mathlib are not included.
 6. The command line tool checks a Metamath file as a single file. A file that uses the include command `$[` answers UNDECIDED. The loader called directly can read includes, but it does not check every rule about where an include may appear or whether an included file ends with a complete statement.
 7. This checker follows the Metamath book and refuses a variable whose `$f` type changes between scopes. It is stricter than the official Metamath program, which accepts such a change between separate scopes. It also follows the book and refuses a `$e` hypothesis that uses a variable without an active `$f`, even when no theorem uses that hypothesis; the official program accepted one such regression file.
-8. Before publishing, this third preview was tested on Linux x64 only. Each push to `main` runs the tests in `.github/workflows/ci.yml` on Linux x64, Linux ARM, macOS and Windows with Node.js 22. The second preview passed there on all four systems (https://github.com/trinityinvestor/proofs/actions/runs/52666490042). That workflow does not install Lean, so it does not build the native runners or rerun the Lean proofs.
+8. Each push to `main` runs the tests in `.github/workflows/ci.yml` on Linux x64, Linux ARM, macOS and Windows with Node.js 22. For the third preview, Linux x64, Linux ARM and Windows passed in https://github.com/trinityinvestor/proofs/actions/runs/52686572672. macOS did not run there because GitHub had no machine free, so the comparison of the four systems was skipped. That workflow does not install Lean or the LexLean compiler, so the parts that need them print NOT RUN there. Before publishing, this fourth preview was tested on Linux x64 only.
+
+## Fourth Preview: Five Added Parts
+
+This preview adds five parts. None of them is needed to run the command line tool. Each part that needs Lean 4 or the LexLean compiler prints NOT RUN, with the reason, when that tool is missing.
+
+### Mathlib Citation
+
+`rules/mathlib-citation/` lets you cite three Mathlib theorems by their kappa, without downloading Mathlib. The three theorems are `imp_iff_not_or`, `not_and_or` and `not_imp_not`. Their proof pieces are shipped as 148 objects, each named by the BLAKE3 hash of its bytes.
+
+Without Lean, `node rules/mathlib-citation/tests/run-tests.mjs` checks the hashes and the closures. With Lean 4 (v4.32.2), `node rules/mathlib-citation/cite.mjs --all` rebuilds the cited modules and replays them with `leanchecker`. The Lean check shows that the cited theorems hold in Lean. The match between the shipped objects and the Mathlib source is checked by recomputing kappas, not proved. Only three theorems are shipped. Details are in `rules/mathlib-citation/README.md`.
+
+### Streaming Metamath Checker
+
+`rules/metamath-stream/` checks a Metamath file as a stream of pieces. Build the checker with Lean 4 (v4.32.2):
+
+```bash
+cd rules/metamath-stream/checker && lake build stream-checker && cd ../../..
+node rules/metamath-stream/tests/stream-release.mjs
+```
+
+The reader, the hashing and the incremental logic are tested, not proved. The session attack test ran 5500 attacks with 0 false ACCEPTED results. Without the built checker, the tests print NOT RUN.
+
+### Multi Core Metamath Checker
+
+`rules/metamath/lean-host/MainPar.lean` splits the theorems of one file across worker threads. Build it with Lean 4 (v4.32.2):
+
+```bash
+npm run build:metamath-parallel
+node tests/metamath-parallel.mjs
+```
+
+Splitting the work across cores is tested, not proved. In the test, 117 of 117 files gave the same result with 1 worker and with 4 workers, and 106 of those agreed with the Node.js checker. The other 11 contain include commands and were not compared. No speed claim is made here. Without the built runner, the test prints NOT RUN.
+
+### WebAssembly Checker
+
+`rules/wasm-checker/` holds a WebAssembly checker written in LexLean, in three steps: Step 1, Step 2.1 with byte arrays (V21), and Step 2.2 with bounded loops (V22). Build the runners with Lean 4 (v4.32.2):
+
+```bash
+npm run build:wasm-checker
+node tests/wasm-checker.mjs
+```
+
+`checkModule_sound` is proved in Lean for each step, in `rules/wasm-checker/lean/WasmSoundnessV1Gen.lean`, `WasmSoundnessV21Gen.lean` and `WasmSoundnessV22Gen.lean`. The proof is about our Lean model of WebAssembly. The match between that model and real engines is tested: each step compares 10000 programs with the Node.js WebAssembly engine. WebAssembly function calls (V23) are not in this preview. They are next.
+
+### LexLean Front End Slice
+
+`frontend-slice/` holds a front end slice of the LexLean compiler, written in LexLean. It is a slice, not the whole compiler. The runner binary is not shipped. Build it with the LexLean compiler and Lean 4 (v4.32.2):
+
+```bash
+npm run build:frontend-slice
+node frontend-slice/test.mjs
+```
+
+The fixed point, the nine regressions and the forged glossary check are tested, not proved. The file reading glue in the runners is handwritten, tested not proved. A fake glossary could still add title words under a declared package. Recorded earlier, and not rerun for this preview: 44 of 44 files matched the Rust compiler, 52 of 192 and 36 of 146 on wider sets, with 0 wrong answers. On a larger outside set of 640 files, the front end gave WRONG output, not refusals, on 188 files compared with LexLean 0.4.4 (102 exact, 350 refused). Two bugs cause this: an import whose module name contains a dot loses the project module prefix, and the Lean reserved word list is incomplete, for example `local` is not escaped. Its output must not be used without comparing it to the real compiler. See `frontend-slice/README.md`.
 
 ## Licence
 

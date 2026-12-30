@@ -1,0 +1,13 @@
+name = "uor_stream_checker"
+version = "0.1.0"
+defaultTargets = ["stream-checker"]
+
+[[lean_lib]]
+name = "LexLeanRuntime"
+
+[[lean_lib]]
+name = "UniversalKernel"
+
+[[lean_exe]]
+name = "stream-checker"
+root = "StreamChecker"

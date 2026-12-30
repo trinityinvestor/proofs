@@ -1,0 +1,26 @@
+[
+  {
+    "name": "imp_iff_not_or",
+    "proofKappa": "blake3:b74c55e7c84576160ce5856191ce0fe35bf5c83d2a5a69e24e273645fbb8bdd2",
+    "stmtKappa": "blake3:954dc99a2487df8c6eb244f8cd42f0b8806a154873d5976159c41ec704d3473e",
+    "closureObjects": 129,
+    "plainStatement": "For every proposition a and proposition b, a implies b if and only if not a or b.",
+    "leanSignature": "{a b : Prop} : (a → b) ↔ ¬a ∨ b"
+  },
+  {
+    "name": "not_and_or",
+    "proofKappa": "blake3:8e46e570a4a59cb39a0bebbde2d8f21e28f3508ddde34bb9babf1271cd9c568f",
+    "stmtKappa": "blake3:36de45f5e48f32dc1f5192b8231f7af56d841e8b5e8493cc1a1ea49ba6c6677c",
+    "closureObjects": 132,
+    "plainStatement": "For every proposition a and proposition b, not (a and b) if and only if not a or not b.",
+    "leanSignature": "{a b : Prop} : ¬(a ∧ b) ↔ ¬a ∨ ¬b"
+  },
+  {
+    "name": "not_imp_not",
+    "proofKappa": "blake3:da6bb2c0743c8f3587704cba1ea1874cd8e43822ab99bec39da519d9e0fb4b63",
+    "stmtKappa": "blake3:1040a5323ebad9054babdd3e02a38aaec7213fb3c380ebf2f17389565a2ba262",
+    "closureObjects": 126,
+    "plainStatement": "For every proposition a and proposition b, not a implies not b if and only if b implies a.",
+    "leanSignature": "{a b : Prop} : (¬a → ¬b) ↔ (b → a)"
+  }
+]

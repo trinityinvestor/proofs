@@ -1,0 +1,21 @@
+spec = "lexlean/entry/1"
+id = "not-imp-not"
+category = "proof-constant"
+signature = "(pi ((implicit a (sort prop)) (implicit b (sort prop))) (app (const lexlean.core::iff) (pi ((explicit h (app (const lexlean.core::lnot) (local a)))) (app (const lexlean.core::lnot) (local b))) (pi ((explicit h (local b))) (local a))))"
+surface_arity = 0
+frame = "atom"
+
+[denotation]
+kind = "lean"
+module = "Mathlib.Logic.Basic"
+name = "not_imp_not"
+
+[[form]]
+id = "not-imp-not"
+channel = "math"
+surface = "notimpnot"
+canonical_source = true
+features = []
+
+[render]
+math = "(operator-name notimpnot)"

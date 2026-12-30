@@ -1,0 +1,1 @@
+{"exprs":[{"const":{"name":1,"us":[]}}],"format":"uor/lean-stmt/2","levelParamCount":0,"levels":[],"names":[{"str":{"pre":0,"str":"True"}}],"type":0,"typeDeps":{"True":"blake3:52462f5c9950362ec045f06b60c3eb7a854989e503972a69e963bbe3f6cd92ff"}}

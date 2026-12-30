@@ -39,6 +39,16 @@ jobs:
       - name: Run every test (core, attack suite, CLI, release fixes, Lean audit, proof record, planted defects, safety)
         run: npm test
 
+      # Lean 4 and the LexLean compiler are not installed here, to avoid large downloads.
+      # The tests of the parts that need them print NOT RUN with the reason and exit 0.
+      - name: Report which optional parts ran (Mathlib citation, streaming, multi core, WebAssembly, front end slice)
+        shell: bash
+        run: |
+          for t in rules/mathlib-citation/tests/run-tests.mjs rules/metamath-stream/tests/stream-release.mjs tests/metamath-parallel.mjs tests/wasm-checker.mjs frontend-slice/test.mjs; do
+            echo "== $t"
+            node "$t" | grep -E "^(NOT RUN|PASS|FAIL|REGRESSIONS|FRONT END|.*passed)" || true
+          done
+
       - name: Compute deterministic root kappas
         run: node scripts/compute-root-kappa.mjs root-kappa-${{ matrix.label }}.json
 

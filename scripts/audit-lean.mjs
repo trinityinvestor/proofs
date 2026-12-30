@@ -14,7 +14,7 @@ const ALLOWED_AXIOMS = new Set(["propext", "Classical.choice", "Quot.sound"]);
 function walkLean(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (ent.name === ".lake" || ent.name === "node_modules" || ent.name === ".git") continue;
+    if (ent.name === ".lake" || ent.name === ".lexlean" || ent.name === "node_modules" || ent.name === ".git") continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) walkLean(full, out);
     else if (ent.isFile() && ent.name.endsWith(".lean")) out.push(full);

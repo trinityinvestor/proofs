@@ -1,0 +1,988 @@
+\begin{lexlean}{WasmCheckerV22}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number addition}
+\begin{semanticmodule}
+
+definition{
+  name: u32Limit,
+  parameters: [],
+  result: Nat,
+  body: 4294967296,
+  executable: true
+}
+
+definition{
+  name: u32Max,
+  parameters: [],
+  result: Nat,
+  body: 4294967295,
+  executable: true
+}
+
+inductive{
+  name: SrcType,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: u32, fields: []},
+    {name: bool, fields: []}
+  ]
+}
+
+inductive{
+  name: Val,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: u32, fields: [Nat]},
+    {name: b, fields: [Bool]}
+  ]
+}
+
+inductive{
+  name: BinOp,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: checkedAdd, fields: []},
+    {name: checkedSub, fields: []},
+    {name: checkedMul, fields: []},
+    {name: checkedDiv, fields: []},
+    {name: checkedRem, fields: []},
+    {name: eqU32, fields: []},
+    {name: neU32, fields: []},
+    {name: ltU32, fields: []},
+    {name: leU32, fields: []},
+    {name: gtU32, fields: []},
+    {name: geU32, fields: []},
+    {name: andBool, fields: []},
+    {name: orBool, fields: []}
+  ]
+}
+
+inductive{
+  name: SrcExpr,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: constU32, fields: [Nat]},
+    {name: constBool, fields: [Bool]},
+    {name: var, fields: [Nat]},
+    {name: letE, fields: [SrcExpr, SrcExpr]},
+    {name: ifE, fields: [SrcExpr, SrcExpr, SrcExpr]},
+    {name: notE, fields: [SrcExpr]},
+    {name: binE, fields: [BinOp, SrcExpr, SrcExpr]},
+    {name: memLen, fields: []},
+    {name: loadByte, fields: [SrcExpr]},
+    {name: forLoop, fields: [SrcExpr, SrcExpr, SrcExpr, SrcExpr]}
+  ]
+}
+
+structure{
+  name: SrcFunc,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: paramTypes, type: (List SrcType)},
+    {name: retType, type: SrcType},
+    {name: body, type: SrcExpr}
+  ]
+}
+
+inductive{
+  name: Outcome,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: val, fields: [Val]},
+    {name: trap, fields: []},
+    {name: stuck, fields: []}
+  ]
+}
+
+inductive{
+  name: Instr,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: unreachable, fields: []},
+    {name: nop, fields: []},
+    {name: drop, fields: []},
+    {name: localGet, fields: [Nat]},
+    {name: localSet, fields: [Nat]},
+    {name: i32Const, fields: [Nat]},
+    {name: i32Eqz, fields: []},
+    {name: i32Eq, fields: []},
+    {name: i32Ne, fields: []},
+    {name: i32LtU, fields: []},
+    {name: i32GtU, fields: []},
+    {name: i32LeU, fields: []},
+    {name: i32GeU, fields: []},
+    {name: i32Add, fields: []},
+    {name: i32Sub, fields: []},
+    {name: i32Mul, fields: []},
+    {name: i32DivU, fields: []},
+    {name: i32RemU, fields: []},
+    {name: i32And, fields: []},
+    {name: i32Or, fields: []},
+    {name: ifI32, fields: [(List Instr), (List Instr)]},
+    {name: ifVoid, fields: [(List Instr)]},
+    {name: i32Load8U, fields: []},
+    {name: blockVoid, fields: [(List Instr)]},
+    {name: loopVoid, fields: [(List Instr)]},
+    {name: br, fields: [Nat]},
+    {name: brIf, fields: [Nat]}
+  ]
+}
+
+structure{
+  name: WasmModule,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: numParams, type: Nat},
+    {name: numExtraLocals, type: Nat},
+    {name: memPages, type: Nat},
+    {name: body, type: (List Instr)}
+  ]
+}
+
+inductive{
+  name: Cert,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: cConstU32, fields: []},
+    {name: cConstBool, fields: []},
+    {name: cVar, fields: []},
+    {name: cLet, fields: [Cert, Cert]},
+    {name: cIf, fields: [Cert, Cert, Cert]},
+    {name: cNot, fields: [Cert]},
+    {name: cSimpleBin, fields: [Cert, Cert]},
+    {name: cCheckedAdd, fields: [Nat, Nat, Nat, Cert, Cert]},
+    {name: cCheckedSub, fields: [Nat, Nat, Cert, Cert]},
+    {name: cCheckedMul, fields: [Nat, Nat, Cert, Cert]},
+    {name: cConstFold, fields: [Nat]},
+    {name: cConstTrap, fields: []},
+    {name: cAddZeroRight, fields: [Cert]},
+    {name: cAddZeroLeft, fields: [Cert]},
+    {name: cSubZero, fields: [Cert]},
+    {name: cMulOneRight, fields: [Cert]},
+    {name: cMulOneLeft, fields: [Cert]},
+    {name: cIfConstTrue, fields: [Cert]},
+    {name: cIfConstFalse, fields: [Cert]},
+    {name: cDoubleNot, fields: [Cert]},
+    {name: cIfTrueVar, fields: [Cert]},
+    {name: cMemLen, fields: []},
+    {name: cLoadByte, fields: [Nat, Cert]},
+    {name: cForLoop, fields: [Nat, Cert, Cert, Cert, Cert]}
+  ]
+}
+
+inductive{
+  name: NatBytes,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [Nat, (List Nat)]}
+  ]
+}
+
+inductive{
+  name: BytesBytes,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [(List Nat), (List Nat)]}
+  ]
+}
+
+inductive{
+  name: InstrsBytes,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: mk, fields: [(List Instr), (List Nat)]}
+  ]
+}
+
+definition{
+  name: natMax,
+  parameters: [a : Nat, b : Nat],
+  result: Nat,
+  body: (if (a <=? b) then b else a),
+  executable: true
+}
+
+definition{
+  name: listLen,
+  type_parameters: [Item],
+  parameters: [xs : (List 'Item)],
+  result: Nat,
+  body: (match xs
+    | List.nil => 0
+    | List.cons u0 t => (1 + (listLen ['Item] t))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: listAppend,
+  type_parameters: [Item],
+  parameters: [a : (List 'Item), b : (List 'Item)],
+  result: (List 'Item),
+  body: (match a
+    | List.nil => b
+    | List.cons h t => (cons h (listAppend ['Item] t b))),
+  executable: true,
+  recursive_argument: a
+}
+
+definition{
+  name: listGet,
+  type_parameters: [Item],
+  parameters: [xs : (List 'Item), idx : Nat],
+  result: (Option 'Item),
+  body: (match xs
+    | List.nil => (ctor Option.none ['Item])
+    | List.cons h t => (match idx
+      | Nat.zero => (ctor Option.some ['Item] h)
+      | Nat.succ k => (listGet ['Item] t k))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: listSnoc,
+  type_parameters: [Item],
+  parameters: [xs : (List 'Item), v : 'Item],
+  result: (List 'Item),
+  body: (match xs
+    | List.nil => (cons v (nil 'Item))
+    | List.cons h t => (cons h (listSnoc ['Item] t v))),
+  executable: true,
+  recursive_argument: xs
+}
+
+definition{
+  name: listTake,
+  type_parameters: [Item],
+  parameters: [n : Nat, xs : (List 'Item)],
+  result: (List 'Item),
+  body: (match n
+    | Nat.zero => (nil 'Item)
+    | Nat.succ k => (match xs
+      | List.nil => (nil 'Item)
+      | List.cons h t => (cons h (listTake ['Item] k t)))),
+  executable: true,
+  recursive_argument: n
+}
+
+definition{
+  name: listDrop,
+  type_parameters: [Item],
+  parameters: [n : Nat, xs : (List 'Item)],
+  result: (List 'Item),
+  body: (match n
+    | Nat.zero => xs
+    | Nat.succ k => (match xs
+      | List.nil => (nil 'Item)
+      | List.cons u1 t => (listDrop ['Item] k t))),
+  executable: true,
+  recursive_argument: n
+}
+
+definition{
+  name: listReplicateNat,
+  parameters: [n : Nat, v : Nat],
+  result: (List Nat),
+  body: (match n
+    | Nat.zero => (nil Nat)
+    | Nat.succ k => (cons v (listReplicateNat k v))),
+  executable: true,
+  recursive_argument: n
+}
+
+definition{
+  name: natListEq,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: Bool,
+  body: (match a
+    | List.nil => (match b
+      | List.nil => true
+      | List.cons u2 u3 => false)
+    | List.cons ha ta => (match b
+      | List.nil => false
+      | List.cons hb tb => (if (ha =? hb) then (natListEq ta tb) else false))),
+  executable: true,
+  recursive_argument: a
+}
+
+definition{
+  name: srcTypeEq,
+  parameters: [a : SrcType, b : SrcType],
+  result: Bool,
+  body: (match a
+    | SrcType.u32 => (match b
+      | SrcType.u32 => true
+      | SrcType.bool => false)
+    | SrcType.bool => (match b
+      | SrcType.u32 => false
+      | SrcType.bool => true)),
+  executable: true
+}
+
+definition{
+  name: binOpLhsType,
+  parameters: [op : BinOp],
+  result: SrcType,
+  body: (match op
+    | BinOp.andBool => (ctor SrcType.bool [])
+    | BinOp.orBool => (ctor SrcType.bool [])
+    | BinOp.checkedAdd => (ctor SrcType.u32 [])
+    | BinOp.checkedSub => (ctor SrcType.u32 [])
+    | BinOp.checkedMul => (ctor SrcType.u32 [])
+    | BinOp.checkedDiv => (ctor SrcType.u32 [])
+    | BinOp.checkedRem => (ctor SrcType.u32 [])
+    | BinOp.eqU32 => (ctor SrcType.u32 [])
+    | BinOp.neU32 => (ctor SrcType.u32 [])
+    | BinOp.ltU32 => (ctor SrcType.u32 [])
+    | BinOp.leU32 => (ctor SrcType.u32 [])
+    | BinOp.gtU32 => (ctor SrcType.u32 [])
+    | BinOp.geU32 => (ctor SrcType.u32 [])),
+  executable: true
+}
+
+definition{
+  name: binOpRetType,
+  parameters: [op : BinOp],
+  result: SrcType,
+  body: (match op
+    | BinOp.checkedAdd => (ctor SrcType.u32 [])
+    | BinOp.checkedSub => (ctor SrcType.u32 [])
+    | BinOp.checkedMul => (ctor SrcType.u32 [])
+    | BinOp.checkedDiv => (ctor SrcType.u32 [])
+    | BinOp.checkedRem => (ctor SrcType.u32 [])
+    | BinOp.eqU32 => (ctor SrcType.bool [])
+    | BinOp.neU32 => (ctor SrcType.bool [])
+    | BinOp.ltU32 => (ctor SrcType.bool [])
+    | BinOp.leU32 => (ctor SrcType.bool [])
+    | BinOp.gtU32 => (ctor SrcType.bool [])
+    | BinOp.geU32 => (ctor SrcType.bool [])
+    | BinOp.andBool => (ctor SrcType.bool [])
+    | BinOp.orBool => (ctor SrcType.bool [])),
+  executable: true
+}
+
+definition{
+  name: typeOf,
+  parameters: [tenv : (List SrcType), e : SrcExpr],
+  result: (Option SrcType),
+  body: (match e
+    | SrcExpr.constU32 n => (if (n <? (u32Limit)) then (ctor Option.some [SrcType] (ctor SrcType.u32 [])) else (ctor Option.none [SrcType]))
+    | SrcExpr.constBool u4 => (ctor Option.some [SrcType] (ctor SrcType.bool []))
+    | SrcExpr.var idx => (listGet [SrcType] tenv idx)
+    | SrcExpr.letE rhs body => (match (typeOf tenv rhs)
+      | Option.some tRhs => (typeOf (listSnoc [SrcType] tenv tRhs) body)
+      | Option.none => (ctor Option.none [SrcType]))
+    | SrcExpr.ifE cond thn els => (match (typeOf tenv cond)
+      | Option.some tc => (match tc
+        | SrcType.bool => (match (typeOf tenv thn)
+          | Option.some tt => (match (typeOf tenv els)
+            | Option.some te => (if (srcTypeEq tt te) then (ctor Option.some [SrcType] tt) else (ctor Option.none [SrcType]))
+            | Option.none => (ctor Option.none [SrcType]))
+          | Option.none => (ctor Option.none [SrcType]))
+        | SrcType.u32 => (ctor Option.none [SrcType]))
+      | Option.none => (ctor Option.none [SrcType]))
+    | SrcExpr.notE sub => (match (typeOf tenv sub)
+      | Option.some ts => (match ts
+        | SrcType.bool => (ctor Option.some [SrcType] (ctor SrcType.bool []))
+        | SrcType.u32 => (ctor Option.none [SrcType]))
+      | Option.none => (ctor Option.none [SrcType]))
+    | SrcExpr.binE op l r => (let argT : SrcType := (binOpLhsType op); (match (typeOf tenv l)
+      | Option.some tl => (if (srcTypeEq tl argT) then (match (typeOf tenv r)
+        | Option.some tr => (if (srcTypeEq tr argT) then (ctor Option.some [SrcType] (binOpRetType op)) else (ctor Option.none [SrcType]))
+        | Option.none => (ctor Option.none [SrcType])) else (ctor Option.none [SrcType]))
+      | Option.none => (ctor Option.none [SrcType])))
+    | SrcExpr.memLen => (ctor Option.some [SrcType] (ctor SrcType.u32 []))
+    | SrcExpr.loadByte idxE => (match (typeOf tenv idxE)
+      | Option.some tIdx => (match tIdx
+        | SrcType.u32 => (ctor Option.some [SrcType] (ctor SrcType.u32 []))
+        | SrcType.bool => (ctor Option.none [SrcType]))
+      | Option.none => (ctor Option.none [SrcType]))
+    | SrcExpr.forLoop initE fuelE condE stepE => (match (typeOf tenv initE)
+      | Option.some tInit => (match tInit
+        | SrcType.u32 => (match (typeOf tenv fuelE)
+          | Option.some tFuel => (match tFuel
+            | SrcType.u32 => (let tenv2 : (List SrcType) := (listSnoc [SrcType] tenv (ctor SrcType.u32 [])); (match (typeOf tenv2 condE)
+              | Option.some tCond => (match tCond
+                | SrcType.bool => (match (typeOf tenv2 stepE)
+                  | Option.some tStep => (match tStep
+                    | SrcType.u32 => (ctor Option.some [SrcType] (ctor SrcType.u32 []))
+                    | SrcType.bool => (ctor Option.none [SrcType]))
+                  | Option.none => (ctor Option.none [SrcType]))
+                | SrcType.u32 => (ctor Option.none [SrcType]))
+              | Option.none => (ctor Option.none [SrcType])))
+            | SrcType.bool => (ctor Option.none [SrcType]))
+          | Option.none => (ctor Option.none [SrcType]))
+        | SrcType.bool => (ctor Option.none [SrcType]))
+      | Option.none => (ctor Option.none [SrcType]))),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: evalBinOp,
+  parameters: [op : BinOp, v1 : Val, v2 : Val],
+  result: Outcome,
+  body: (match op
+    | BinOp.checkedAdd => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (if ((a + b) <? (u32Limit)) then (ctor Outcome.val [] (ctor Val.u32 [] (a + b))) else (ctor Outcome.trap []))
+        | Val.b u5 => (ctor Outcome.stuck []))
+      | Val.b u6 => (ctor Outcome.stuck []))
+    | BinOp.checkedSub => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (if (b <=? a) then (ctor Outcome.val [] (ctor Val.u32 [] (prim subtract a b : Nat))) else (ctor Outcome.trap []))
+        | Val.b u7 => (ctor Outcome.stuck []))
+      | Val.b u8 => (ctor Outcome.stuck []))
+    | BinOp.checkedMul => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (if ((prim multiply a b : Nat) <? (u32Limit)) then (ctor Outcome.val [] (ctor Val.u32 [] (prim multiply a b : Nat))) else (ctor Outcome.trap []))
+        | Val.b u9 => (ctor Outcome.stuck []))
+      | Val.b u10 => (ctor Outcome.stuck []))
+    | BinOp.checkedDiv => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (if (b =? 0) then (ctor Outcome.trap []) else (ctor Outcome.val [] (ctor Val.u32 [] (prim quotient a b 0 : Nat))))
+        | Val.b u11 => (ctor Outcome.stuck []))
+      | Val.b u12 => (ctor Outcome.stuck []))
+    | BinOp.checkedRem => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (if (b =? 0) then (ctor Outcome.trap []) else (ctor Outcome.val [] (ctor Val.u32 [] (prim remainder a b 0 : Nat))))
+        | Val.b u13 => (ctor Outcome.stuck []))
+      | Val.b u14 => (ctor Outcome.stuck []))
+    | BinOp.eqU32 => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (ctor Outcome.val [] (ctor Val.b [] (a =? b)))
+        | Val.b u15 => (ctor Outcome.stuck []))
+      | Val.b u16 => (ctor Outcome.stuck []))
+    | BinOp.neU32 => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (ctor Outcome.val [] (ctor Val.b [] (if (a =? b) then false else true)))
+        | Val.b u17 => (ctor Outcome.stuck []))
+      | Val.b u18 => (ctor Outcome.stuck []))
+    | BinOp.ltU32 => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (ctor Outcome.val [] (ctor Val.b [] (a <? b)))
+        | Val.b u19 => (ctor Outcome.stuck []))
+      | Val.b u20 => (ctor Outcome.stuck []))
+    | BinOp.leU32 => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (ctor Outcome.val [] (ctor Val.b [] (a <=? b)))
+        | Val.b u21 => (ctor Outcome.stuck []))
+      | Val.b u22 => (ctor Outcome.stuck []))
+    | BinOp.gtU32 => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (ctor Outcome.val [] (ctor Val.b [] (b <? a)))
+        | Val.b u23 => (ctor Outcome.stuck []))
+      | Val.b u24 => (ctor Outcome.stuck []))
+    | BinOp.geU32 => (match v1
+      | Val.u32 a => (match v2
+        | Val.u32 b => (ctor Outcome.val [] (ctor Val.b [] (b <=? a)))
+        | Val.b u25 => (ctor Outcome.stuck []))
+      | Val.b u26 => (ctor Outcome.stuck []))
+    | BinOp.andBool => (match v1
+      | Val.b a => (match v2
+        | Val.b b => (ctor Outcome.val [] (ctor Val.b [] (if a then b else false)))
+        | Val.u32 u27 => (ctor Outcome.stuck []))
+      | Val.u32 u28 => (ctor Outcome.stuck []))
+    | BinOp.orBool => (match v1
+      | Val.b a => (match v2
+        | Val.b b => (ctor Outcome.val [] (ctor Val.b [] (if a then true else b)))
+        | Val.u32 u29 => (ctor Outcome.stuck []))
+      | Val.u32 u30 => (ctor Outcome.stuck []))),
+  executable: true
+}
+
+definition{
+  name: evalExpr,
+  parameters: [mem : (List Nat), env : (List Val), e : SrcExpr],
+  result: Outcome,
+  body: (match e
+    | SrcExpr.constU32 n => (ctor Outcome.val [] (ctor Val.u32 [] n))
+    | SrcExpr.constBool b => (ctor Outcome.val [] (ctor Val.b [] b))
+    | SrcExpr.var idx => (match (listGet [Val] env idx)
+      | Option.some v => (ctor Outcome.val [] v)
+      | Option.none => (ctor Outcome.stuck []))
+    | SrcExpr.letE rhs body => (match (evalExpr mem env rhs)
+      | Outcome.val v => (evalExpr mem (listSnoc [Val] env v) body)
+      | Outcome.trap => (ctor Outcome.trap [])
+      | Outcome.stuck => (ctor Outcome.stuck []))
+    | SrcExpr.ifE cond thn els => (match (evalExpr mem env cond)
+      | Outcome.val v => (match v
+        | Val.b flag => (if flag then (evalExpr mem env thn) else (evalExpr mem env els))
+        | Val.u32 u31 => (ctor Outcome.stuck []))
+      | Outcome.trap => (ctor Outcome.trap [])
+      | Outcome.stuck => (ctor Outcome.stuck []))
+    | SrcExpr.notE sub => (match (evalExpr mem env sub)
+      | Outcome.val v => (match v
+        | Val.b flag => (ctor Outcome.val [] (ctor Val.b [] (if flag then false else true)))
+        | Val.u32 u32 => (ctor Outcome.stuck []))
+      | Outcome.trap => (ctor Outcome.trap [])
+      | Outcome.stuck => (ctor Outcome.stuck []))
+    | SrcExpr.binE op l r => (match (evalExpr mem env l)
+      | Outcome.val v1 => (match (evalExpr mem env r)
+        | Outcome.val v2 => (evalBinOp op v1 v2)
+        | Outcome.trap => (ctor Outcome.trap [])
+        | Outcome.stuck => (ctor Outcome.stuck []))
+      | Outcome.trap => (ctor Outcome.trap [])
+      | Outcome.stuck => (ctor Outcome.stuck []))
+    | SrcExpr.memLen => (if ((listLen [Nat] mem) <? (u32Limit)) then (ctor Outcome.val [] (ctor Val.u32 [] (listLen [Nat] mem))) else (ctor Outcome.trap []))
+    | SrcExpr.loadByte idxE => (match (evalExpr mem env idxE)
+      | Outcome.val v => (match v
+        | Val.u32 idx => (match (listGet [Nat] mem idx)
+          | Option.some b => (if (b <? 256) then (ctor Outcome.val [] (ctor Val.u32 [] b)) else (ctor Outcome.stuck []))
+          | Option.none => (ctor Outcome.trap []))
+        | Val.b u32b => (ctor Outcome.stuck []))
+      | Outcome.trap => (ctor Outcome.trap [])
+      | Outcome.stuck => (ctor Outcome.stuck []))
+    | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Outcome.stuck [])),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: evalFunc,
+  parameters: [f : SrcFunc, mem : (List Nat), args : (List Val)],
+  result: Outcome,
+  body: (evalExpr mem args (project f body)),
+  executable: true
+}
+
+definition{
+  name: isClosed,
+  parameters: [e : SrcExpr],
+  result: Bool,
+  body: (match e
+    | SrcExpr.constU32 u33 => true
+    | SrcExpr.constBool u34 => true
+    | SrcExpr.var u35 => false
+    | SrcExpr.letE u36 u37 => false
+    | SrcExpr.ifE c t f => (if (isClosed c) then (if (isClosed t) then (isClosed f) else false) else false)
+    | SrcExpr.notE s => (isClosed s)
+    | SrcExpr.binE u38 l r => (if (isClosed l) then (isClosed r) else false)
+    | SrcExpr.memLen => false
+    | SrcExpr.loadByte u39 => false
+    | SrcExpr.forLoop u40a u40b u40c u40d => false),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: instrTag,
+  parameters: [i : Instr],
+  result: Nat,
+  body: (match i
+    | Instr.unreachable => 0
+    | Instr.nop => 1
+    | Instr.drop => 2
+    | Instr.localGet u39 => 3
+    | Instr.localSet u40 => 4
+    | Instr.i32Const u41 => 5
+    | Instr.i32Eqz => 6
+    | Instr.i32Eq => 7
+    | Instr.i32Ne => 8
+    | Instr.i32LtU => 9
+    | Instr.i32GtU => 10
+    | Instr.i32LeU => 11
+    | Instr.i32GeU => 12
+    | Instr.i32Add => 13
+    | Instr.i32Sub => 14
+    | Instr.i32Mul => 15
+    | Instr.i32DivU => 16
+    | Instr.i32RemU => 17
+    | Instr.i32And => 18
+    | Instr.i32Or => 19
+    | Instr.ifI32 u42 u43 => 20
+    | Instr.ifVoid u44 => 21
+    | Instr.i32Load8U => 22
+    | Instr.blockVoid ubv => 23
+    | Instr.loopVoid ulv => 24
+    | Instr.br ubr => 25
+    | Instr.brIf ubri => 26),
+  executable: true
+}
+
+definition{
+  name: instrNatArg,
+  parameters: [i : Instr],
+  result: Nat,
+  body: (match i
+    | Instr.unreachable => 0
+    | Instr.nop => 0
+    | Instr.drop => 0
+    | Instr.localGet n => n
+    | Instr.localSet n => n
+    | Instr.i32Const n => n
+    | Instr.i32Eqz => 0
+    | Instr.i32Eq => 0
+    | Instr.i32Ne => 0
+    | Instr.i32LtU => 0
+    | Instr.i32GtU => 0
+    | Instr.i32LeU => 0
+    | Instr.i32GeU => 0
+    | Instr.i32Add => 0
+    | Instr.i32Sub => 0
+    | Instr.i32Mul => 0
+    | Instr.i32DivU => 0
+    | Instr.i32RemU => 0
+    | Instr.i32And => 0
+    | Instr.i32Or => 0
+    | Instr.ifI32 u45 u46 => 0
+    | Instr.ifVoid u47 => 0
+    | Instr.i32Load8U => 0
+    | Instr.blockVoid ubv2 => 0
+    | Instr.loopVoid ulv2 => 0
+    | Instr.br d => d
+    | Instr.brIf d => d),
+  executable: true
+}
+
+definition{
+  name: instrThen,
+  parameters: [i : Instr],
+  result: (List Instr),
+  body: (match i
+    | Instr.unreachable => (nil Instr)
+    | Instr.nop => (nil Instr)
+    | Instr.drop => (nil Instr)
+    | Instr.localGet u48 => (nil Instr)
+    | Instr.localSet u49 => (nil Instr)
+    | Instr.i32Const u50 => (nil Instr)
+    | Instr.i32Eqz => (nil Instr)
+    | Instr.i32Eq => (nil Instr)
+    | Instr.i32Ne => (nil Instr)
+    | Instr.i32LtU => (nil Instr)
+    | Instr.i32GtU => (nil Instr)
+    | Instr.i32LeU => (nil Instr)
+    | Instr.i32GeU => (nil Instr)
+    | Instr.i32Add => (nil Instr)
+    | Instr.i32Sub => (nil Instr)
+    | Instr.i32Mul => (nil Instr)
+    | Instr.i32DivU => (nil Instr)
+    | Instr.i32RemU => (nil Instr)
+    | Instr.i32And => (nil Instr)
+    | Instr.i32Or => (nil Instr)
+    | Instr.ifI32 t u51 => t
+    | Instr.ifVoid t => t
+    | Instr.i32Load8U => (nil Instr)
+    | Instr.blockVoid b => b
+    | Instr.loopVoid b => b
+    | Instr.br ubr2 => (nil Instr)
+    | Instr.brIf ubri2 => (nil Instr)),
+  executable: true
+}
+
+definition{
+  name: instrElse,
+  parameters: [i : Instr],
+  result: (List Instr),
+  body: (match i
+    | Instr.unreachable => (nil Instr)
+    | Instr.nop => (nil Instr)
+    | Instr.drop => (nil Instr)
+    | Instr.localGet u52 => (nil Instr)
+    | Instr.localSet u53 => (nil Instr)
+    | Instr.i32Const u54 => (nil Instr)
+    | Instr.i32Eqz => (nil Instr)
+    | Instr.i32Eq => (nil Instr)
+    | Instr.i32Ne => (nil Instr)
+    | Instr.i32LtU => (nil Instr)
+    | Instr.i32GtU => (nil Instr)
+    | Instr.i32LeU => (nil Instr)
+    | Instr.i32GeU => (nil Instr)
+    | Instr.i32Add => (nil Instr)
+    | Instr.i32Sub => (nil Instr)
+    | Instr.i32Mul => (nil Instr)
+    | Instr.i32DivU => (nil Instr)
+    | Instr.i32RemU => (nil Instr)
+    | Instr.i32And => (nil Instr)
+    | Instr.i32Or => (nil Instr)
+    | Instr.ifI32 u55 e => e
+    | Instr.ifVoid u56 => (nil Instr)
+    | Instr.i32Load8U => (nil Instr)
+    | Instr.blockVoid ubv3 => (nil Instr)
+    | Instr.loopVoid ulv3 => (nil Instr)
+    | Instr.br ubr3 => (nil Instr)
+    | Instr.brIf ubri3 => (nil Instr)),
+  executable: true
+}
+
+definition{
+  name: instrsEqFuel,
+  parameters: [fuel : Nat, xs : (List Instr), ys : (List Instr)],
+  result: Bool,
+  body: (match fuel
+    | Nat.zero => false
+    | Nat.succ f => (match xs
+      | List.nil => (match ys
+        | List.nil => true
+        | List.cons u57 u58 => false)
+      | List.cons hx tx => (match ys
+        | List.nil => false
+        | List.cons hy ty => (if ((instrTag hx) =? (instrTag hy)) then (if ((instrNatArg hx) =? (instrNatArg hy)) then (if (instrsEqFuel f (instrThen hx) (instrThen hy)) then (if (instrsEqFuel f (instrElse hx) (instrElse hy)) then (instrsEqFuel f tx ty) else false) else false) else false) else false)))),
+  executable: true,
+  recursive_argument: fuel
+}
+
+definition{
+  name: decodeULEB128Aux,
+  parameters: [fuel : Nat, acc : Nat, shift : Nat, bs : (List Nat)],
+  result: (Option NatBytes),
+  body: (match fuel
+    | Nat.zero => (ctor Option.none [NatBytes])
+    | Nat.succ f => (match bs
+      | List.nil => (ctor Option.none [NatBytes])
+      | List.cons bv rest => (if (bv <? 256) then (if (bv <? 128) then (ctor Option.some [NatBytes] (ctor NatBytes.mk [] (acc + (prim multiply bv shift : Nat)) rest)) else (decodeULEB128Aux f (acc + (prim multiply (prim subtract bv 128 : Nat) shift : Nat)) (prim multiply shift 128 : Nat) rest)) else (ctor Option.none [NatBytes])))),
+  executable: true,
+  recursive_argument: fuel
+}
+
+definition{
+  name: decodeULEB128,
+  parameters: [bs : (List Nat)],
+  result: (Option NatBytes),
+  body: (decodeULEB128Aux ((listLen [Nat] bs) + 1) 0 1 bs),
+  executable: true
+}
+
+definition{
+  name: decodeI32Const,
+  parameters: [bs : (List Nat)],
+  result: (Option NatBytes),
+  body: (match bs
+    | List.cons b0 r1 => (match r1
+      | List.cons b1 r2 => (match r2
+        | List.cons b2 r3 => (match r3
+          | List.cons b3 r4 => (match r4
+            | List.cons b4 rest => (if (if (128 <=? b0) then (if (b0 <? 256) then (if (128 <=? b1) then (if (b1 <? 256) then (if (128 <=? b2) then (if (b2 <? 256) then (if (128 <=? b3) then (if (b3 <? 256) then (if (b4 <? 8) then true else (if (120 <=? b4) then (b4 <? 128) else false)) else false) else false) else false) else false) else false) else false) else false) else false) then (let hi : Nat := (if (b4 <? 8) then b4 else (prim subtract b4 112 : Nat)); (let v : Nat := ((prim subtract b0 128 : Nat) + ((prim multiply (prim subtract b1 128 : Nat) 128 : Nat) + ((prim multiply (prim subtract b2 128 : Nat) 16384 : Nat) + ((prim multiply (prim subtract b3 128 : Nat) 2097152 : Nat) + (prim multiply hi 268435456 : Nat))))); (ctor Option.some [NatBytes] (ctor NatBytes.mk [] v rest)))) else (ctor Option.none [NatBytes]))
+            | List.nil => (ctor Option.none [NatBytes]))
+          | List.nil => (ctor Option.none [NatBytes]))
+        | List.nil => (ctor Option.none [NatBytes]))
+      | List.nil => (ctor Option.none [NatBytes]))
+    | List.nil => (ctor Option.none [NatBytes])),
+  executable: true
+}
+
+definition{
+  name: decodeInstrsAux,
+  parameters: [fuel : Nat, bs : (List Nat)],
+  result: (Option InstrsBytes),
+  body: (match fuel
+    | Nat.zero => (ctor Option.none [InstrsBytes])
+    | Nat.succ f => (match bs
+      | List.nil => (ctor Option.none [InstrsBytes])
+      | List.cons op rest => (if (op =? 11) then (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (nil Instr) (cons 11 rest))) else (if (op =? 5) then (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (nil Instr) (cons 5 rest))) else (if (op =? 0) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.unreachable []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 1) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.nop []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 26) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.drop []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 32) then (match (decodeULEB128 rest) | Option.some nb => (match nb | NatBytes.mk idx r1 => (match (decodeInstrsAux f r1) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.localGet [] idx) more) rem))) | Option.none => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 33) then (match (decodeULEB128 rest) | Option.some nb => (match nb | NatBytes.mk idx r1 => (match (decodeInstrsAux f r1) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.localSet [] idx) more) rem))) | Option.none => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 65) then (match (decodeI32Const rest) | Option.some nb => (match nb | NatBytes.mk v r1 => (match (decodeInstrsAux f r1) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Const [] v) more) rem))) | Option.none => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 69) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Eqz []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 70) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Eq []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 71) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Ne []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 73) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32LtU []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 75) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32GtU []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 77) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32LeU []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 79) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32GeU []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 106) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Add []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 107) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Sub []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 108) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Mul []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 110) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32DivU []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 112) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32RemU []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 113) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32And []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 114) then (match (decodeInstrsAux f rest) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Or []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 4) then (match rest
+      | List.cons bt r0 => (if (bt =? 127) then (match (decodeInstrsAux f r0) | Option.some r1 => (match r1 | InstrsBytes.mk t r1b => (match r1b | List.cons sep r2 => (if (sep =? 5) then (match (decodeInstrsAux f r2) | Option.some r3 => (match r3 | InstrsBytes.mk e r3b => (match r3b | List.cons endb r4 => (if (endb =? 11) then (match (decodeInstrsAux f r4) | Option.some r5 => (match r5 | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.ifI32 [] t e) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (bt =? 64) then (match (decodeInstrsAux f r0) | Option.some r1 => (match r1 | InstrsBytes.mk t r1b => (match r1b | List.cons endb r2 => (if (endb =? 11) then (match (decodeInstrsAux f r2) | Option.some r3 => (match r3 | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.ifVoid [] t) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])))
+      | List.nil => (ctor Option.none [InstrsBytes])) else (if (op =? 45) then (match rest | List.cons a0 r1 => (match r1 | List.cons o0 r2 => (if (if (a0 =? 0) then (o0 =? 0) else false) then (match (decodeInstrsAux f r2) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.i32Load8U []) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes])) else (if (op =? 2) then (match rest | List.cons bt r0 => (if (bt =? 64) then (match (decodeInstrsAux f r0) | Option.some r1 => (match r1 | InstrsBytes.mk b r1b => (match r1b | List.cons endb r2 => (if (endb =? 11) then (match (decodeInstrsAux f r2) | Option.some r3 => (match r3 | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.blockVoid [] b) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes])) else (if (op =? 3) then (match rest | List.cons bt r0 => (if (bt =? 64) then (match (decodeInstrsAux f r0) | Option.some r1 => (match r1 | InstrsBytes.mk b r1b => (match r1b | List.cons endb r2 => (if (endb =? 11) then (match (decodeInstrsAux f r2) | Option.some r3 => (match r3 | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.loopVoid [] b) more) rem))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes])) | List.nil => (ctor Option.none [InstrsBytes])) else (if (op =? 12) then (match (decodeULEB128 rest) | Option.some nb => (match nb | NatBytes.mk d r1 => (match (decodeInstrsAux f r1) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.br [] d) more) rem))) | Option.none => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (if (op =? 13) then (match (decodeULEB128 rest) | Option.some nb => (match nb | NatBytes.mk d r1 => (match (decodeInstrsAux f r1) | Option.some r => (match r | InstrsBytes.mk more rem => (ctor Option.some [InstrsBytes] (ctor InstrsBytes.mk [] (cons (ctor Instr.brIf [] d) more) rem))) | Option.none => (ctor Option.none [InstrsBytes]))) | Option.none => (ctor Option.none [InstrsBytes])) else (ctor Option.none [InstrsBytes]))))))))))))))))))))))))))))))),
+  executable: true,
+  recursive_argument: fuel
+}
+
+definition{
+  name: wasmHeader,
+  parameters: [],
+  result: (List Nat),
+  body: (cons 0 (cons 97 (cons 115 (cons 109 (cons 1 (cons 0 (cons 0 (cons 0 (nil Nat))))))))),
+  executable: true
+}
+
+definition{
+  name: takeExact,
+  parameters: [n : Nat, bs : (List Nat)],
+  result: (Option BytesBytes),
+  body: (if (n <=? (listLen [Nat] bs)) then (ctor Option.some [BytesBytes] (ctor BytesBytes.mk [] (listTake [Nat] n bs) (listDrop [Nat] n bs))) else (ctor Option.none [BytesBytes])),
+  executable: true
+}
+
+definition{
+  name: decodeSection,
+  parameters: [expectedId : Nat, bs : (List Nat)],
+  result: (Option BytesBytes),
+  body: (match bs
+    | List.nil => (ctor Option.none [BytesBytes])
+    | List.cons secId rest => (if (secId =? expectedId) then (match (decodeULEB128 rest)
+      | Option.some nb => (match nb | NatBytes.mk len r1 => (takeExact len r1))
+      | Option.none => (ctor Option.none [BytesBytes])) else (ctor Option.none [BytesBytes]))),
+  executable: true
+}
+
+definition{
+  name: decodeModule,
+  parameters: [bs : (List Nat)],
+  result: (Option WasmModule),
+  body: (if (natListEq (listTake [Nat] 8 bs) (wasmHeader)) then (let r0 : (List Nat) := (listDrop [Nat] 8 bs); (match (decodeSection 1 r0)
+    | Option.some s1 => (match s1 | BytesBytes.mk typePay r1 => (match typePay
+      | List.cons t0 tRest => (if (t0 =? 1) then (match tRest
+        | List.cons t1 tr => (if (t1 =? 96) then (match (decodeULEB128 tr)
+          | Option.some nb => (match nb | NatBytes.mk wp tr1 => (if (if (0 <? wp) then (natListEq tr1 (listAppend [Nat] (listReplicateNat wp 127) (cons 1 (cons 127 (nil Nat))))) else false) then (let np : Nat := (prim subtract wp 1 : Nat); (match (decodeSection 3 r1)
+            | Option.some s3 => (match s3 | BytesBytes.mk funcPay r2 => (if (natListEq funcPay (cons 1 (cons 0 (nil Nat)))) then (match (decodeSection 5 r2)
+              | Option.some s5 => (match s5 | BytesBytes.mk memPay r2m => (match memPay
+                | List.cons m0 mRest => (if (m0 =? 1) then (match mRest
+                  | List.cons m1 mr => (if (m1 =? 0) then (match (decodeULEB128 mr)
+                    | Option.some nbm => (match nbm | NatBytes.mk mp mr1 => (match mr1
+                      | List.nil => (if (0 <? mp) then (match (decodeSection 7 r2m)
+                        | Option.some s7 => (match s7 | BytesBytes.mk expPay r3 => (if (natListEq expPay (cons 2 (cons 1 (cons 102 (cons 0 (cons 0 (cons 3 (cons 109 (cons 101 (cons 109 (cons 2 (cons 0 (nil Nat))))))))))))) then (match (decodeSection 10 r3)
+                          | Option.some s10 => (match s10 | BytesBytes.mk codePay r4 => (match r4
+                            | List.nil => (match codePay
+                              | List.cons c0 cr => (if (c0 =? 1) then (match (decodeULEB128 cr)
+                                | Option.some nb2 => (match nb2 | NatBytes.mk bodyLen cr1 => (if ((listLen [Nat] cr1) =? bodyLen) then (match cr1
+                                  | List.cons lTag lr => (if (lTag =? 0) then (match (decodeInstrsAux ((listLen [Nat] lr) + 1) lr)
+                                    | Option.some ib => (match ib | InstrsBytes.mk body rem => (if (natListEq rem (cons 11 (nil Nat))) then (ctor Option.some [WasmModule] (record WasmModule {numParams := np, numExtraLocals := 0, memPages := mp, body := body})) else (ctor Option.none [WasmModule])))
+                                    | Option.none => (ctor Option.none [WasmModule])) else (if (lTag =? 1) then (match (decodeULEB128 lr)
+                                    | Option.some nb3 => (match nb3 | NatBytes.mk nl lRest => (match lRest
+                                      | List.cons vt bodyBytes => (if (if (vt =? 127) then (0 <? nl) else false) then (match (decodeInstrsAux ((listLen [Nat] bodyBytes) + 1) bodyBytes)
+                                        | Option.some ib => (match ib | InstrsBytes.mk body rem => (if (natListEq rem (cons 11 (nil Nat))) then (ctor Option.some [WasmModule] (record WasmModule {numParams := np, numExtraLocals := nl, memPages := mp, body := body})) else (ctor Option.none [WasmModule])))
+                                        | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule]))
+                                      | List.nil => (ctor Option.none [WasmModule])))
+                                    | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule])))
+                                  | List.nil => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule])))
+                                | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule]))
+                              | List.nil => (ctor Option.none [WasmModule]))
+                            | List.cons u59 u60 => (ctor Option.none [WasmModule])))
+                          | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule])))
+                        | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule]))
+                      | List.cons um1 um2 => (ctor Option.none [WasmModule])))
+                    | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule]))
+                  | List.nil => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule]))
+                | List.nil => (ctor Option.none [WasmModule])))
+              | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule])))
+            | Option.none => (ctor Option.none [WasmModule]))) else (ctor Option.none [WasmModule])))
+          | Option.none => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule]))
+        | List.nil => (ctor Option.none [WasmModule])) else (ctor Option.none [WasmModule]))
+      | List.nil => (ctor Option.none [WasmModule])))
+    | Option.none => (ctor Option.none [WasmModule]))) else (ctor Option.none [WasmModule])),
+  executable: true
+}
+
+definition{
+  name: simpleBinWasm,
+  parameters: [op : BinOp],
+  result: (Option Instr),
+  body: (match op
+    | BinOp.checkedDiv => (ctor Option.some [Instr] (ctor Instr.i32DivU []))
+    | BinOp.checkedRem => (ctor Option.some [Instr] (ctor Instr.i32RemU []))
+    | BinOp.eqU32 => (ctor Option.some [Instr] (ctor Instr.i32Eq []))
+    | BinOp.neU32 => (ctor Option.some [Instr] (ctor Instr.i32Ne []))
+    | BinOp.ltU32 => (ctor Option.some [Instr] (ctor Instr.i32LtU []))
+    | BinOp.leU32 => (ctor Option.some [Instr] (ctor Instr.i32LeU []))
+    | BinOp.gtU32 => (ctor Option.some [Instr] (ctor Instr.i32GtU []))
+    | BinOp.geU32 => (ctor Option.some [Instr] (ctor Instr.i32GeU []))
+    | BinOp.andBool => (ctor Option.some [Instr] (ctor Instr.i32And []))
+    | BinOp.orBool => (ctor Option.some [Instr] (ctor Instr.i32Or []))
+    | BinOp.checkedAdd => (ctor Option.none [Instr])
+    | BinOp.checkedSub => (ctor Option.none [Instr])
+    | BinOp.checkedMul => (ctor Option.none [Instr])),
+  executable: true
+}
+
+definition{
+  name: maxLetDepth,
+  parameters: [e : SrcExpr],
+  result: Nat,
+  body: (match e
+    | SrcExpr.constU32 u61 => 0
+    | SrcExpr.constBool u62 => 0
+    | SrcExpr.var u63 => 0
+    | SrcExpr.letE rhs body => (natMax (maxLetDepth rhs) (1 + (maxLetDepth body)))
+    | SrcExpr.ifE c t f => (natMax (maxLetDepth c) (natMax (maxLetDepth t) (maxLetDepth f)))
+    | SrcExpr.notE s => (maxLetDepth s)
+    | SrcExpr.binE u64 l r => (natMax (maxLetDepth l) (maxLetDepth r))
+    | SrcExpr.memLen => 0
+    | SrcExpr.loadByte idxE => (maxLetDepth idxE)
+    | SrcExpr.forLoop initE fuelE condE stepE => (natMax (maxLetDepth initE) (natMax (maxLetDepth fuelE) (natMax (1 + (maxLetDepth condE)) (1 + (maxLetDepth stepE)))))),
+  executable: true,
+  recursive_argument: e
+}
+
+definition{
+  name: requiredTotalLocals,
+  parameters: [letLimit : Nat, c : Cert],
+  result: Nat,
+  body: (match c
+    | Cert.cConstU32 => letLimit
+    | Cert.cConstBool => letLimit
+    | Cert.cVar => letLimit
+    | Cert.cConstFold u65 => letLimit
+    | Cert.cConstTrap => letLimit
+    | Cert.cLet cR cB => (natMax (requiredTotalLocals letLimit cR) (requiredTotalLocals letLimit cB))
+    | Cert.cIf cC cT cE => (natMax (requiredTotalLocals letLimit cC) (natMax (requiredTotalLocals letLimit cT) (requiredTotalLocals letLimit cE)))
+    | Cert.cNot cS => (requiredTotalLocals letLimit cS)
+    | Cert.cAddZeroRight cS => (requiredTotalLocals letLimit cS)
+    | Cert.cAddZeroLeft cS => (requiredTotalLocals letLimit cS)
+    | Cert.cSubZero cS => (requiredTotalLocals letLimit cS)
+    | Cert.cMulOneRight cS => (requiredTotalLocals letLimit cS)
+    | Cert.cMulOneLeft cS => (requiredTotalLocals letLimit cS)
+    | Cert.cIfConstTrue cS => (requiredTotalLocals letLimit cS)
+    | Cert.cIfConstFalse cS => (requiredTotalLocals letLimit cS)
+    | Cert.cDoubleNot cS => (requiredTotalLocals letLimit cS)
+    | Cert.cIfTrueVar cS => (requiredTotalLocals letLimit cS)
+    | Cert.cSimpleBin cL cR => (natMax (requiredTotalLocals letLimit cL) (requiredTotalLocals letLimit cR))
+    | Cert.cCheckedAdd u66 u67 t3 cL cR => (natMax (t3 + 1) (natMax (requiredTotalLocals letLimit cL) (requiredTotalLocals letLimit cR)))
+    | Cert.cCheckedSub u68 t2 cL cR => (natMax (t2 + 1) (natMax (requiredTotalLocals letLimit cL) (requiredTotalLocals letLimit cR)))
+    | Cert.cCheckedMul u69 t2 cL cR => (natMax (t2 + 1) (natMax (requiredTotalLocals letLimit cL) (requiredTotalLocals letLimit cR)))
+    | Cert.cMemLen => letLimit
+    | Cert.cLoadByte t1 cIdx => (natMax (t1 + 1) (requiredTotalLocals letLimit cIdx))
+    | Cert.cForLoop tFuel cInit cFuel cCond cStep => (natMax (tFuel + 1) (natMax (requiredTotalLocals letLimit cInit) (natMax (requiredTotalLocals letLimit cFuel) (natMax (requiredTotalLocals letLimit cCond) (requiredTotalLocals letLimit cStep)))))),
+  executable: true,
+  recursive_argument: c
+}
+
+definition{
+  name: checkCert,
+  parameters: [envLen : Nat, letLimit : Nat, scratchBase : Nat, totalLocals : Nat, e : SrcExpr, cert : Cert],
+  result: (Option (List Instr)),
+  body: (match cert
+    | Cert.cConstU32 => (match e | SrcExpr.constU32 n => (if (n <? (u32Limit)) then (ctor Option.some [(List Instr)] (cons (ctor Instr.i32Const [] n) (nil Instr))) else (ctor Option.none [(List Instr)])) | SrcExpr.constBool u70 => (ctor Option.none [(List Instr)]) | SrcExpr.var u71 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u72 u73 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u74 u75 u76 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u77 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u78 u79 u80 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cConstBool => (match e | SrcExpr.constU32 u81 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool b => (ctor Option.some [(List Instr)] (cons (ctor Instr.i32Const [] (if b then 1 else 0)) (nil Instr))) | SrcExpr.var u82 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u83 u84 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u85 u86 u87 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u88 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u89 u90 u91 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cVar => (match e | SrcExpr.constU32 u92 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u93 => (ctor Option.none [(List Instr)]) | SrcExpr.var idx => (if (idx <? envLen) then (ctor Option.some [(List Instr)] (cons (ctor Instr.localGet [] (idx + 1)) (nil Instr))) else (ctor Option.none [(List Instr)])) | SrcExpr.letE u94 u95 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u96 u97 u98 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u99 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u100 u101 u102 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cLet cR cB => (match e | SrcExpr.constU32 u103 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u104 => (ctor Option.none [(List Instr)]) | SrcExpr.var u105 => (ctor Option.none [(List Instr)]) | SrcExpr.letE rhs body => (if ((envLen + 1) <? letLimit) then (match (checkCert envLen letLimit scratchBase totalLocals rhs cR) | Option.some wR => (match (checkCert (envLen + 1) letLimit scratchBase totalLocals body cB) | Option.some wB => (ctor Option.some [(List Instr)] (listAppend [Instr] wR (cons (ctor Instr.localSet [] (envLen + 1)) wB))) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])) | SrcExpr.ifE u106 u107 u108 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u109 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u110 u111 u112 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cIf cC cT cE => (match e | SrcExpr.constU32 u113 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u114 => (ctor Option.none [(List Instr)]) | SrcExpr.var u115 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u116 u117 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE cond thn els => (match (checkCert envLen letLimit scratchBase totalLocals cond cC) | Option.some wC => (match (checkCert envLen letLimit scratchBase totalLocals thn cT) | Option.some wT => (match (checkCert envLen letLimit scratchBase totalLocals els cE) | Option.some wE => (ctor Option.some [(List Instr)] (listAppend [Instr] wC (cons (ctor Instr.ifI32 [] wT wE) (nil Instr)))) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) | SrcExpr.notE u118 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u119 u120 u121 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cNot cS => (match e | SrcExpr.constU32 u122 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u123 => (ctor Option.none [(List Instr)]) | SrcExpr.var u124 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u125 u126 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u127 u128 u129 => (ctor Option.none [(List Instr)]) | SrcExpr.notE sub => (match (checkCert envLen letLimit scratchBase totalLocals sub cS) | Option.some wS => (ctor Option.some [(List Instr)] (listAppend [Instr] wS (cons (ctor Instr.i32Eqz []) (nil Instr)))) | Option.none => (ctor Option.none [(List Instr)])) | SrcExpr.binE u130 u131 u132 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cSimpleBin cL cR => (match e | SrcExpr.constU32 u133 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u134 => (ctor Option.none [(List Instr)]) | SrcExpr.var u135 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u136 u137 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u138 u139 u140 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u141 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match (simpleBinWasm op) | Option.some instr => (match (checkCert envLen letLimit scratchBase totalLocals l cL) | Option.some wL => (match (checkCert envLen letLimit scratchBase totalLocals r cR) | Option.some wR => (ctor Option.some [(List Instr)] (listAppend [Instr] wL (listAppend [Instr] wR (cons instr (nil Instr))))) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cCheckedAdd t1 t2 t3 cL cR => (match e | SrcExpr.constU32 u142 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u143 => (ctor Option.none [(List Instr)]) | SrcExpr.var u144 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u145 u146 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u147 u148 u149 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u150 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (if (if (scratchBase <=? t1) then (if (t1 <? t2) then (if (t2 <? t3) then (t3 <? totalLocals) else false) else false) else false) then (match (checkCert envLen letLimit scratchBase totalLocals l cL) | Option.some wL => (match (checkCert envLen letLimit (t1 + 1) totalLocals r cR) | Option.some wR => (ctor Option.some [(List Instr)] (listAppend [Instr] wL (cons (ctor Instr.localSet [] t1) (listAppend [Instr] wR (cons (ctor Instr.localSet [] t2) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.localGet [] t2) (cons (ctor Instr.i32Add []) (cons (ctor Instr.localSet [] t3) (cons (ctor Instr.localGet [] t3) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.i32LtU []) (cons (ctor Instr.ifVoid [] (cons (ctor Instr.unreachable []) (nil Instr))) (cons (ctor Instr.localGet [] t3) (nil Instr))))))))))))))) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])) | BinOp.checkedSub => (ctor Option.none [(List Instr)]) | BinOp.checkedMul => (ctor Option.none [(List Instr)]) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cCheckedSub t1 t2 cL cR => (match e | SrcExpr.constU32 u151 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u152 => (ctor Option.none [(List Instr)]) | SrcExpr.var u153 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u154 u155 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u156 u157 u158 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u159 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (ctor Option.none [(List Instr)]) | BinOp.checkedSub => (if (if (scratchBase <=? t1) then (if (t1 <? t2) then (t2 <? totalLocals) else false) else false) then (match (checkCert envLen letLimit scratchBase totalLocals l cL) | Option.some wL => (match (checkCert envLen letLimit (t1 + 1) totalLocals r cR) | Option.some wR => (ctor Option.some [(List Instr)] (listAppend [Instr] wL (cons (ctor Instr.localSet [] t1) (listAppend [Instr] wR (cons (ctor Instr.localSet [] t2) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.localGet [] t2) (cons (ctor Instr.i32LtU []) (cons (ctor Instr.ifVoid [] (cons (ctor Instr.unreachable []) (nil Instr))) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.localGet [] t2) (cons (ctor Instr.i32Sub []) (nil Instr))))))))))))) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])) | BinOp.checkedMul => (ctor Option.none [(List Instr)]) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cCheckedMul t1 t2 cL cR => (match e | SrcExpr.constU32 u160 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u161 => (ctor Option.none [(List Instr)]) | SrcExpr.var u162 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u163 u164 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u165 u166 u167 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u168 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (ctor Option.none [(List Instr)]) | BinOp.checkedSub => (ctor Option.none [(List Instr)]) | BinOp.checkedMul => (if (if (scratchBase <=? t1) then (if (t1 <? t2) then (t2 <? totalLocals) else false) else false) then (match (checkCert envLen letLimit scratchBase totalLocals l cL) | Option.some wL => (match (checkCert envLen letLimit (t1 + 1) totalLocals r cR) | Option.some wR => (ctor Option.some [(List Instr)] (listAppend [Instr] wL (cons (ctor Instr.localSet [] t1) (listAppend [Instr] wR (cons (ctor Instr.localSet [] t2) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.ifVoid [] (cons (ctor Instr.i32Const [] (u32Max)) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.i32DivU []) (cons (ctor Instr.localGet [] t2) (cons (ctor Instr.i32LtU []) (cons (ctor Instr.ifVoid [] (cons (ctor Instr.unreachable []) (nil Instr))) (nil Instr)))))))) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.localGet [] t2) (cons (ctor Instr.i32Mul []) (nil Instr))))))))))) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cConstFold n => (if (if (isClosed e) then (n <? (u32Limit)) else false) then (match (evalExpr (nil Nat) (nil Val) e) | Outcome.val v => (match v | Val.u32 k => (if (k =? n) then (ctor Option.some [(List Instr)] (cons (ctor Instr.i32Const [] n) (nil Instr))) else (ctor Option.none [(List Instr)])) | Val.b b => (if ((if b then 1 else 0) =? n) then (ctor Option.some [(List Instr)] (cons (ctor Instr.i32Const [] n) (nil Instr))) else (ctor Option.none [(List Instr)]))) | Outcome.trap => (ctor Option.none [(List Instr)]) | Outcome.stuck => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)]))
+    | Cert.cConstTrap => (if (isClosed e) then (match (evalExpr (nil Nat) (nil Val) e) | Outcome.trap => (ctor Option.some [(List Instr)] (cons (ctor Instr.unreachable []) (nil Instr))) | Outcome.val u169 => (ctor Option.none [(List Instr)]) | Outcome.stuck => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)]))
+    | Cert.cAddZeroRight cS => (match e | SrcExpr.constU32 u170 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u171 => (ctor Option.none [(List Instr)]) | SrcExpr.var u172 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u173 u174 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u175 u176 u177 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u178 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (match r | SrcExpr.constU32 z => (if (z =? 0) then (checkCert envLen letLimit scratchBase totalLocals l cS) else (ctor Option.none [(List Instr)])) | SrcExpr.constBool u179 => (ctor Option.none [(List Instr)]) | SrcExpr.var u180 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u181 u182 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u183 u184 u185 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u186 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u187 u188 u189 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | BinOp.checkedSub => (ctor Option.none [(List Instr)]) | BinOp.checkedMul => (ctor Option.none [(List Instr)]) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cAddZeroLeft cS => (match e | SrcExpr.constU32 u190 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u191 => (ctor Option.none [(List Instr)]) | SrcExpr.var u192 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u193 u194 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u195 u196 u197 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u198 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (match l | SrcExpr.constU32 z => (if (z =? 0) then (checkCert envLen letLimit scratchBase totalLocals r cS) else (ctor Option.none [(List Instr)])) | SrcExpr.constBool u199 => (ctor Option.none [(List Instr)]) | SrcExpr.var u200 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u201 u202 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u203 u204 u205 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u206 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u207 u208 u209 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | BinOp.checkedSub => (ctor Option.none [(List Instr)]) | BinOp.checkedMul => (ctor Option.none [(List Instr)]) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cSubZero cS => (match e | SrcExpr.constU32 u210 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u211 => (ctor Option.none [(List Instr)]) | SrcExpr.var u212 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u213 u214 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u215 u216 u217 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u218 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (ctor Option.none [(List Instr)]) | BinOp.checkedSub => (match r | SrcExpr.constU32 z => (if (z =? 0) then (checkCert envLen letLimit scratchBase totalLocals l cS) else (ctor Option.none [(List Instr)])) | SrcExpr.constBool u219 => (ctor Option.none [(List Instr)]) | SrcExpr.var u220 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u221 u222 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u223 u224 u225 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u226 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u227 u228 u229 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | BinOp.checkedMul => (ctor Option.none [(List Instr)]) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cMulOneRight cS => (match e | SrcExpr.constU32 u230 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u231 => (ctor Option.none [(List Instr)]) | SrcExpr.var u232 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u233 u234 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u235 u236 u237 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u238 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (ctor Option.none [(List Instr)]) | BinOp.checkedSub => (ctor Option.none [(List Instr)]) | BinOp.checkedMul => (match r | SrcExpr.constU32 o => (if (o =? 1) then (checkCert envLen letLimit scratchBase totalLocals l cS) else (ctor Option.none [(List Instr)])) | SrcExpr.constBool u239 => (ctor Option.none [(List Instr)]) | SrcExpr.var u240 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u241 u242 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u243 u244 u245 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u246 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u247 u248 u249 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cMulOneLeft cS => (match e | SrcExpr.constU32 u250 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u251 => (ctor Option.none [(List Instr)]) | SrcExpr.var u252 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u253 u254 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u255 u256 u257 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u258 => (ctor Option.none [(List Instr)]) | SrcExpr.binE op l r => (match op | BinOp.checkedAdd => (ctor Option.none [(List Instr)]) | BinOp.checkedSub => (ctor Option.none [(List Instr)]) | BinOp.checkedMul => (match l | SrcExpr.constU32 o => (if (o =? 1) then (checkCert envLen letLimit scratchBase totalLocals r cS) else (ctor Option.none [(List Instr)])) | SrcExpr.constBool u259 => (ctor Option.none [(List Instr)]) | SrcExpr.var u260 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u261 u262 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u263 u264 u265 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u266 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u267 u268 u269 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | BinOp.checkedDiv => (ctor Option.none [(List Instr)]) | BinOp.checkedRem => (ctor Option.none [(List Instr)]) | BinOp.eqU32 => (ctor Option.none [(List Instr)]) | BinOp.neU32 => (ctor Option.none [(List Instr)]) | BinOp.ltU32 => (ctor Option.none [(List Instr)]) | BinOp.leU32 => (ctor Option.none [(List Instr)]) | BinOp.gtU32 => (ctor Option.none [(List Instr)]) | BinOp.geU32 => (ctor Option.none [(List Instr)]) | BinOp.andBool => (ctor Option.none [(List Instr)]) | BinOp.orBool => (ctor Option.none [(List Instr)])) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cIfConstTrue cS => (match e | SrcExpr.constU32 u270 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u271 => (ctor Option.none [(List Instr)]) | SrcExpr.var u272 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u273 u274 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE cond thn u275 => (match cond | SrcExpr.constU32 u276 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool b => (if b then (checkCert envLen letLimit scratchBase totalLocals thn cS) else (ctor Option.none [(List Instr)])) | SrcExpr.var u277 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u278 u279 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u280 u281 u282 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u283 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u284 u285 u286 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | SrcExpr.notE u287 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u288 u289 u290 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cIfConstFalse cS => (match e | SrcExpr.constU32 u291 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u292 => (ctor Option.none [(List Instr)]) | SrcExpr.var u293 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u294 u295 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE cond u296 els => (match cond | SrcExpr.constU32 u297 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool b => (if b then (ctor Option.none [(List Instr)]) else (checkCert envLen letLimit scratchBase totalLocals els cS)) | SrcExpr.var u298 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u299 u300 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u301 u302 u303 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u304 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u305 u306 u307 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | SrcExpr.notE u308 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u309 u310 u311 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cDoubleNot cS => (match e | SrcExpr.constU32 u312 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u313 => (ctor Option.none [(List Instr)]) | SrcExpr.var u314 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u315 u316 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u317 u318 u319 => (ctor Option.none [(List Instr)]) | SrcExpr.notE inner => (match inner | SrcExpr.constU32 u320 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u321 => (ctor Option.none [(List Instr)]) | SrcExpr.var u322 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u323 u324 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u325 u326 u327 => (ctor Option.none [(List Instr)]) | SrcExpr.notE sub => (checkCert envLen letLimit scratchBase totalLocals sub cS) | SrcExpr.binE u328 u329 u330 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | SrcExpr.binE u331 u332 u333 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cIfTrueVar cS => (match e | SrcExpr.constU32 u334 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool u335 => (ctor Option.none [(List Instr)]) | SrcExpr.var u336 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u337 u338 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE cond thn els => (match thn | SrcExpr.constU32 u339 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool b1 => (if b1 then (match els | SrcExpr.constU32 u340 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool b2 => (ctor Option.none [(List Instr)]) | SrcExpr.var idx => (if (idx <? envLen) then (match (checkCert envLen letLimit scratchBase totalLocals cond cS) | Option.some wC => (ctor Option.some [(List Instr)] (listAppend [Instr] wC (cons (ctor Instr.localGet [] (idx + 1)) (cons (ctor Instr.i32Or []) (nil Instr))))) | Option.none => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])) | SrcExpr.letE u342 u343 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u344 u345 u346 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u347 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u348 u349 u350 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])) | SrcExpr.var u351 => (ctor Option.none [(List Instr)]) | SrcExpr.letE u352 u353 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE u354 u355 u356 => (ctor Option.none [(List Instr)]) | SrcExpr.notE u357 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u358 u359 u360 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)])) | SrcExpr.notE u361 => (ctor Option.none [(List Instr)]) | SrcExpr.binE u362 u363 u364 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte ulb => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cMemLen => (match e | SrcExpr.constU32 um1 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool um2 => (ctor Option.none [(List Instr)]) | SrcExpr.var um3 => (ctor Option.none [(List Instr)]) | SrcExpr.letE um4 um5 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE um6 um7 um8 => (ctor Option.none [(List Instr)]) | SrcExpr.notE um9 => (ctor Option.none [(List Instr)]) | SrcExpr.binE um10 um11 um12 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.some [(List Instr)] (cons (ctor Instr.localGet [] 0) (nil Instr))) | SrcExpr.loadByte um13 => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cLoadByte t1 cIdx => (match e | SrcExpr.constU32 ul1 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool ul2 => (ctor Option.none [(List Instr)]) | SrcExpr.var ul3 => (ctor Option.none [(List Instr)]) | SrcExpr.letE ul4 ul5 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE ul6 ul7 ul8 => (ctor Option.none [(List Instr)]) | SrcExpr.notE ul9 => (ctor Option.none [(List Instr)]) | SrcExpr.binE ul10 ul11 ul12 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte idxE => (if (if (scratchBase <=? t1) then (t1 <? totalLocals) else false) then (match (checkCert envLen letLimit scratchBase totalLocals idxE cIdx) | Option.some wIdx => (ctor Option.some [(List Instr)] (listAppend [Instr] wIdx (cons (ctor Instr.localSet [] t1) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.localGet [] 0) (cons (ctor Instr.i32GeU []) (cons (ctor Instr.ifVoid [] (cons (ctor Instr.unreachable []) (nil Instr))) (cons (ctor Instr.localGet [] t1) (cons (ctor Instr.i32Load8U []) (nil Instr)))))))))) | Option.none => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])) | SrcExpr.forLoop ufl1 ufl2 ufl3 ufl4 => (ctor Option.none [(List Instr)]))
+    | Cert.cForLoop tFuel cInit cFuel cCond cStep => (match e | SrcExpr.constU32 uf1 => (ctor Option.none [(List Instr)]) | SrcExpr.constBool uf2 => (ctor Option.none [(List Instr)]) | SrcExpr.var uf3 => (ctor Option.none [(List Instr)]) | SrcExpr.letE uf4 uf5 => (ctor Option.none [(List Instr)]) | SrcExpr.ifE uf6 uf7 uf8 => (ctor Option.none [(List Instr)]) | SrcExpr.notE uf9 => (ctor Option.none [(List Instr)]) | SrcExpr.binE uf10 uf11 uf12 => (ctor Option.none [(List Instr)]) | SrcExpr.memLen => (ctor Option.none [(List Instr)]) | SrcExpr.loadByte uf13 => (ctor Option.none [(List Instr)]) | SrcExpr.forLoop initE fuelE condE stepE => (if (if ((envLen + 1) <? letLimit) then (if ((envLen + 1) <? totalLocals) then (if (scratchBase <=? tFuel) then (tFuel <? totalLocals) else false) else false) else false) then (match (checkCert envLen letLimit scratchBase totalLocals initE cInit) | Option.some wInit => (match (checkCert envLen letLimit scratchBase totalLocals fuelE cFuel) | Option.some wFuel => (match (checkCert (envLen + 1) letLimit (tFuel + 1) totalLocals condE cCond) | Option.some wCond => (match (checkCert (envLen + 1) letLimit (tFuel + 1) totalLocals stepE cStep) | Option.some wStep => (ctor Option.some [(List Instr)] (listAppend [Instr] wInit (listAppend [Instr] wFuel (cons (ctor Instr.localSet [] tFuel) (cons (ctor Instr.localSet [] (envLen + 1)) (cons (ctor Instr.blockVoid [] (cons (ctor Instr.loopVoid [] (cons (ctor Instr.localGet [] tFuel) (cons (ctor Instr.i32Eqz []) (cons (ctor Instr.brIf [] 1) (listAppend [Instr] wCond (cons (ctor Instr.i32Eqz []) (cons (ctor Instr.brIf [] 1) (listAppend [Instr] wStep (cons (ctor Instr.localSet [] (envLen + 1)) (cons (ctor Instr.localGet [] tFuel) (cons (ctor Instr.i32Const [] 1) (cons (ctor Instr.i32Sub []) (cons (ctor Instr.localSet [] tFuel) (cons (ctor Instr.br [] 0) (nil Instr))))))))))))))) (nil Instr))) (cons (ctor Instr.localGet [] (envLen + 1)) (nil Instr)))))))) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) | Option.none => (ctor Option.none [(List Instr)])) else (ctor Option.none [(List Instr)])))),
+  executable: true,
+  recursive_argument: cert
+}
+
+definition{
+  name: checkModule,
+  parameters: [src : SrcFunc, m : WasmModule, cert : Cert],
+  result: Bool,
+  body: (let totalLocals : Nat := ((1 + (project m numParams)) + (project m numExtraLocals)); (let letLimit : Nat := ((1 + (listLen [SrcType] (project src paramTypes))) + (maxLetDepth (project src body))); (if (if ((project m numParams) =? (listLen [SrcType] (project src paramTypes))) then (if (0 <? (project m memPages)) then (totalLocals =? (requiredTotalLocals letLimit cert)) else false) else false) then (match (typeOf (project src paramTypes) (project src body))
+    | Option.some rt => (if (srcTypeEq rt (project src retType)) then (match (checkCert (listLen [SrcType] (project src paramTypes)) letLimit letLimit totalLocals (project src body) cert)
+      | Option.some expectedBody => (instrsEqFuel 100000 (project m body) expectedBody)
+      | Option.none => false) else false)
+    | Option.none => false) else false))),
+  executable: true
+}
+
+\end{semanticmodule}
+\end{lexlean}

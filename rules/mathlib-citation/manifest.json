@@ -1,0 +1,1701 @@
+{
+ "format": "uor/mathlib-citation-plugin/1",
+ "kappaRule": "kappa(x) = \"blake3:\" + hex(BLAKE3(exact bytes of x)), no envelope",
+ "source": {
+  "repository": "https://github.com/leanprover-community/mathlib4",
+  "tag": "v4.32.1",
+  "commit": "520045ab14e26149ee970e2e617ca04b09bde5d6",
+  "builtWith": "leanprover/lean4:v4.32.1",
+  "licence": "Apache-2.0"
+ },
+ "theorems": [
+  {
+   "name": "imp_iff_not_or",
+   "proofKappa": "blake3:b74c55e7c84576160ce5856191ce0fe35bf5c83d2a5a69e24e273645fbb8bdd2",
+   "stmtKappa": "blake3:954dc99a2487df8c6eb244f8cd42f0b8806a154873d5976159c41ec704d3473e",
+   "closureObjects": 129,
+   "plainStatement": "For every proposition a and proposition b, a implies b if and only if not a or b.",
+   "leanSignature": "{a b : Prop} : (a → b) ↔ ¬a ∨ b"
+  },
+  {
+   "name": "not_and_or",
+   "proofKappa": "blake3:8e46e570a4a59cb39a0bebbde2d8f21e28f3508ddde34bb9babf1271cd9c568f",
+   "stmtKappa": "blake3:36de45f5e48f32dc1f5192b8231f7af56d841e8b5e8493cc1a1ea49ba6c6677c",
+   "closureObjects": 132,
+   "plainStatement": "For every proposition a and proposition b, not (a and b) if and only if not a or not b.",
+   "leanSignature": "{a b : Prop} : ¬(a ∧ b) ↔ ¬a ∨ ¬b"
+  },
+  {
+   "name": "not_imp_not",
+   "proofKappa": "blake3:da6bb2c0743c8f3587704cba1ea1874cd8e43822ab99bec39da519d9e0fb4b63",
+   "stmtKappa": "blake3:1040a5323ebad9054babdd3e02a38aaec7213fb3c380ebf2f17389565a2ba262",
+   "closureObjects": 126,
+   "plainStatement": "For every proposition a and proposition b, not a implies not b if and only if b implies a.",
+   "leanSignature": "{a b : Prop} : (¬a → ¬b) ↔ (b → a)"
+  }
+ ],
+ "objectCount": 148,
+ "totalBytes": 256411,
+ "closures": {
+  "imp_iff_not_or": [
+   "blake3:00ae235d9275d05a894e23cab8b51b06feaaf355a621bc8cbe8b0357bc9d0b45",
+   "blake3:0305f3b917709d73f670d83df34771e6f644fdbbe8fa045e6bc28ba75654edf9",
+   "blake3:031e34fd540fdfac05055b906dbd92dbcbc9b4785165b4f2461113c17018f2b5",
+   "blake3:04e5d5557198dcfc09760a23384b46f1387667fe9ec1a1d7b937925484817942",
+   "blake3:052a365b0c9e22ef0992bc272ec3e6630e8d4095fce304e097f0f9bf58527465",
+   "blake3:088750b7af17e8cf43ea1b05ad991a33b1296668a683edf426fffc68608b1213",
+   "blake3:0b2caa00cadc30b7f6033ea04a35aca1262fa4090a67b9d84898b473aa79197a",
+   "blake3:10dfafd9bd8fd4d11c14bd5e6827a46e1c0feae60ce512ebb556afaa0cb1fe89",
+   "blake3:1230c04b29b019daf0d9c1ff678d0269ec3d1ab5d99c5f629b46955917688113",
+   "blake3:14829a604ce6ce5ea7354e235c8c758df5b9a53fcde22c692d7cf03cfdb7edb7",
+   "blake3:1d347b1f1b2d8237964dccb16de92a60025729350f42e7f6b521da70a366ce1f",
+   "blake3:1df69b7edb003b000ac4c7b315d4b4bebcecca5feea5848f9ddbcd8ae03eac60",
+   "blake3:1e034bee655bfb70183ef396179dbd035fbd96f4c6c120cfe81e918ccdce0428",
+   "blake3:210c7d65efff7b44d5fcaf414a5a202daf75ea7e0eb7573b6e72e13f70539c58",
+   "blake3:233b9e52b99fd1cc2cb1accd73f10bc334df7b8d2ca9058e8804392b1d1ec01c",
+   "blake3:252f8f4aaa7da7542e3d6d0a4a65f191ed4c099857674e80db99aee59a9d6308",
+   "blake3:27660d98d0c8009db077a98ed6321c85c21922ea25b5f563b0037967b42059a8",
+   "blake3:27a6f279b12be9dfe3247fddfe1398e2a282e1b02321352818809a3a2ad65cd7",
+   "blake3:27ce399e159fcf40d009e12291a439a619114c98141dfb043155c21d7fe72292",
+   "blake3:281f2f6d3539dd70e006e61644f3c22fe651ebd485c581c6375427e8b1e2f67d",
+   "blake3:2aedf48b6157673454141e422e1dcf9719e34681dad8c19307db63e5839e4a47",
+   "blake3:2d478584baa66d36f0e137c5a58a05f052d8c642286739f72eecb61c4d0c3b38",
+   "blake3:312ee072304570bb90ed32bded36d85904267f467e53375e86b9704371669cc2",
+   "blake3:36714f1524c4930916421ae651c62532247fd61a7b1230f1ec1fdfdd493502b8",
+   "blake3:368bbf9a902da2da97f78c8b495d1f3bec15c42a51708af71d958fd8fcabb76b",
+   "blake3:3af45c4068352a52a60291886262b3d99dd9effe7b25396785a9fbf97eb6fbe0",
+   "blake3:3b04405d365837ee84892c66091253f9229673c9f48bb0eeefe227a81db998b7",
+   "blake3:3cdab9a778ab388ba6fe717308ed9bc2780384cc2a5113ced7c67c7daaea1fcf",
+   "blake3:3d60c6f2afdb0eb2e7167c32246bdd843a067417edb9945e83c6004da9bdb657",
+   "blake3:3f27f44b44e1653d86f5b4b21552c3a4a81b9b904ade5c880305ce1e972e64e4",
+   "blake3:436536f2bd364b200b2217e5cb25f7ebee4761a0bf059dec274183e424dcb3f5",
+   "blake3:4372824f5aa4521b7fe38e4ea1d178ab98a35a35adaae61b3ab15d4862f98585",
+   "blake3:44b556d701f6e13206c4b26167d1d2401e4f58128b748b5d9f9175a7942ee659",
+   "blake3:45d710c60e411edf8eb515fb789da91a4b9209229c79bc485517839f25270777",
+   "blake3:49dc3dc6dc0ba0e62d1201935123cd7ee2ca70977b2560207403ade5f9c54301",
+   "blake3:523cf937cbf43871fa3f17e91ccb91751722208fd6573a484d37e59f85fa4d10",
+   "blake3:52462f5c9950362ec045f06b60c3eb7a854989e503972a69e963bbe3f6cd92ff",
+   "blake3:53c846aa6c132b9d7f59decf8a7e40a46ddcf729523a095997517f927abb7517",
+   "blake3:54b92bd304e9272ffecdddc955d14c23cce78cf3a2718db0f4f14f696474de8a",
+   "blake3:55bbfa40534c34ff2dd135deb9c948245dd06b2eee9cec4f7e1d3d68dded9f5a",
+   "blake3:55bd5a75993b2462fb98c1a1f78922205bfcc20eaf24cca595bbae8f2a0398bf",
+   "blake3:55efaed4f3c8c9d58f6f5f1238f2bb27218b67dd2970934c6b7abf65e362ac42",
+   "blake3:5a6f795e6a3507202b80b26c196b5f3d54c20e10f2639a6a70dbebc710f57942",
+   "blake3:5bc95b28d0d6c2b872aad5ac37dfce3b5dae68f9a7a7a21806bfd1a285f96570",
+   "blake3:5c2bf355dad0ee242dc98514172a526bc7ddceb0d827428dc566dd01a893e15c",
+   "blake3:60f198db9f0d199bb575969f99607f8b91b45b7155bb6a7b38a29f04e5e4b182",
+   "blake3:613b7ef664bb0e0e08d6870739319097f1901ca1a1666043472a2e8426a28db2",
+   "blake3:6536b94e28dcf95f8d7c92773f358755ff7c525b2edb5988d55b418957658e9a",
+   "blake3:66b2a30cf26e389d730fba21c667d159d5c9fc4150fa057f582dd21232046af5",
+   "blake3:67ac75a7e66105e3d6d7ee6150a8f99b452afd7233c14f833248302b6c474757",
+   "blake3:6937d915a80b7f4fbf3426267bba22e52b37b95aae75ed9c8ee04a2c4919d242",
+   "blake3:69c76c5451d3fb44221445cb576915a07b0a30794b59e0a43901bdf780891879",
+   "blake3:6c92830a47a6464bfb23c9f3bfe517f4f4aef808ac910e7352e7f9865315de5e",
+   "blake3:6ca8499c35d49e0bc705bdb350ba215c1bdfcaed9a20b9eb2361a0ee784cef16",
+   "blake3:6db8957f74951d40cf998366e735e9830fcb71fd3adc0d2aa401187ee7c6cf53",
+   "blake3:6ddfc067f27c7c1dcb227e29616808e5386586548e837a0529f2f82b3fea3bfd",
+   "blake3:6ee0e4948fc28f7be74176edb813fd7a0659c38b4a6d2fe9ec62e1166585ba26",
+   "blake3:72759976a09d93640a4c72b1963dbf021c71bb2f4931cfbdb06c46a491aa0d1a",
+   "blake3:770d94cbe6325ac89d59ca0ee76f2047a8b579b85042df2a355c0053bb010c12",
+   "blake3:781f93502f255e5d701299b78b0ace3131082c5da8469d2c6e156d9cf12555d6",
+   "blake3:788cdba1c94a11f42f3c6f0d0a10f2d31f05cfb9cccb0b5bdd3d5e87f54c38c3",
+   "blake3:7b7d148f0486c1baac7497f9d78c4009b4f684915e7eee218dc6f33854bfc57b",
+   "blake3:81f4fd68f86dc93bd47843d1585911a4d88e0ddf2993096567f6d4af439d6c98",
+   "blake3:82c918eac2aacad393eaea803d8af7697d64a60fb96895810cac5f6737f63ada",
+   "blake3:849f9b2eb10c3c2e8db4ad1f90347f237e00cb332d6209c75e3b53222f186c2d",
+   "blake3:87fc370a94772f9cc1bea9d1d39c94df989354c2d8ce216f6e6b2646ed3795e0",
+   "blake3:8813862bd4b2ae653f7cbcf7c4d2b0694051bd65dca0d5c6e49739acf5783b02",
+   "blake3:8921377dd82faee6492186c35dd9099d7cfb7601ba3b0916bb161e55ca6d2283",
+   "blake3:8cb8d3541b0d0932274e3b55a6a5bd8ca61b35903f8ef631b523c86dadd12c9d",
+   "blake3:920f1df3aaa5c12c2f6a496ea0c00bffad723a395dc0bc477076848f461028a1",
+   "blake3:920fdbf581b141802d8e7e2b9513d8805248fcb35975788bb1193e7e54ce2cfa",
+   "blake3:954dc99a2487df8c6eb244f8cd42f0b8806a154873d5976159c41ec704d3473e",
+   "blake3:956f9f091f44a5d12606ee71dbd237706fd9cb4a6c89e14877231d0990277237",
+   "blake3:9885c78b4b85f70402084b3b69bc2231b1f2b5854e8e4f652ba128c08f18dbfb",
+   "blake3:98b6099d12cb66da06fe55b4e627da857bd7f0f4579743dad0bb15a9d6cb1306",
+   "blake3:9d1cd81b2a64bb7652bdb7009e72e9024ef5cdd199186daf25acc5b9494e2ec9",
+   "blake3:9e60cd9a4c5a6c5bf100c73f7499eaf93fc57f8272d4590934696bc3315395fd",
+   "blake3:9f9fd28d03e5c3bea8755c853b6ee0b2f1774bdacef83a4d3a2fd567d52a75d8",
+   "blake3:a0b89de2bb742eb26c395216bc8d93a02ba287a6d7a56674d2d8c9257be2f988",
+   "blake3:a0cabf2aa93426d9f9a16a2880d2e46099b081aa3dda39e55599c94120c18aef",
+   "blake3:a266ebdd9dc74f9a9a45341104b224ecef0e9f506d99fc0016662d6f5340b6b7",
+   "blake3:a48dca65e3eec70029e293ec5e2a70557f13ac9ded290e3bc56cbceedc9433f8",
+   "blake3:a98abd7c989da24475fd65eb39c58086d7976508482cc73e663044deeab64ca7",
+   "blake3:ab868a6e57a6d0cb83c8016a760bda791102a10b72d5876b90ceaecd0075cfd8",
+   "blake3:adfe0f5cb4547514099d56f8cc71d000db5b71f8ac9ca65c00b244a8f9e76a44",
+   "blake3:aef18a56e8b05d7a792d2b1bc8b60f171cffa468525b37e2ea827f94c5abd973",
+   "blake3:afac6b65f374f93f0f9ef3b7d43b7bb400259f690e72d769b2f4a535d7986aa2",
+   "blake3:b27cf5be71c44f4b965eb5f03bfd7e26f1408c3ab712c7776d142dc77ad2c523",
+   "blake3:b473394ff2c3eb03bb8f405ab3082125471cdc1d3bcc18287101e5781c4cf635",
+   "blake3:b598fc1fa72a1fca764a8e6a23a42c0d2ae726d7df945d094709884a5464d107",
+   "blake3:b62bb89e6a3707837671b516aa2c47c66e8318edd9dd1d028087b5169444d104",
+   "blake3:b702a5172a577db8cb340cb8cb3ad31e4f9cfceae8c7bffb971062c0af4f4ad2",
+   "blake3:b74c55e7c84576160ce5856191ce0fe35bf5c83d2a5a69e24e273645fbb8bdd2",
+   "blake3:bc07b68cf6566559952d4a93abd58fcc1c3b8d9f28f258fc329c9f9062d9290d",
+   "blake3:bc0af95327bc5ec3364ace787a0a35f15f2307c35723b750721512720a869241",
+   "blake3:bc76d9aac98df1f054495bf8ed72b3f27f2dd46adc117740908872fe51895c2e",
+   "blake3:bed6505a746812422e369e3784faf196f48fe5e4b7dd262c3916bf35b565f466",
+   "blake3:bf1aa53faef764208e1f6b963e5ded1d4f20ba9da82111fa44f86b3bb6703390",
+   "blake3:c2a23cffa4d83fa25b836fa325557a6b3ca05244f7466c8d272106254cb07f93",
+   "blake3:c2c2c0abbef352bde51daec3522b087e03d6b3002a8fb4c938140ed935f8df80",
+   "blake3:c4168e73ca48bee40f206a0b7e60ac8b93a5222c2f56d55e8c8dcf669137facd",
+   "blake3:c63b7d810539d17f31cd0ba71501949dac53077a5a4b6753a182c3ed40608c77",
+   "blake3:cc13c1ac314004a8e022b9047637a43de0e1dec3dc26aaaf8cf916823dfe90f9",
+   "blake3:cd9c4c88a824057f8a85375d6c84e1d5c47d750631151b3a5dc4469523d995c8",
+   "blake3:d0de727f24d33a0051106ff1d12af257a471dc050ceb2dabf52c051012c2c9f9",
+   "blake3:d14050dfc42af3c5b8185ba2d2164c4e447765984640a31857f7cd2d3743e737",
+   "blake3:d14b31dcf48ca862e89b824508c39c834c74b39ab2b770c2be64f50526a2ffc7",
+   "blake3:d2518fbd593d7114f83d4daebf2b8d614ba4e739dcbd0e4750c39100559e2398",
+   "blake3:d265238a79949ac00f5be34cab0922501ffc582e124fd08a5684345d4ee10560",
+   "blake3:d3ea11c974ebcce52a2976aff3e8c9fc7b31150c5ddedf0db255a08141f05dc2",
+   "blake3:da54e9bd71d2e614a2e6a5fbf3392ce223b3a36d69fc6e432847269f0a5e318d",
+   "blake3:dad461bd193ea09608d424b9a0ca19c2738baf572881a2bd6aa44737d04929bc",
+   "blake3:db58ac8553684a2a62c31b6f95e52a9ada592dd499d684418d965dec32a13b8b",
+   "blake3:debfa3c4e04f365b42fca286f9b0977b25ecfba0f9592c6bfe6236eacf9b06b2",
+   "blake3:df2d13fd4639b2b87d04c9df94ee3059adbc0e1c34d140f23fe89219ab2db0ca",
+   "blake3:e17e6c02d131ef1c48f0c21ef06e7aa0cb4af3b1de67cf258c6de6d78c5625af",
+   "blake3:e478aa1ee021d103b2fadad7c49821a9643525f9aa83ddb42c4f2518e5bc1e6d",
+   "blake3:e9aef9182a648aa30b54b3bb33e30acbde7ebf6627a992cb2ba6dc9d07298af9",
+   "blake3:ebd7e8a9bc48f343ca4e6aa82a0d28a6070cb4370f025f0713d84976ed4b9db0",
+   "blake3:ecb18a490b36cecb299ea8968c93d3efe77194acd67b2c0ed666b136e38ddfa7",
+   "blake3:eee836d39e2a003771101ab9cb25c744fe77bf8e47c09c74e8bd3d9ae72f9dfc",
+   "blake3:efd03081e52ec1118f5be3ea1e705b3bbdac7196261411e6c87e75a3ba3e332d",
+   "blake3:f019701a2d36aa0278c6a8aa6a0d90044ec1f62b14ea835848f3cc82d8ddfe82",
+   "blake3:f305412061f4f2599ef42f6e138265d7bd6980c67531b566ef911b0157f2685e",
+   "blake3:f3b93bb29a25d4e3defb20ff8bfb2da686b1a5d269c4e038f9d1293d9e2aab46",
+   "blake3:f4dcc2c1c29ce3ba8394a41a44f5cc3ecd5153dd49bad9105acc5b87dccaf510",
+   "blake3:f5d7e2f8b1629bf6e77706916b7c0d416b8be7db79d229fc4c5c8eb9de6541c6",
+   "blake3:f709acd5ea75f5b9f24bfe5c4b610aff8a0f106b2ffd0d73cb687b48cc340974",
+   "blake3:fbdd24e1b7038e88f3c9ec87777311d042197c05594e62b46b946bcff5c09372"
+  ],
+  "not_and_or": [
+   "blake3:00ae235d9275d05a894e23cab8b51b06feaaf355a621bc8cbe8b0357bc9d0b45",
+   "blake3:0305f3b917709d73f670d83df34771e6f644fdbbe8fa045e6bc28ba75654edf9",
+   "blake3:031e34fd540fdfac05055b906dbd92dbcbc9b4785165b4f2461113c17018f2b5",
+   "blake3:04e5d5557198dcfc09760a23384b46f1387667fe9ec1a1d7b937925484817942",
+   "blake3:052a365b0c9e22ef0992bc272ec3e6630e8d4095fce304e097f0f9bf58527465",
+   "blake3:088750b7af17e8cf43ea1b05ad991a33b1296668a683edf426fffc68608b1213",
+   "blake3:0b2caa00cadc30b7f6033ea04a35aca1262fa4090a67b9d84898b473aa79197a",
+   "blake3:10dfafd9bd8fd4d11c14bd5e6827a46e1c0feae60ce512ebb556afaa0cb1fe89",
+   "blake3:1230c04b29b019daf0d9c1ff678d0269ec3d1ab5d99c5f629b46955917688113",
+   "blake3:14228867144773d84abdda5653decdea9c1fff174eb79950d169821273000bb4",
+   "blake3:14829a604ce6ce5ea7354e235c8c758df5b9a53fcde22c692d7cf03cfdb7edb7",
+   "blake3:1d347b1f1b2d8237964dccb16de92a60025729350f42e7f6b521da70a366ce1f",
+   "blake3:1df69b7edb003b000ac4c7b315d4b4bebcecca5feea5848f9ddbcd8ae03eac60",
+   "blake3:1e034bee655bfb70183ef396179dbd035fbd96f4c6c120cfe81e918ccdce0428",
+   "blake3:210c7d65efff7b44d5fcaf414a5a202daf75ea7e0eb7573b6e72e13f70539c58",
+   "blake3:233b9e52b99fd1cc2cb1accd73f10bc334df7b8d2ca9058e8804392b1d1ec01c",
+   "blake3:252f8f4aaa7da7542e3d6d0a4a65f191ed4c099857674e80db99aee59a9d6308",
+   "blake3:27660d98d0c8009db077a98ed6321c85c21922ea25b5f563b0037967b42059a8",
+   "blake3:27a6f279b12be9dfe3247fddfe1398e2a282e1b02321352818809a3a2ad65cd7",
+   "blake3:27ce399e159fcf40d009e12291a439a619114c98141dfb043155c21d7fe72292",
+   "blake3:281f2f6d3539dd70e006e61644f3c22fe651ebd485c581c6375427e8b1e2f67d",
+   "blake3:2aedf48b6157673454141e422e1dcf9719e34681dad8c19307db63e5839e4a47",
+   "blake3:2d478584baa66d36f0e137c5a58a05f052d8c642286739f72eecb61c4d0c3b38",
+   "blake3:312ee072304570bb90ed32bded36d85904267f467e53375e86b9704371669cc2",
+   "blake3:31ec6600adb4e3a1e59e90f391c25e9f177efd1166598fdfbad60b661e56db44",
+   "blake3:36714f1524c4930916421ae651c62532247fd61a7b1230f1ec1fdfdd493502b8",
+   "blake3:368bbf9a902da2da97f78c8b495d1f3bec15c42a51708af71d958fd8fcabb76b",
+   "blake3:36de45f5e48f32dc1f5192b8231f7af56d841e8b5e8493cc1a1ea49ba6c6677c",
+   "blake3:3af45c4068352a52a60291886262b3d99dd9effe7b25396785a9fbf97eb6fbe0",
+   "blake3:3b04405d365837ee84892c66091253f9229673c9f48bb0eeefe227a81db998b7",
+   "blake3:3cdab9a778ab388ba6fe717308ed9bc2780384cc2a5113ced7c67c7daaea1fcf",
+   "blake3:3d60c6f2afdb0eb2e7167c32246bdd843a067417edb9945e83c6004da9bdb657",
+   "blake3:3f27f44b44e1653d86f5b4b21552c3a4a81b9b904ade5c880305ce1e972e64e4",
+   "blake3:42e66b34eb15affde11ef9d9bb8a3aa845d987fbaab3a8be87d8f16949304e8f",
+   "blake3:436536f2bd364b200b2217e5cb25f7ebee4761a0bf059dec274183e424dcb3f5",
+   "blake3:4372824f5aa4521b7fe38e4ea1d178ab98a35a35adaae61b3ab15d4862f98585",
+   "blake3:44b556d701f6e13206c4b26167d1d2401e4f58128b748b5d9f9175a7942ee659",
+   "blake3:45d710c60e411edf8eb515fb789da91a4b9209229c79bc485517839f25270777",
+   "blake3:49dc3dc6dc0ba0e62d1201935123cd7ee2ca70977b2560207403ade5f9c54301",
+   "blake3:523cf937cbf43871fa3f17e91ccb91751722208fd6573a484d37e59f85fa4d10",
+   "blake3:52462f5c9950362ec045f06b60c3eb7a854989e503972a69e963bbe3f6cd92ff",
+   "blake3:53c846aa6c132b9d7f59decf8a7e40a46ddcf729523a095997517f927abb7517",
+   "blake3:54b92bd304e9272ffecdddc955d14c23cce78cf3a2718db0f4f14f696474de8a",
+   "blake3:55bbfa40534c34ff2dd135deb9c948245dd06b2eee9cec4f7e1d3d68dded9f5a",
+   "blake3:55bd5a75993b2462fb98c1a1f78922205bfcc20eaf24cca595bbae8f2a0398bf",
+   "blake3:55efaed4f3c8c9d58f6f5f1238f2bb27218b67dd2970934c6b7abf65e362ac42",
+   "blake3:5a6f795e6a3507202b80b26c196b5f3d54c20e10f2639a6a70dbebc710f57942",
+   "blake3:5bc95b28d0d6c2b872aad5ac37dfce3b5dae68f9a7a7a21806bfd1a285f96570",
+   "blake3:5c2bf355dad0ee242dc98514172a526bc7ddceb0d827428dc566dd01a893e15c",
+   "blake3:613b7ef664bb0e0e08d6870739319097f1901ca1a1666043472a2e8426a28db2",
+   "blake3:6536b94e28dcf95f8d7c92773f358755ff7c525b2edb5988d55b418957658e9a",
+   "blake3:65a46970b979e96db1101cf6ab5a755bf8e254077156288081a5777572ea5fcd",
+   "blake3:66b2a30cf26e389d730fba21c667d159d5c9fc4150fa057f582dd21232046af5",
+   "blake3:67ac75a7e66105e3d6d7ee6150a8f99b452afd7233c14f833248302b6c474757",
+   "blake3:6937d915a80b7f4fbf3426267bba22e52b37b95aae75ed9c8ee04a2c4919d242",
+   "blake3:69c76c5451d3fb44221445cb576915a07b0a30794b59e0a43901bdf780891879",
+   "blake3:6c92830a47a6464bfb23c9f3bfe517f4f4aef808ac910e7352e7f9865315de5e",
+   "blake3:6ca8499c35d49e0bc705bdb350ba215c1bdfcaed9a20b9eb2361a0ee784cef16",
+   "blake3:6db8957f74951d40cf998366e735e9830fcb71fd3adc0d2aa401187ee7c6cf53",
+   "blake3:6ddfc067f27c7c1dcb227e29616808e5386586548e837a0529f2f82b3fea3bfd",
+   "blake3:6ee0e4948fc28f7be74176edb813fd7a0659c38b4a6d2fe9ec62e1166585ba26",
+   "blake3:72759976a09d93640a4c72b1963dbf021c71bb2f4931cfbdb06c46a491aa0d1a",
+   "blake3:770d94cbe6325ac89d59ca0ee76f2047a8b579b85042df2a355c0053bb010c12",
+   "blake3:781f93502f255e5d701299b78b0ace3131082c5da8469d2c6e156d9cf12555d6",
+   "blake3:788cdba1c94a11f42f3c6f0d0a10f2d31f05cfb9cccb0b5bdd3d5e87f54c38c3",
+   "blake3:7b7d148f0486c1baac7497f9d78c4009b4f684915e7eee218dc6f33854bfc57b",
+   "blake3:81f4fd68f86dc93bd47843d1585911a4d88e0ddf2993096567f6d4af439d6c98",
+   "blake3:82c918eac2aacad393eaea803d8af7697d64a60fb96895810cac5f6737f63ada",
+   "blake3:849f9b2eb10c3c2e8db4ad1f90347f237e00cb332d6209c75e3b53222f186c2d",
+   "blake3:85a4906e24d75d07d4b6b373e195250f62a8c1194b7fad6e5ff622e6a10d7bed",
+   "blake3:87fc370a94772f9cc1bea9d1d39c94df989354c2d8ce216f6e6b2646ed3795e0",
+   "blake3:8813862bd4b2ae653f7cbcf7c4d2b0694051bd65dca0d5c6e49739acf5783b02",
+   "blake3:8921377dd82faee6492186c35dd9099d7cfb7601ba3b0916bb161e55ca6d2283",
+   "blake3:8cb8d3541b0d0932274e3b55a6a5bd8ca61b35903f8ef631b523c86dadd12c9d",
+   "blake3:8e46e570a4a59cb39a0bebbde2d8f21e28f3508ddde34bb9babf1271cd9c568f",
+   "blake3:920f1df3aaa5c12c2f6a496ea0c00bffad723a395dc0bc477076848f461028a1",
+   "blake3:920fdbf581b141802d8e7e2b9513d8805248fcb35975788bb1193e7e54ce2cfa",
+   "blake3:956f9f091f44a5d12606ee71dbd237706fd9cb4a6c89e14877231d0990277237",
+   "blake3:9885c78b4b85f70402084b3b69bc2231b1f2b5854e8e4f652ba128c08f18dbfb",
+   "blake3:98b6099d12cb66da06fe55b4e627da857bd7f0f4579743dad0bb15a9d6cb1306",
+   "blake3:9aafa57b8aa883d78531348924eeec085b3bcc6de2545e20794f84c34f9a7dd8",
+   "blake3:9d1cd81b2a64bb7652bdb7009e72e9024ef5cdd199186daf25acc5b9494e2ec9",
+   "blake3:9e60cd9a4c5a6c5bf100c73f7499eaf93fc57f8272d4590934696bc3315395fd",
+   "blake3:9f9fd28d03e5c3bea8755c853b6ee0b2f1774bdacef83a4d3a2fd567d52a75d8",
+   "blake3:a0b89de2bb742eb26c395216bc8d93a02ba287a6d7a56674d2d8c9257be2f988",
+   "blake3:a0cabf2aa93426d9f9a16a2880d2e46099b081aa3dda39e55599c94120c18aef",
+   "blake3:a266ebdd9dc74f9a9a45341104b224ecef0e9f506d99fc0016662d6f5340b6b7",
+   "blake3:a48dca65e3eec70029e293ec5e2a70557f13ac9ded290e3bc56cbceedc9433f8",
+   "blake3:a98abd7c989da24475fd65eb39c58086d7976508482cc73e663044deeab64ca7",
+   "blake3:ab868a6e57a6d0cb83c8016a760bda791102a10b72d5876b90ceaecd0075cfd8",
+   "blake3:adfe0f5cb4547514099d56f8cc71d000db5b71f8ac9ca65c00b244a8f9e76a44",
+   "blake3:afac6b65f374f93f0f9ef3b7d43b7bb400259f690e72d769b2f4a535d7986aa2",
+   "blake3:b473394ff2c3eb03bb8f405ab3082125471cdc1d3bcc18287101e5781c4cf635",
+   "blake3:b598fc1fa72a1fca764a8e6a23a42c0d2ae726d7df945d094709884a5464d107",
+   "blake3:b62bb89e6a3707837671b516aa2c47c66e8318edd9dd1d028087b5169444d104",
+   "blake3:b702a5172a577db8cb340cb8cb3ad31e4f9cfceae8c7bffb971062c0af4f4ad2",
+   "blake3:ba2a0fb25eb38d85115b0d4f7a29d24a8e7c8e996937a42d8d99ea5a80b58190",
+   "blake3:bc07b68cf6566559952d4a93abd58fcc1c3b8d9f28f258fc329c9f9062d9290d",
+   "blake3:bc76d9aac98df1f054495bf8ed72b3f27f2dd46adc117740908872fe51895c2e",
+   "blake3:bed6505a746812422e369e3784faf196f48fe5e4b7dd262c3916bf35b565f466",
+   "blake3:bf1aa53faef764208e1f6b963e5ded1d4f20ba9da82111fa44f86b3bb6703390",
+   "blake3:c07cc5c5a3110506552a1bbc909503a0bb689973a4e4a279715573b37104bd6f",
+   "blake3:c2a23cffa4d83fa25b836fa325557a6b3ca05244f7466c8d272106254cb07f93",
+   "blake3:c2c2c0abbef352bde51daec3522b087e03d6b3002a8fb4c938140ed935f8df80",
+   "blake3:c4168e73ca48bee40f206a0b7e60ac8b93a5222c2f56d55e8c8dcf669137facd",
+   "blake3:c63b7d810539d17f31cd0ba71501949dac53077a5a4b6753a182c3ed40608c77",
+   "blake3:cc13c1ac314004a8e022b9047637a43de0e1dec3dc26aaaf8cf916823dfe90f9",
+   "blake3:cd9c4c88a824057f8a85375d6c84e1d5c47d750631151b3a5dc4469523d995c8",
+   "blake3:d0de727f24d33a0051106ff1d12af257a471dc050ceb2dabf52c051012c2c9f9",
+   "blake3:d14050dfc42af3c5b8185ba2d2164c4e447765984640a31857f7cd2d3743e737",
+   "blake3:d14b31dcf48ca862e89b824508c39c834c74b39ab2b770c2be64f50526a2ffc7",
+   "blake3:d2518fbd593d7114f83d4daebf2b8d614ba4e739dcbd0e4750c39100559e2398",
+   "blake3:d265238a79949ac00f5be34cab0922501ffc582e124fd08a5684345d4ee10560",
+   "blake3:d3ea11c974ebcce52a2976aff3e8c9fc7b31150c5ddedf0db255a08141f05dc2",
+   "blake3:da54e9bd71d2e614a2e6a5fbf3392ce223b3a36d69fc6e432847269f0a5e318d",
+   "blake3:dad461bd193ea09608d424b9a0ca19c2738baf572881a2bd6aa44737d04929bc",
+   "blake3:db58ac8553684a2a62c31b6f95e52a9ada592dd499d684418d965dec32a13b8b",
+   "blake3:debfa3c4e04f365b42fca286f9b0977b25ecfba0f9592c6bfe6236eacf9b06b2",
+   "blake3:df2d13fd4639b2b87d04c9df94ee3059adbc0e1c34d140f23fe89219ab2db0ca",
+   "blake3:e478aa1ee021d103b2fadad7c49821a9643525f9aa83ddb42c4f2518e5bc1e6d",
+   "blake3:e9aef9182a648aa30b54b3bb33e30acbde7ebf6627a992cb2ba6dc9d07298af9",
+   "blake3:ebd7e8a9bc48f343ca4e6aa82a0d28a6070cb4370f025f0713d84976ed4b9db0",
+   "blake3:ecb18a490b36cecb299ea8968c93d3efe77194acd67b2c0ed666b136e38ddfa7",
+   "blake3:edb5c1f747c013f38de377cb93f84002dce5d26147740449c3532771391d9590",
+   "blake3:eee836d39e2a003771101ab9cb25c744fe77bf8e47c09c74e8bd3d9ae72f9dfc",
+   "blake3:efd03081e52ec1118f5be3ea1e705b3bbdac7196261411e6c87e75a3ba3e332d",
+   "blake3:f019701a2d36aa0278c6a8aa6a0d90044ec1f62b14ea835848f3cc82d8ddfe82",
+   "blake3:f305412061f4f2599ef42f6e138265d7bd6980c67531b566ef911b0157f2685e",
+   "blake3:f4dcc2c1c29ce3ba8394a41a44f5cc3ecd5153dd49bad9105acc5b87dccaf510",
+   "blake3:f5d7e2f8b1629bf6e77706916b7c0d416b8be7db79d229fc4c5c8eb9de6541c6",
+   "blake3:f709acd5ea75f5b9f24bfe5c4b610aff8a0f106b2ffd0d73cb687b48cc340974",
+   "blake3:fbdd24e1b7038e88f3c9ec87777311d042197c05594e62b46b946bcff5c09372"
+  ],
+  "not_imp_not": [
+   "blake3:00ae235d9275d05a894e23cab8b51b06feaaf355a621bc8cbe8b0357bc9d0b45",
+   "blake3:0305f3b917709d73f670d83df34771e6f644fdbbe8fa045e6bc28ba75654edf9",
+   "blake3:031e34fd540fdfac05055b906dbd92dbcbc9b4785165b4f2461113c17018f2b5",
+   "blake3:04e5d5557198dcfc09760a23384b46f1387667fe9ec1a1d7b937925484817942",
+   "blake3:052a365b0c9e22ef0992bc272ec3e6630e8d4095fce304e097f0f9bf58527465",
+   "blake3:088750b7af17e8cf43ea1b05ad991a33b1296668a683edf426fffc68608b1213",
+   "blake3:0b2caa00cadc30b7f6033ea04a35aca1262fa4090a67b9d84898b473aa79197a",
+   "blake3:0d62d023f2522e112b7907e1db336437731dd74f4691402d48859ccff5e44bb1",
+   "blake3:1040a5323ebad9054babdd3e02a38aaec7213fb3c380ebf2f17389565a2ba262",
+   "blake3:10dfafd9bd8fd4d11c14bd5e6827a46e1c0feae60ce512ebb556afaa0cb1fe89",
+   "blake3:1230c04b29b019daf0d9c1ff678d0269ec3d1ab5d99c5f629b46955917688113",
+   "blake3:14829a604ce6ce5ea7354e235c8c758df5b9a53fcde22c692d7cf03cfdb7edb7",
+   "blake3:1585edccf043070e60bd1bf9f8ae669527f900f4f4b17a86225d6098a87d1f85",
+   "blake3:1d347b1f1b2d8237964dccb16de92a60025729350f42e7f6b521da70a366ce1f",
+   "blake3:1df69b7edb003b000ac4c7b315d4b4bebcecca5feea5848f9ddbcd8ae03eac60",
+   "blake3:1e034bee655bfb70183ef396179dbd035fbd96f4c6c120cfe81e918ccdce0428",
+   "blake3:210c7d65efff7b44d5fcaf414a5a202daf75ea7e0eb7573b6e72e13f70539c58",
+   "blake3:233b9e52b99fd1cc2cb1accd73f10bc334df7b8d2ca9058e8804392b1d1ec01c",
+   "blake3:252f8f4aaa7da7542e3d6d0a4a65f191ed4c099857674e80db99aee59a9d6308",
+   "blake3:27660d98d0c8009db077a98ed6321c85c21922ea25b5f563b0037967b42059a8",
+   "blake3:27a6f279b12be9dfe3247fddfe1398e2a282e1b02321352818809a3a2ad65cd7",
+   "blake3:27ce399e159fcf40d009e12291a439a619114c98141dfb043155c21d7fe72292",
+   "blake3:281f2f6d3539dd70e006e61644f3c22fe651ebd485c581c6375427e8b1e2f67d",
+   "blake3:2aedf48b6157673454141e422e1dcf9719e34681dad8c19307db63e5839e4a47",
+   "blake3:2d478584baa66d36f0e137c5a58a05f052d8c642286739f72eecb61c4d0c3b38",
+   "blake3:312ee072304570bb90ed32bded36d85904267f467e53375e86b9704371669cc2",
+   "blake3:36714f1524c4930916421ae651c62532247fd61a7b1230f1ec1fdfdd493502b8",
+   "blake3:368bbf9a902da2da97f78c8b495d1f3bec15c42a51708af71d958fd8fcabb76b",
+   "blake3:3af45c4068352a52a60291886262b3d99dd9effe7b25396785a9fbf97eb6fbe0",
+   "blake3:3b04405d365837ee84892c66091253f9229673c9f48bb0eeefe227a81db998b7",
+   "blake3:3cdab9a778ab388ba6fe717308ed9bc2780384cc2a5113ced7c67c7daaea1fcf",
+   "blake3:3d60c6f2afdb0eb2e7167c32246bdd843a067417edb9945e83c6004da9bdb657",
+   "blake3:3f27f44b44e1653d86f5b4b21552c3a4a81b9b904ade5c880305ce1e972e64e4",
+   "blake3:436536f2bd364b200b2217e5cb25f7ebee4761a0bf059dec274183e424dcb3f5",
+   "blake3:4372824f5aa4521b7fe38e4ea1d178ab98a35a35adaae61b3ab15d4862f98585",
+   "blake3:45d710c60e411edf8eb515fb789da91a4b9209229c79bc485517839f25270777",
+   "blake3:49dc3dc6dc0ba0e62d1201935123cd7ee2ca70977b2560207403ade5f9c54301",
+   "blake3:523cf937cbf43871fa3f17e91ccb91751722208fd6573a484d37e59f85fa4d10",
+   "blake3:52462f5c9950362ec045f06b60c3eb7a854989e503972a69e963bbe3f6cd92ff",
+   "blake3:53c846aa6c132b9d7f59decf8a7e40a46ddcf729523a095997517f927abb7517",
+   "blake3:54b92bd304e9272ffecdddc955d14c23cce78cf3a2718db0f4f14f696474de8a",
+   "blake3:55bbfa40534c34ff2dd135deb9c948245dd06b2eee9cec4f7e1d3d68dded9f5a",
+   "blake3:55bd5a75993b2462fb98c1a1f78922205bfcc20eaf24cca595bbae8f2a0398bf",
+   "blake3:55efaed4f3c8c9d58f6f5f1238f2bb27218b67dd2970934c6b7abf65e362ac42",
+   "blake3:5838aed82f1bbf536a71f25eaa296528f4fe168aa4bc8337e64cd36bb31435fe",
+   "blake3:5a6f795e6a3507202b80b26c196b5f3d54c20e10f2639a6a70dbebc710f57942",
+   "blake3:5bc95b28d0d6c2b872aad5ac37dfce3b5dae68f9a7a7a21806bfd1a285f96570",
+   "blake3:5c2bf355dad0ee242dc98514172a526bc7ddceb0d827428dc566dd01a893e15c",
+   "blake3:613b7ef664bb0e0e08d6870739319097f1901ca1a1666043472a2e8426a28db2",
+   "blake3:6536b94e28dcf95f8d7c92773f358755ff7c525b2edb5988d55b418957658e9a",
+   "blake3:66b2a30cf26e389d730fba21c667d159d5c9fc4150fa057f582dd21232046af5",
+   "blake3:67ac75a7e66105e3d6d7ee6150a8f99b452afd7233c14f833248302b6c474757",
+   "blake3:6937d915a80b7f4fbf3426267bba22e52b37b95aae75ed9c8ee04a2c4919d242",
+   "blake3:69c76c5451d3fb44221445cb576915a07b0a30794b59e0a43901bdf780891879",
+   "blake3:6ca8499c35d49e0bc705bdb350ba215c1bdfcaed9a20b9eb2361a0ee784cef16",
+   "blake3:6db8957f74951d40cf998366e735e9830fcb71fd3adc0d2aa401187ee7c6cf53",
+   "blake3:6ddfc067f27c7c1dcb227e29616808e5386586548e837a0529f2f82b3fea3bfd",
+   "blake3:6ee0e4948fc28f7be74176edb813fd7a0659c38b4a6d2fe9ec62e1166585ba26",
+   "blake3:72759976a09d93640a4c72b1963dbf021c71bb2f4931cfbdb06c46a491aa0d1a",
+   "blake3:770d94cbe6325ac89d59ca0ee76f2047a8b579b85042df2a355c0053bb010c12",
+   "blake3:781f93502f255e5d701299b78b0ace3131082c5da8469d2c6e156d9cf12555d6",
+   "blake3:788cdba1c94a11f42f3c6f0d0a10f2d31f05cfb9cccb0b5bdd3d5e87f54c38c3",
+   "blake3:7b7d148f0486c1baac7497f9d78c4009b4f684915e7eee218dc6f33854bfc57b",
+   "blake3:81f4fd68f86dc93bd47843d1585911a4d88e0ddf2993096567f6d4af439d6c98",
+   "blake3:82c918eac2aacad393eaea803d8af7697d64a60fb96895810cac5f6737f63ada",
+   "blake3:849f9b2eb10c3c2e8db4ad1f90347f237e00cb332d6209c75e3b53222f186c2d",
+   "blake3:8653ba0a5f79c769632232904b7794a4960a27a74c951a8009cdea8c3978b48f",
+   "blake3:87fc370a94772f9cc1bea9d1d39c94df989354c2d8ce216f6e6b2646ed3795e0",
+   "blake3:8813862bd4b2ae653f7cbcf7c4d2b0694051bd65dca0d5c6e49739acf5783b02",
+   "blake3:8921377dd82faee6492186c35dd9099d7cfb7601ba3b0916bb161e55ca6d2283",
+   "blake3:8cb8d3541b0d0932274e3b55a6a5bd8ca61b35903f8ef631b523c86dadd12c9d",
+   "blake3:920f1df3aaa5c12c2f6a496ea0c00bffad723a395dc0bc477076848f461028a1",
+   "blake3:920fdbf581b141802d8e7e2b9513d8805248fcb35975788bb1193e7e54ce2cfa",
+   "blake3:956f9f091f44a5d12606ee71dbd237706fd9cb4a6c89e14877231d0990277237",
+   "blake3:9885c78b4b85f70402084b3b69bc2231b1f2b5854e8e4f652ba128c08f18dbfb",
+   "blake3:98b6099d12cb66da06fe55b4e627da857bd7f0f4579743dad0bb15a9d6cb1306",
+   "blake3:9d1cd81b2a64bb7652bdb7009e72e9024ef5cdd199186daf25acc5b9494e2ec9",
+   "blake3:9e60cd9a4c5a6c5bf100c73f7499eaf93fc57f8272d4590934696bc3315395fd",
+   "blake3:9f9fd28d03e5c3bea8755c853b6ee0b2f1774bdacef83a4d3a2fd567d52a75d8",
+   "blake3:a0b89de2bb742eb26c395216bc8d93a02ba287a6d7a56674d2d8c9257be2f988",
+   "blake3:a0cabf2aa93426d9f9a16a2880d2e46099b081aa3dda39e55599c94120c18aef",
+   "blake3:a266ebdd9dc74f9a9a45341104b224ecef0e9f506d99fc0016662d6f5340b6b7",
+   "blake3:a349c62f195a1c98b57f6af6ce78a7a0e4375e93c3de91d96f7190c374fd7eb9",
+   "blake3:a48dca65e3eec70029e293ec5e2a70557f13ac9ded290e3bc56cbceedc9433f8",
+   "blake3:a98abd7c989da24475fd65eb39c58086d7976508482cc73e663044deeab64ca7",
+   "blake3:ab868a6e57a6d0cb83c8016a760bda791102a10b72d5876b90ceaecd0075cfd8",
+   "blake3:adfe0f5cb4547514099d56f8cc71d000db5b71f8ac9ca65c00b244a8f9e76a44",
+   "blake3:afac6b65f374f93f0f9ef3b7d43b7bb400259f690e72d769b2f4a535d7986aa2",
+   "blake3:b473394ff2c3eb03bb8f405ab3082125471cdc1d3bcc18287101e5781c4cf635",
+   "blake3:b598fc1fa72a1fca764a8e6a23a42c0d2ae726d7df945d094709884a5464d107",
+   "blake3:b62bb89e6a3707837671b516aa2c47c66e8318edd9dd1d028087b5169444d104",
+   "blake3:b702a5172a577db8cb340cb8cb3ad31e4f9cfceae8c7bffb971062c0af4f4ad2",
+   "blake3:bc07b68cf6566559952d4a93abd58fcc1c3b8d9f28f258fc329c9f9062d9290d",
+   "blake3:bc76d9aac98df1f054495bf8ed72b3f27f2dd46adc117740908872fe51895c2e",
+   "blake3:bed6505a746812422e369e3784faf196f48fe5e4b7dd262c3916bf35b565f466",
+   "blake3:bf1aa53faef764208e1f6b963e5ded1d4f20ba9da82111fa44f86b3bb6703390",
+   "blake3:c2a23cffa4d83fa25b836fa325557a6b3ca05244f7466c8d272106254cb07f93",
+   "blake3:c2c2c0abbef352bde51daec3522b087e03d6b3002a8fb4c938140ed935f8df80",
+   "blake3:c4168e73ca48bee40f206a0b7e60ac8b93a5222c2f56d55e8c8dcf669137facd",
+   "blake3:c63b7d810539d17f31cd0ba71501949dac53077a5a4b6753a182c3ed40608c77",
+   "blake3:cc13c1ac314004a8e022b9047637a43de0e1dec3dc26aaaf8cf916823dfe90f9",
+   "blake3:cd9c4c88a824057f8a85375d6c84e1d5c47d750631151b3a5dc4469523d995c8",
+   "blake3:d0de727f24d33a0051106ff1d12af257a471dc050ceb2dabf52c051012c2c9f9",
+   "blake3:d14050dfc42af3c5b8185ba2d2164c4e447765984640a31857f7cd2d3743e737",
+   "blake3:d14b31dcf48ca862e89b824508c39c834c74b39ab2b770c2be64f50526a2ffc7",
+   "blake3:d2518fbd593d7114f83d4daebf2b8d614ba4e739dcbd0e4750c39100559e2398",
+   "blake3:d265238a79949ac00f5be34cab0922501ffc582e124fd08a5684345d4ee10560",
+   "blake3:d3ea11c974ebcce52a2976aff3e8c9fc7b31150c5ddedf0db255a08141f05dc2",
+   "blake3:da54e9bd71d2e614a2e6a5fbf3392ce223b3a36d69fc6e432847269f0a5e318d",
+   "blake3:da6bb2c0743c8f3587704cba1ea1874cd8e43822ab99bec39da519d9e0fb4b63",
+   "blake3:dad461bd193ea09608d424b9a0ca19c2738baf572881a2bd6aa44737d04929bc",
+   "blake3:db58ac8553684a2a62c31b6f95e52a9ada592dd499d684418d965dec32a13b8b",
+   "blake3:debfa3c4e04f365b42fca286f9b0977b25ecfba0f9592c6bfe6236eacf9b06b2",
+   "blake3:df2d13fd4639b2b87d04c9df94ee3059adbc0e1c34d140f23fe89219ab2db0ca",
+   "blake3:e478aa1ee021d103b2fadad7c49821a9643525f9aa83ddb42c4f2518e5bc1e6d",
+   "blake3:e9aef9182a648aa30b54b3bb33e30acbde7ebf6627a992cb2ba6dc9d07298af9",
+   "blake3:ebd7e8a9bc48f343ca4e6aa82a0d28a6070cb4370f025f0713d84976ed4b9db0",
+   "blake3:ecb18a490b36cecb299ea8968c93d3efe77194acd67b2c0ed666b136e38ddfa7",
+   "blake3:eee836d39e2a003771101ab9cb25c744fe77bf8e47c09c74e8bd3d9ae72f9dfc",
+   "blake3:efd03081e52ec1118f5be3ea1e705b3bbdac7196261411e6c87e75a3ba3e332d",
+   "blake3:f019701a2d36aa0278c6a8aa6a0d90044ec1f62b14ea835848f3cc82d8ddfe82",
+   "blake3:f07f12696451699654dd83dbc07894471df8447120582bffa1b365352e077bb1",
+   "blake3:f305412061f4f2599ef42f6e138265d7bd6980c67531b566ef911b0157f2685e",
+   "blake3:f4dcc2c1c29ce3ba8394a41a44f5cc3ecd5153dd49bad9105acc5b87dccaf510",
+   "blake3:f709acd5ea75f5b9f24bfe5c4b610aff8a0f106b2ffd0d73cb687b48cc340974",
+   "blake3:fbdd24e1b7038e88f3c9ec87777311d042197c05594e62b46b946bcff5c09372"
+  ]
+ },
+ "objects": [
+  {
+   "kappa": "blake3:00ae235d9275d05a894e23cab8b51b06feaaf355a621bc8cbe8b0357bc9d0b45",
+   "bytes": 2631,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Exists",
+    "Exists.intro",
+    "Exists.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:0305f3b917709d73f670d83df34771e6f644fdbbe8fa045e6bc28ba75654edf9",
+   "bytes": 953,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:031e34fd540fdfac05055b906dbd92dbcbc9b4785165b4f2461113c17018f2b5",
+   "bytes": 748,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Iff.mpr"
+   ]
+  },
+  {
+   "kappa": "blake3:04e5d5557198dcfc09760a23384b46f1387667fe9ec1a1d7b937925484817942",
+   "bytes": 2024,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "congrArg"
+   ]
+  },
+  {
+   "kappa": "blake3:052a365b0c9e22ef0992bc272ec3e6630e8d4095fce304e097f0f9bf58527465",
+   "bytes": 1328,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "eq_iff_iff._simp_1"
+   ]
+  },
+  {
+   "kappa": "blake3:088750b7af17e8cf43ea1b05ad991a33b1296668a683edf426fffc68608b1213",
+   "bytes": 3168,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "_private.Init.Prelude.0.ne_true_of_eq_false.match_1_1"
+   ]
+  },
+  {
+   "kappa": "blake3:0b2caa00cadc30b7f6033ea04a35aca1262fa4090a67b9d84898b473aa79197a",
+   "bytes": 486,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "trivial"
+   ]
+  },
+  {
+   "kappa": "blake3:0d62d023f2522e112b7907e1db336437731dd74f4691402d48859ccff5e44bb1",
+   "bytes": 888,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:1040a5323ebad9054babdd3e02a38aaec7213fb3c380ebf2f17389565a2ba262",
+   "bytes": 758,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:10dfafd9bd8fd4d11c14bd5e6827a46e1c0feae60ce512ebb556afaa0cb1fe89",
+   "bytes": 729,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:1230c04b29b019daf0d9c1ff678d0269ec3d1ab5d99c5f629b46955917688113",
+   "bytes": 1092,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "rfl"
+   ]
+  },
+  {
+   "kappa": "blake3:14228867144773d84abdda5653decdea9c1fff174eb79950d169821273000bb4",
+   "bytes": 1293,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:14829a604ce6ce5ea7354e235c8c758df5b9a53fcde22c692d7cf03cfdb7edb7",
+   "bytes": 2723,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Subtype",
+    "Subtype.mk",
+    "Subtype.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:1585edccf043070e60bd1bf9f8ae669527f900f4f4b17a86225d6098a87d1f85",
+   "bytes": 1001,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:1d347b1f1b2d8237964dccb16de92a60025729350f42e7f6b521da70a366ce1f",
+   "bytes": 3177,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "of_decide_eq_true"
+   ]
+  },
+  {
+   "kappa": "blake3:1df69b7edb003b000ac4c7b315d4b4bebcecca5feea5848f9ddbcd8ae03eac60",
+   "bytes": 967,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:1e034bee655bfb70183ef396179dbd035fbd96f4c6c120cfe81e918ccdce0428",
+   "bytes": 1970,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "dite"
+   ]
+  },
+  {
+   "kappa": "blake3:210c7d65efff7b44d5fcaf414a5a202daf75ea7e0eb7573b6e72e13f70539c58",
+   "bytes": 627,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:233b9e52b99fd1cc2cb1accd73f10bc334df7b8d2ca9058e8804392b1d1ec01c",
+   "bytes": 967,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:252f8f4aaa7da7542e3d6d0a4a65f191ed4c099857674e80db99aee59a9d6308",
+   "bytes": 1949,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Nonempty",
+    "Nonempty.intro",
+    "Nonempty.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:27660d98d0c8009db077a98ed6321c85c21922ea25b5f563b0037967b42059a8",
+   "bytes": 1009,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:27a6f279b12be9dfe3247fddfe1398e2a282e1b02321352818809a3a2ad65cd7",
+   "bytes": 1956,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Decidable.decide"
+   ]
+  },
+  {
+   "kappa": "blake3:27ce399e159fcf40d009e12291a439a619114c98141dfb043155c21d7fe72292",
+   "bytes": 592,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:281f2f6d3539dd70e006e61644f3c22fe651ebd485c581c6375427e8b1e2f67d",
+   "bytes": 1081,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "instDecidableFalse"
+   ]
+  },
+  {
+   "kappa": "blake3:2aedf48b6157673454141e422e1dcf9719e34681dad8c19307db63e5839e4a47",
+   "bytes": 1375,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "eq_true"
+   ]
+  },
+  {
+   "kappa": "blake3:2d478584baa66d36f0e137c5a58a05f052d8c642286739f72eecb61c4d0c3b38",
+   "bytes": 1237,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:312ee072304570bb90ed32bded36d85904267f467e53375e86b9704371669cc2",
+   "bytes": 4074,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "instDecidableIff"
+   ]
+  },
+  {
+   "kappa": "blake3:31ec6600adb4e3a1e59e90f391c25e9f177efd1166598fdfbad60b661e56db44",
+   "bytes": 751,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "And.left"
+   ]
+  },
+  {
+   "kappa": "blake3:36714f1524c4930916421ae651c62532247fd61a7b1230f1ec1fdfdd493502b8",
+   "bytes": 627,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:368bbf9a902da2da97f78c8b495d1f3bec15c42a51708af71d958fd8fcabb76b",
+   "bytes": 1026,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:36de45f5e48f32dc1f5192b8231f7af56d841e8b5e8493cc1a1ea49ba6c6677c",
+   "bytes": 1050,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:3af45c4068352a52a60291886262b3d99dd9effe7b25396785a9fbf97eb6fbe0",
+   "bytes": 1914,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Eq.mpr"
+   ]
+  },
+  {
+   "kappa": "blake3:3b04405d365837ee84892c66091253f9229673c9f48bb0eeefe227a81db998b7",
+   "bytes": 2840,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Classical.indefiniteDescription._proof_1"
+   ]
+  },
+  {
+   "kappa": "blake3:3cdab9a778ab388ba6fe717308ed9bc2780384cc2a5113ced7c67c7daaea1fcf",
+   "bytes": 1148,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Subtype.val"
+   ]
+  },
+  {
+   "kappa": "blake3:3d60c6f2afdb0eb2e7167c32246bdd843a067417edb9945e83c6004da9bdb657",
+   "bytes": 1129,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:3f27f44b44e1653d86f5b4b21552c3a4a81b9b904ade5c880305ce1e972e64e4",
+   "bytes": 2075,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Classical.indefiniteDescription"
+   ]
+  },
+  {
+   "kappa": "blake3:42e66b34eb15affde11ef9d9bb8a3aa845d987fbaab3a8be87d8f16949304e8f",
+   "bytes": 527,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:436536f2bd364b200b2217e5cb25f7ebee4761a0bf059dec274183e424dcb3f5",
+   "bytes": 2872,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "ne_true_of_eq_false"
+   ]
+  },
+  {
+   "kappa": "blake3:4372824f5aa4521b7fe38e4ea1d178ab98a35a35adaae61b3ab15d4862f98585",
+   "bytes": 1108,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "False.elim"
+   ]
+  },
+  {
+   "kappa": "blake3:44b556d701f6e13206c4b26167d1d2401e4f58128b748b5d9f9175a7942ee659",
+   "bytes": 850,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:45d710c60e411edf8eb515fb789da91a4b9209229c79bc485517839f25270777",
+   "bytes": 910,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:49dc3dc6dc0ba0e62d1201935123cd7ee2ca70977b2560207403ade5f9c54301",
+   "bytes": 1384,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "instDecidableIff._proof_2"
+   ]
+  },
+  {
+   "kappa": "blake3:523cf937cbf43871fa3f17e91ccb91751722208fd6573a484d37e59f85fa4d10",
+   "bytes": 721,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:52462f5c9950362ec045f06b60c3eb7a854989e503972a69e963bbe3f6cd92ff",
+   "bytes": 1305,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "True",
+    "True.intro",
+    "True.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:53c846aa6c132b9d7f59decf8a7e40a46ddcf729523a095997517f927abb7517",
+   "bytes": 553,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:54b92bd304e9272ffecdddc955d14c23cce78cf3a2718db0f4f14f696474de8a",
+   "bytes": 2458,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "instDecidableNot"
+   ]
+  },
+  {
+   "kappa": "blake3:55bbfa40534c34ff2dd135deb9c948245dd06b2eee9cec4f7e1d3d68dded9f5a",
+   "bytes": 2544,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Quot.liftOn"
+   ]
+  },
+  {
+   "kappa": "blake3:55bd5a75993b2462fb98c1a1f78922205bfcc20eaf24cca595bbae8f2a0398bf",
+   "bytes": 3162,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Decidable",
+    "Decidable.isFalse",
+    "Decidable.isTrue",
+    "Decidable.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:55efaed4f3c8c9d58f6f5f1238f2bb27218b67dd2970934c6b7abf65e362ac42",
+   "bytes": 2493,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Bool.noConfusion"
+   ]
+  },
+  {
+   "kappa": "blake3:5838aed82f1bbf536a71f25eaa296528f4fe168aa4bc8337e64cd36bb31435fe",
+   "bytes": 1908,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Decidable.byContradiction"
+   ]
+  },
+  {
+   "kappa": "blake3:5a6f795e6a3507202b80b26c196b5f3d54c20e10f2639a6a70dbebc710f57942",
+   "bytes": 2989,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "_private.Init.Prelude.0.of_decide_eq_true.match_1_1"
+   ]
+  },
+  {
+   "kappa": "blake3:5bc95b28d0d6c2b872aad5ac37dfce3b5dae68f9a7a7a21806bfd1a285f96570",
+   "bytes": 2681,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Decidable.casesOn"
+   ]
+  },
+  {
+   "kappa": "blake3:5c2bf355dad0ee242dc98514172a526bc7ddceb0d827428dc566dd01a893e15c",
+   "bytes": 645,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:60f198db9f0d199bb575969f99607f8b91b45b7155bb6a7b38a29f04e5e4b182",
+   "bytes": 1708,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Or.neg_resolve_left"
+   ]
+  },
+  {
+   "kappa": "blake3:613b7ef664bb0e0e08d6870739319097f1901ca1a1666043472a2e8426a28db2",
+   "bytes": 1070,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "instDecidableTrue"
+   ]
+  },
+  {
+   "kappa": "blake3:6536b94e28dcf95f8d7c92773f358755ff7c525b2edb5988d55b418957658e9a",
+   "bytes": 2170,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Eq.ndrec"
+   ]
+  },
+  {
+   "kappa": "blake3:65a46970b979e96db1101cf6ab5a755bf8e254077156288081a5777572ea5fcd",
+   "bytes": 2358,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "not_and_of_not_or_not"
+   ]
+  },
+  {
+   "kappa": "blake3:66b2a30cf26e389d730fba21c667d159d5c9fc4150fa057f582dd21232046af5",
+   "bytes": 1302,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:67ac75a7e66105e3d6d7ee6150a8f99b452afd7233c14f833248302b6c474757",
+   "bytes": 986,
+   "format": "uor/lean-decl-block/2",
+   "kind": "axiom",
+   "provides": [
+    "propext"
+   ]
+  },
+  {
+   "kappa": "blake3:6937d915a80b7f4fbf3426267bba22e52b37b95aae75ed9c8ee04a2c4919d242",
+   "bytes": 3642,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "_private.Init.Classical.0.Classical.em.match_1_3"
+   ]
+  },
+  {
+   "kappa": "blake3:69c76c5451d3fb44221445cb576915a07b0a30794b59e0a43901bdf780891879",
+   "bytes": 930,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "mt"
+   ]
+  },
+  {
+   "kappa": "blake3:6c92830a47a6464bfb23c9f3bfe517f4f4aef808ac910e7352e7f9865315de5e",
+   "bytes": 1881,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Or.elim"
+   ]
+  },
+  {
+   "kappa": "blake3:6ca8499c35d49e0bc705bdb350ba215c1bdfcaed9a20b9eb2361a0ee784cef16",
+   "bytes": 585,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Iff.rfl"
+   ]
+  },
+  {
+   "kappa": "blake3:6db8957f74951d40cf998366e735e9830fcb71fd3adc0d2aa401187ee7c6cf53",
+   "bytes": 549,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:6ddfc067f27c7c1dcb227e29616808e5386586548e837a0529f2f82b3fea3bfd",
+   "bytes": 725,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Iff.refl"
+   ]
+  },
+  {
+   "kappa": "blake3:6ee0e4948fc28f7be74176edb813fd7a0659c38b4a6d2fe9ec62e1166585ba26",
+   "bytes": 1688,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Eq.trans"
+   ]
+  },
+  {
+   "kappa": "blake3:72759976a09d93640a4c72b1963dbf021c71bb2f4931cfbdb06c46a491aa0d1a",
+   "bytes": 2442,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Exists.casesOn"
+   ]
+  },
+  {
+   "kappa": "blake3:770d94cbe6325ac89d59ca0ee76f2047a8b579b85042df2a355c0053bb010c12",
+   "bytes": 1872,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Bool",
+    "Bool.false",
+    "Bool.true",
+    "Bool.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:781f93502f255e5d701299b78b0ace3131082c5da8469d2c6e156d9cf12555d6",
+   "bytes": 784,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:788cdba1c94a11f42f3c6f0d0a10f2d31f05cfb9cccb0b5bdd3d5e87f54c38c3",
+   "bytes": 745,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Iff.mp"
+   ]
+  },
+  {
+   "kappa": "blake3:7b7d148f0486c1baac7497f9d78c4009b4f684915e7eee218dc6f33854bfc57b",
+   "bytes": 2028,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "instDecidableEqOfIff._proof_1"
+   ]
+  },
+  {
+   "kappa": "blake3:81f4fd68f86dc93bd47843d1585911a4d88e0ddf2993096567f6d4af439d6c98",
+   "bytes": 2899,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Iff",
+    "Iff.intro",
+    "Iff.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:82c918eac2aacad393eaea803d8af7697d64a60fb96895810cac5f6737f63ada",
+   "bytes": 3030,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Classical.indefiniteDescription.match_1"
+   ]
+  },
+  {
+   "kappa": "blake3:849f9b2eb10c3c2e8db4ad1f90347f237e00cb332d6209c75e3b53222f186c2d",
+   "bytes": 15055,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Classical.em"
+   ]
+  },
+  {
+   "kappa": "blake3:85a4906e24d75d07d4b6b373e195250f62a8c1194b7fad6e5ff622e6a10d7bed",
+   "bytes": 935,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:8653ba0a5f79c769632232904b7794a4960a27a74c951a8009cdea8c3978b48f",
+   "bytes": 2856,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Decidable.byCases.match_1"
+   ]
+  },
+  {
+   "kappa": "blake3:87fc370a94772f9cc1bea9d1d39c94df989354c2d8ce216f6e6b2646ed3795e0",
+   "bytes": 891,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "False",
+    "False.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:8813862bd4b2ae653f7cbcf7c4d2b0694051bd65dca0d5c6e49739acf5783b02",
+   "bytes": 6136,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "_private.Init.Classical.0.Classical.em.match_1_1"
+   ]
+  },
+  {
+   "kappa": "blake3:8921377dd82faee6492186c35dd9099d7cfb7601ba3b0916bb161e55ca6d2283",
+   "bytes": 539,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:8cb8d3541b0d0932274e3b55a6a5bd8ca61b35903f8ef631b523c86dadd12c9d",
+   "bytes": 678,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "id"
+   ]
+  },
+  {
+   "kappa": "blake3:8e46e570a4a59cb39a0bebbde2d8f21e28f3508ddde34bb9babf1271cd9c568f",
+   "bytes": 998,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "not_and_or"
+   ]
+  },
+  {
+   "kappa": "blake3:920f1df3aaa5c12c2f6a496ea0c00bffad723a395dc0bc477076848f461028a1",
+   "bytes": 1653,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Eq.symm"
+   ]
+  },
+  {
+   "kappa": "blake3:920fdbf581b141802d8e7e2b9513d8805248fcb35975788bb1193e7e54ce2cfa",
+   "bytes": 2438,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Eq",
+    "Eq.refl",
+    "Eq.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:954dc99a2487df8c6eb244f8cd42f0b8806a154873d5976159c41ec704d3473e",
+   "bytes": 871,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:956f9f091f44a5d12606ee71dbd237706fd9cb4a6c89e14877231d0990277237",
+   "bytes": 897,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Subtype.property"
+   ]
+  },
+  {
+   "kappa": "blake3:9885c78b4b85f70402084b3b69bc2231b1f2b5854e8e4f652ba128c08f18dbfb",
+   "bytes": 1709,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "of_eq_true"
+   ]
+  },
+  {
+   "kappa": "blake3:98b6099d12cb66da06fe55b4e627da857bd7f0f4579743dad0bb15a9d6cb1306",
+   "bytes": 3197,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "instDecidableEqOfIff"
+   ]
+  },
+  {
+   "kappa": "blake3:9aafa57b8aa883d78531348924eeec085b3bcc6de2545e20794f84c34f9a7dd8",
+   "bytes": 516,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:9d1cd81b2a64bb7652bdb7009e72e9024ef5cdd199186daf25acc5b9494e2ec9",
+   "bytes": 4635,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "funext"
+   ]
+  },
+  {
+   "kappa": "blake3:9e60cd9a4c5a6c5bf100c73f7499eaf93fc57f8272d4590934696bc3315395fd",
+   "bytes": 1413,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Iff.symm"
+   ]
+  },
+  {
+   "kappa": "blake3:9f9fd28d03e5c3bea8755c853b6ee0b2f1774bdacef83a4d3a2fd567d52a75d8",
+   "bytes": 3022,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Classical.propDecidable.match_1"
+   ]
+  },
+  {
+   "kappa": "blake3:a0b89de2bb742eb26c395216bc8d93a02ba287a6d7a56674d2d8c9257be2f988",
+   "bytes": 1570,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "absurd"
+   ]
+  },
+  {
+   "kappa": "blake3:a0cabf2aa93426d9f9a16a2880d2e46099b081aa3dda39e55599c94120c18aef",
+   "bytes": 3589,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "decide_eq_false"
+   ]
+  },
+  {
+   "kappa": "blake3:a266ebdd9dc74f9a9a45341104b224ecef0e9f506d99fc0016662d6f5340b6b7",
+   "bytes": 880,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:a349c62f195a1c98b57f6af6ce78a7a0e4375e93c3de91d96f7190c374fd7eb9",
+   "bytes": 2199,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Decidable.byCases"
+   ]
+  },
+  {
+   "kappa": "blake3:a48dca65e3eec70029e293ec5e2a70557f13ac9ded290e3bc56cbceedc9433f8",
+   "bytes": 2004,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "iff_false"
+   ]
+  },
+  {
+   "kappa": "blake3:a98abd7c989da24475fd65eb39c58086d7976508482cc73e663044deeab64ca7",
+   "bytes": 409,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:ab868a6e57a6d0cb83c8016a760bda791102a10b72d5876b90ceaecd0075cfd8",
+   "bytes": 1405,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:adfe0f5cb4547514099d56f8cc71d000db5b71f8ac9ca65c00b244a8f9e76a44",
+   "bytes": 1313,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "eq_iff_iff"
+   ]
+  },
+  {
+   "kappa": "blake3:aef18a56e8b05d7a792d2b1bc8b60f171cffa468525b37e2ea827f94c5abd973",
+   "bytes": 999,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:afac6b65f374f93f0f9ef3b7d43b7bb400259f690e72d769b2f4a535d7986aa2",
+   "bytes": 1207,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Ne"
+   ]
+  },
+  {
+   "kappa": "blake3:b27cf5be71c44f4b965eb5f03bfd7e26f1408c3ab712c7776d142dc77ad2c523",
+   "bytes": 756,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:b473394ff2c3eb03bb8f405ab3082125471cdc1d3bcc18287101e5781c4cf635",
+   "bytes": 1860,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Classical.choose"
+   ]
+  },
+  {
+   "kappa": "blake3:b598fc1fa72a1fca764a8e6a23a42c0d2ae726d7df945d094709884a5464d107",
+   "bytes": 2863,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "instDecidableAnd.match_1"
+   ]
+  },
+  {
+   "kappa": "blake3:b62bb89e6a3707837671b516aa2c47c66e8318edd9dd1d028087b5169444d104",
+   "bytes": 3354,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "not_true_eq_false"
+   ]
+  },
+  {
+   "kappa": "blake3:b702a5172a577db8cb340cb8cb3ad31e4f9cfceae8c7bffb971062c0af4f4ad2",
+   "bytes": 784,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:b74c55e7c84576160ce5856191ce0fe35bf5c83d2a5a69e24e273645fbb8bdd2",
+   "bytes": 994,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "imp_iff_not_or"
+   ]
+  },
+  {
+   "kappa": "blake3:ba2a0fb25eb38d85115b0d4f7a29d24a8e7c8e996937a42d8d99ea5a80b58190",
+   "bytes": 3273,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Decidable.not_and_iff_not_or_not"
+   ]
+  },
+  {
+   "kappa": "blake3:bc07b68cf6566559952d4a93abd58fcc1c3b8d9f28f258fc329c9f9062d9290d",
+   "bytes": 712,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Not"
+   ]
+  },
+  {
+   "kappa": "blake3:bc0af95327bc5ec3364ace787a0a35f15f2307c35723b750721512720a869241",
+   "bytes": 1114,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:bc76d9aac98df1f054495bf8ed72b3f27f2dd46adc117740908872fe51895c2e",
+   "bytes": 1129,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:bed6505a746812422e369e3784faf196f48fe5e4b7dd262c3916bf35b565f466",
+   "bytes": 592,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:bf1aa53faef764208e1f6b963e5ded1d4f20ba9da82111fa44f86b3bb6703390",
+   "bytes": 2997,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "congr"
+   ]
+  },
+  {
+   "kappa": "blake3:c07cc5c5a3110506552a1bbc909503a0bb689973a4e4a279715573b37104bd6f",
+   "bytes": 2496,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "And",
+    "And.intro",
+    "And.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:c2a23cffa4d83fa25b836fa325557a6b3ca05244f7466c8d272106254cb07f93",
+   "bytes": 3337,
+   "format": "uor/lean-decl-block/2",
+   "kind": "inductive",
+   "provides": [
+    "Or",
+    "Or.inl",
+    "Or.inr",
+    "Or.rec"
+   ]
+  },
+  {
+   "kappa": "blake3:c2c2c0abbef352bde51daec3522b087e03d6b3002a8fb4c938140ed935f8df80",
+   "bytes": 1625,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Classical.choose_spec"
+   ]
+  },
+  {
+   "kappa": "blake3:c4168e73ca48bee40f206a0b7e60ac8b93a5222c2f56d55e8c8dcf669137facd",
+   "bytes": 1073,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "instDecidableIff._proof_1"
+   ]
+  },
+  {
+   "kappa": "blake3:c63b7d810539d17f31cd0ba71501949dac53077a5a4b6753a182c3ed40608c77",
+   "bytes": 1619,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Iff.of_eq"
+   ]
+  },
+  {
+   "kappa": "blake3:cc13c1ac314004a8e022b9047637a43de0e1dec3dc26aaaf8cf916823dfe90f9",
+   "bytes": 1801,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Bool.casesOn"
+   ]
+  },
+  {
+   "kappa": "blake3:cd9c4c88a824057f8a85375d6c84e1d5c47d750631151b3a5dc4469523d995c8",
+   "bytes": 2644,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Or.casesOn"
+   ]
+  },
+  {
+   "kappa": "blake3:d0de727f24d33a0051106ff1d12af257a471dc050ceb2dabf52c051012c2c9f9",
+   "bytes": 2558,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Classical.propDecidable._proof_1"
+   ]
+  },
+  {
+   "kappa": "blake3:d14050dfc42af3c5b8185ba2d2164c4e447765984640a31857f7cd2d3743e737",
+   "bytes": 1535,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "iff_iff_eq"
+   ]
+  },
+  {
+   "kappa": "blake3:d14b31dcf48ca862e89b824508c39c834c74b39ab2b770c2be64f50526a2ffc7",
+   "bytes": 3421,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "instDecidableEqOfIff.match_1"
+   ]
+  },
+  {
+   "kappa": "blake3:d2518fbd593d7114f83d4daebf2b8d614ba4e739dcbd0e4750c39100559e2398",
+   "bytes": 1182,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Classical.propDecidable"
+   ]
+  },
+  {
+   "kappa": "blake3:d265238a79949ac00f5be34cab0922501ffc582e124fd08a5684345d4ee10560",
+   "bytes": 592,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:d3ea11c974ebcce52a2976aff3e8c9fc7b31150c5ddedf0db255a08141f05dc2",
+   "bytes": 1622,
+   "format": "uor/lean-decl-block/2",
+   "kind": "axiom",
+   "provides": [
+    "Quot.sound"
+   ]
+  },
+  {
+   "kappa": "blake3:da54e9bd71d2e614a2e6a5fbf3392ce223b3a36d69fc6e432847269f0a5e318d",
+   "bytes": 377,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:da6bb2c0743c8f3587704cba1ea1874cd8e43822ab99bec39da519d9e0fb4b63",
+   "bytes": 979,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "not_imp_not"
+   ]
+  },
+  {
+   "kappa": "blake3:dad461bd193ea09608d424b9a0ca19c2738baf572881a2bd6aa44737d04929bc",
+   "bytes": 729,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:db58ac8553684a2a62c31b6f95e52a9ada592dd499d684418d965dec32a13b8b",
+   "bytes": 1204,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:debfa3c4e04f365b42fca286f9b0977b25ecfba0f9592c6bfe6236eacf9b06b2",
+   "bytes": 2998,
+   "format": "uor/lean-decl-block/2",
+   "kind": "quot_group",
+   "provides": [
+    "Quot",
+    "Quot.mk",
+    "Quot.lift",
+    "Quot.ind"
+   ]
+  },
+  {
+   "kappa": "blake3:df2d13fd4639b2b87d04c9df94ee3059adbc0e1c34d140f23fe89219ab2db0ca",
+   "bytes": 3548,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "_private.Init.Prelude.0.decide_eq_false.match_1_1"
+   ]
+  },
+  {
+   "kappa": "blake3:e17e6c02d131ef1c48f0c21ef06e7aa0cb4af3b1de67cf258c6de6d78c5625af",
+   "bytes": 2142,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Decidable.not_or_of_imp"
+   ]
+  },
+  {
+   "kappa": "blake3:e478aa1ee021d103b2fadad7c49821a9643525f9aa83ddb42c4f2518e5bc1e6d",
+   "bytes": 763,
+   "format": "uor/lean-decl-block/2",
+   "kind": "axiom",
+   "provides": [
+    "Classical.choice"
+   ]
+  },
+  {
+   "kappa": "blake3:e9aef9182a648aa30b54b3bb33e30acbde7ebf6627a992cb2ba6dc9d07298af9",
+   "bytes": 1539,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "Bool.noConfusionType"
+   ]
+  },
+  {
+   "kappa": "blake3:ebd7e8a9bc48f343ca4e6aa82a0d28a6070cb4370f025f0713d84976ed4b9db0",
+   "bytes": 1435,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:ecb18a490b36cecb299ea8968c93d3efe77194acd67b2c0ed666b136e38ddfa7",
+   "bytes": 758,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:edb5c1f747c013f38de377cb93f84002dce5d26147740449c3532771391d9590",
+   "bytes": 754,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "And.right"
+   ]
+  },
+  {
+   "kappa": "blake3:eee836d39e2a003771101ab9cb25c744fe77bf8e47c09c74e8bd3d9ae72f9dfc",
+   "bytes": 1386,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "instDecidableIff._proof_3"
+   ]
+  },
+  {
+   "kappa": "blake3:efd03081e52ec1118f5be3ea1e705b3bbdac7196261411e6c87e75a3ba3e332d",
+   "bytes": 1620,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "instDecidableIff._proof_4"
+   ]
+  },
+  {
+   "kappa": "blake3:f019701a2d36aa0278c6a8aa6a0d90044ec1f62b14ea835848f3cc82d8ddfe82",
+   "bytes": 729,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:f07f12696451699654dd83dbc07894471df8447120582bffa1b365352e077bb1",
+   "bytes": 2044,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Decidable.not_imp_not"
+   ]
+  },
+  {
+   "kappa": "blake3:f305412061f4f2599ef42f6e138265d7bd6980c67531b566ef911b0157f2685e",
+   "bytes": 754,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:f3b93bb29a25d4e3defb20ff8bfb2da686b1a5d269c4e038f9d1293d9e2aab46",
+   "bytes": 1919,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "Decidable.imp_iff_not_or"
+   ]
+  },
+  {
+   "kappa": "blake3:f4dcc2c1c29ce3ba8394a41a44f5cc3ecd5153dd49bad9105acc5b87dccaf510",
+   "bytes": 619,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "not_false"
+   ]
+  },
+  {
+   "kappa": "blake3:f5d7e2f8b1629bf6e77706916b7c0d416b8be7db79d229fc4c5c8eb9de6541c6",
+   "bytes": 3043,
+   "format": "uor/lean-decl-block/2",
+   "kind": "def",
+   "provides": [
+    "_private.Init.Prelude.0.Or.elim.match_1_1"
+   ]
+  },
+  {
+   "kappa": "blake3:f709acd5ea75f5b9f24bfe5c4b610aff8a0f106b2ffd0d73cb687b48cc340974",
+   "bytes": 243,
+   "format": "uor/lean-stmt/2",
+   "kind": "stmt",
+   "provides": []
+  },
+  {
+   "kappa": "blake3:fbdd24e1b7038e88f3c9ec87777311d042197c05594e62b46b946bcff5c09372",
+   "bytes": 1014,
+   "format": "uor/lean-decl-block/2",
+   "kind": "thm",
+   "provides": [
+    "not_false_eq_true"
+   ]
+  }
+ ]
+}

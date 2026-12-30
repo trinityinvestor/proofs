@@ -1,0 +1,13 @@
+{
+  "name": "uor-mathlib-citation-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0 OR MIT",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "check": "node check.mjs",
+    "cite": "node cite.mjs --all",
+    "test": "node tests/run-tests.mjs"
+  }
+}
