@@ -281,7 +281,8 @@ NOT RUN for this preview: `set.mm` through the command line tool, `set.mm` with 
 5. `set.mm` and Mathlib are not included.
 6. The command line tool checks a Metamath file as a single file. A file that uses the include command `$[` answers UNDECIDED. The loader called directly can read includes, but it does not check every rule about where an include may appear or whether an included file ends with a complete statement.
 7. This checker follows the Metamath book and refuses a variable whose `$f` type changes between scopes. It is stricter than the official Metamath program, which accepts such a change between separate scopes. It also follows the book and refuses a `$e` hypothesis that uses a variable without an active `$f`, even when no theorem uses that hypothesis; the official program accepted one such regression file.
-8. Each push to `main` runs the tests in `.github/workflows/ci.yml` on Linux x64, Linux ARM, macOS and Windows with Node.js 22. For the third preview, Linux x64, Linux ARM and Windows passed in https://github.com/trinityinvestor/proofs/actions/runs/52686572672. macOS did not run there because GitHub had no machine free, so the comparison of the four systems was skipped. That workflow does not install Lean or the LexLean compiler, so the parts that need them print NOT RUN there. Before publishing, this fourth preview was tested on Linux x64 only.
+8. Each push to `main` runs the tests in `.github/workflows/ci.yml` on Linux x64, Linux ARM, macOS and Windows with Node.js 22. For the third preview, Linux x64, Linux ARM and Windows passed in https://github.com/trinityinvestor/proofs/actions/runs/52686572672. macOS did not run there because GitHub had no machine free, so the comparison of the four systems was skipped. That workflow does not install Lean or the LexLean compiler, so the parts that need them print NOT RUN there. Before publishing, this fourth preview was tested on Linux x64 only. The fifth preview was also tested on Linux x64 only before publishing.
+9. The WebAssembly checker with helper calls (V23) covers 32 bit whole numbers and booleans, helpers with one input, no recursion, and one memory page of 65536 bytes. Its proofs are about our own Lean model of WebAssembly. Agreement with real engines is tested in Node.js only. `npm test` runs the shipped subsets, not the full suites of 56000 cases.
 
 ## Fourth Preview: Five Added Parts
 
@@ -324,7 +325,7 @@ npm run build:wasm-checker
 node tests/wasm-checker.mjs
 ```
 
-`checkModule_sound` is proved in Lean for each step, in `rules/wasm-checker/lean/WasmSoundnessV1Gen.lean`, `WasmSoundnessV21Gen.lean` and `WasmSoundnessV22Gen.lean`. The proof is about our Lean model of WebAssembly. The match between that model and real engines is tested: each step compares 10000 programs with the Node.js WebAssembly engine. WebAssembly function calls (V23) are not in this preview. They are next.
+`checkModule_sound` is proved in Lean for each step, in `rules/wasm-checker/lean/WasmSoundnessV1Gen.lean`, `WasmSoundnessV21Gen.lean` and `WasmSoundnessV22Gen.lean`. The proof is about our Lean model of WebAssembly. The match between that model and real engines is tested: each step compares 10000 programs with the Node.js WebAssembly engine. WebAssembly function calls (V23) were not in the fourth preview. They are added in the fifth preview, described below.
 
 ### LexLean Front End Slice
 
@@ -335,7 +336,46 @@ npm run build:frontend-slice
 node frontend-slice/test.mjs
 ```
 
-The fixed point, the nine regressions and the forged glossary check are tested, not proved. The file reading glue in the runners is handwritten, tested not proved. A fake glossary could still add title words under a declared package. Recorded earlier, and not rerun for this preview: 44 of 44 files matched the Rust compiler, 52 of 192 and 36 of 146 on wider sets, with 0 wrong answers. On a larger outside set of 640 files, the front end gave WRONG output, not refusals, on 188 files compared with LexLean 0.4.4 (102 exact, 350 refused). Two bugs cause this: an import whose module name contains a dot loses the project module prefix, and the Lean reserved word list is incomplete, for example `local` is not escaped. Its output must not be used without comparing it to the real compiler. See `frontend-slice/README.md`.
+The fixed point, the nine regressions and the forged glossary check are tested, not proved. The file reading glue in the runners is handwritten, tested not proved. A fake glossary could still add title words under a declared package. Recorded for this source in the front end work notes, and not rerun for this preview, compared with LexLean 0.4.4: 44 of 44 files matched, 54 of 192 of LexLean's own examples matched, 38 of 146 matched, and 624 of a larger outside set of 640 files matched, with 16 refused and none wrong. Unsupported input is refused. Full verify passed on this exact source. See `frontend-slice/README.md`.
+
+## Fifth Preview: WebAssembly Checker with Helper Function Calls
+
+This preview adds Step 2.3 of the WebAssembly checker. A WebAssembly program is a small program that runs inside a browser or another engine. The checker reads a source program, a certificate and the compiled WebAssembly bytes. A certificate is a note, written next to the source program, that records the type of each part and the checks the compiler added. If the checker accepts, the compiled program does what the source program says, including stopping with an error (a trap) at the same point.
+
+People share compiled programs and need to know that a compiled program still does what its source says. Reading the bytes by hand is slow and easy to get wrong. A certificate lets a small checker confirm this without trusting the compiler.
+
+The checker is written in LexLean and translated to Lean 4. Lean checks the proofs about it. For testing, small programs are run in the Node.js WebAssembly engine, and a runner built from the Lean code compares the checker and our Lean model of WebAssembly with those results.
+
+`rules/wasm-checker/` now holds four steps: Step 1, Step 2.1 with byte arrays (V21), Step 2.2 with bounded loops (V22) and Step 2.3 with helper function calls (V23). The earlier steps stay, because V23 is a new checker with its own proofs, not the same code. Its reader also accepts modules with several functions, which the V22 reader refuses, and the V22 proofs are about the V22 code. Build the runners with Lean 4 (v4.32.2):
+
+```bash
+npm run build:wasm-checker
+node tests/wasm-checker.mjs
+```
+
+What is proved in Lean 4 for V23, in `rules/wasm-checker/lean/`:
+
+1. `checkProgram_sound` and `checkProgramBytes_sound` (`V23ProgSound.lean`): if the checker accepts a source program with helper functions, its certificates and the compiled module, then the module declares one memory page, and running the compiled module in our Lean model gives the same result as the source program, values and traps alike.
+2. `checkProgram_sound_page` (`V23PageProgSound.lean`): the same for memory of up to 65536 bytes, where a read past the end of the data but inside the page would otherwise return zero. The certificate forces a bounds check against the data length before every byte read, so such a read traps.
+3. `evalCallFuel_eq_evalProgramSrc` (`V23EvalCallEquiv.lean`): the evaluator written by the LexLean compiler agrees with a direct statement of the source language, when it has enough fuel (a limit on the number of steps).
+4. `decodeModule_encodeModuleFull` (`V23CodecMulti.lean`): reading back the bytes of a well formed module with up to 126 helper functions gives the same module.
+5. `checkModule_sound` (`WasmSoundnessV23Gen.lean`): the same soundness for a single function with no calls.
+
+What is only tested: that the checker and our Lean model agree with the Node.js WebAssembly engine. The full suites have 56000 cases in 8 files, about 38 MB. They were run before this preview: every case that should be accepted was accepted, every case that should be refused was refused, and the answers matched, except that one file stores verdicts only, so its answer comparison does not count. This repository ships fixed subsets of those files, 1100 cases in all, plus the generators with their seeds for the random, edge, mixed, altered and large memory sets. The security sets and the sets shared with V22 have no generator in this repository, so only their shipped subsets can be rerun. `npm test` runs the shipped subsets only.
+
+The large memory set has 204 cases, 102 with 65535 bytes of memory and 102 with 65536 bytes. It reads byte 0, the last byte, one byte past the end and far past the end, in the entry function and in a called helper, and it runs loops over 300 to 500 bytes. The memory bytes are not stored. Each case stores a length and a seed, and `expand_large.mjs` rebuilds the bytes. The expected answers come from Node.js. In the shipped test, the runner and Node.js agreed on all 204 cases.
+
+A set of 64 cases with 65537 bytes of memory is also shipped. It is outside the theorem. Node.js cannot write 65537 bytes into a one page memory, so Node.js gives no answer for it. The runner accepted all 64 cases, and its answer count compares against a placeholder, not against a Node.js answer. The test prints this as RECORD.
+
+What is not covered:
+
+1. Memory is one page, 65536 bytes. The proofs assume at most 65536 bytes. The checker does not pin a memory maximum in the module.
+2. Values are 32 bit whole numbers and booleans. There are no 64 bit numbers and no floating point numbers.
+3. There is no recursion. A function may call only a helper listed before it.
+4. Helper functions take one input.
+5. The proofs are about our own model of WebAssembly written in Lean, not about the official WebAssembly specification.
+6. Agreement with real engines is tested in Node.js only. Other engines were not tested.
+7. Turning the LexLean source into the Lean code, and the runner that reads the test files, are tested, not proved.
 
 ## Licence
 

@@ -41,7 +41,7 @@ jobs:
 
       # Lean 4 and the LexLean compiler are not installed here, to avoid large downloads.
       # The tests of the parts that need them print NOT RUN with the reason and exit 0.
-      - name: Report which optional parts ran (Mathlib citation, streaming, multi core, WebAssembly, front end slice)
+      - name: Report which optional parts ran (Mathlib citation, streaming, multi core, WebAssembly including helper calls, front end slice)
         shell: bash
         run: |
           for t in rules/mathlib-citation/tests/run-tests.mjs rules/metamath-stream/tests/stream-release.mjs tests/metamath-parallel.mjs tests/wasm-checker.mjs frontend-slice/test.mjs; do

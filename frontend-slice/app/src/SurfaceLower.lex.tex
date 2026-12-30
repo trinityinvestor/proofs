@@ -792,7 +792,7 @@ definition{
   result: Nat,
   body: (match rem
     | Nat.zero => pos
-    | Nat.succ rem1 => (if (pos <? (prim length bs : Nat)) then (let b : Nat := (byteNat bs pos); (if (boolOr (isAlphaNum b) (b =? 46)) then (scanWordLoop bs (pos + 1) rem1) else (if (boolAnd (b =? 58) ((byteNat bs (pos + 1)) =? 58)) then (scanWordLoop bs (pos + 2) rem1) else pos))) else pos)),
+    | Nat.succ rem1 => (if (pos <? (prim length bs : Nat)) then (let b : Nat := (byteNat bs pos); (if (boolOr (boolOr (isAlphaNum b) (b =? 46)) (b =? 1)) then (scanWordLoop bs (pos + 1) rem1) else (if (boolAnd (b =? 58) ((byteNat bs (pos + 1)) =? 58)) then (scanWordLoop bs (pos + 2) rem1) else pos))) else pos)),
   recursive_argument: rem,
   axioms: [Quot.sound, propext],
   executable: true
@@ -841,12 +841,97 @@ definition{
 }
 
 definition{
+  name: allBytes256,
+  parameters: [],
+  result: Bytes,
+  body: 0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff,
+  executable: true
+}
+
+definition{
+  name: singleByte,
+  parameters: [b : Nat],
+  result: Bytes,
+  body: (LexLeanStd.Text::sliceOr (allBytes256) b 1),
+  executable: true
+}
+
+definition{
+  name: hexDigitLower,
+  parameters: [d : Nat],
+  result: Bytes,
+  body: (LexLeanStd.Text::sliceOr (lit "0123456789abcdef") d 1),
+  executable: true
+}
+
+definition{
+  name: hexValEarly,
+  parameters: [b : Nat],
+  result: (Option Nat),
+  body: (if (boolAnd (48 <=? b) (b <=? 57)) then (ctor Option.some [Nat] (prim subtract b 48 : Nat))
+    else (if (boolAnd (97 <=? b) (b <=? 102)) then (ctor Option.some [Nat] ((prim subtract b 97 : Nat) + 10))
+    else (if (boolAnd (65 <=? b) (b <=? 70)) then (ctor Option.some [Nat] ((prim subtract b 65 : Nat) + 10))
+    else (ctor Option.none [Nat])))),
+  executable: true
+}
+
+definition{
+  name: hex4Early,
+  parameters: [bs : Bytes, pos : Nat],
+  result: (Option Nat),
+  body: (if ((pos + 4) <=? (prim length bs : Nat)) then (match (hexValEarly (byteNat bs pos))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some h0 => (match (hexValEarly (byteNat bs (pos + 1)))
+      | Option.none => (ctor Option.none [Nat])
+      | Option.some h1 => (match (hexValEarly (byteNat bs (pos + 2)))
+        | Option.none => (ctor Option.none [Nat])
+        | Option.some h2 => (match (hexValEarly (byteNat bs (pos + 3)))
+          | Option.none => (ctor Option.none [Nat])
+          | Option.some h3 => (ctor Option.some [Nat] ((prim multiply ((prim multiply ((prim multiply h0 16 : Nat) + h1) 16 : Nat) + h2) 16 : Nat) + h3)))))) else (ctor Option.none [Nat])),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: emitUniEscape,
+  parameters: [v : Nat],
+  result: (Option Bytes),
+  body: (if (v =? 9) then (ctor Option.some [Bytes] (lit "\\t"))
+    else (if (v =? 10) then (ctor Option.some [Bytes] (lit "\\n"))
+    else (if (v =? 13) then (ctor Option.some [Bytes] (lit "\\r"))
+    else (if (v =? 34) then (ctor Option.some [Bytes] (lit "\\\""))
+    else (if (v =? 92) then (ctor Option.some [Bytes] (lit "\\\\"))
+    else (if (boolOr (v <=? 31) (boolAnd (127 <=? v) (v <=? 159))) then (let d0 : Nat := (prim quotient v 4096 0 : Nat); (let r0 : Nat := (prim remainder v 4096 0 : Nat); (let d1 : Nat := (prim quotient r0 256 0 : Nat); (let r1 : Nat := (prim remainder r0 256 0 : Nat); (let d2 : Nat := (prim quotient r1 16 0 : Nat); (let d3 : Nat := (prim remainder r1 16 0 : Nat); (ctor Option.some [Bytes] (cat (cat (cat (cat (lit "\\u") (hexDigitLower d0)) (hexDigitLower d1)) (hexDigitLower d2)) (hexDigitLower d3)))))))))
+    else (if (v <=? 126) then (ctor Option.some [Bytes] (singleByte v))
+    else (if (v <=? 2047) then (ctor Option.some [Bytes] (cat (singleByte (192 + (prim quotient v 64 0 : Nat))) (singleByte (128 + (prim remainder v 64 0 : Nat)))))
+    else (if (boolAnd (55296 <=? v) (v <=? 57343)) then (ctor Option.none [Bytes])
+    else (if (v <=? 65535) then (let b0 : Nat := (224 + (prim quotient v 4096 0 : Nat)); (let r0 : Nat := (prim remainder v 4096 0 : Nat); (let b1 : Nat := (128 + (prim quotient r0 64 0 : Nat)); (let b2 : Nat := (128 + (prim remainder r0 64 0 : Nat)); (ctor Option.some [Bytes] (cat (cat (singleByte b0) (singleByte b1)) (singleByte b2)))))))
+    else (ctor Option.none [Bytes]))))))))))),
+  executable: true
+}
+
+definition{
+  name: lowerStringLoop,
+  parameters: [bs : Bytes, pos : Nat, start : Nat, acc : Bytes, rem : Nat],
+  result: (Option (Bytes * Nat)),
+  body: (match rem
+    | Nat.zero => (ctor Option.none [(Bytes * Nat)])
+    | Nat.succ rem1 => (let n : Nat := (prim length bs : Nat); (if (n <=? pos) then (ctor Option.none [(Bytes * Nat)]) else (let b : Nat := (byteNat bs pos); (if (b =? 34) then (ctor Option.some [(Bytes * Nat)] ((cat acc (LexLeanStd.Text::sliceOr bs start (prim subtract (pos + 1) start : Nat))), (pos + 1))) else (if (b =? 92) then (if (n <=? (pos + 1)) then (ctor Option.none [(Bytes * Nat)]) else (let b2 : Nat := (byteNat bs (pos + 1)); (if (b2 =? 117) then (match (hex4Early bs (pos + 2))
+      | Option.none => (ctor Option.none [(Bytes * Nat)])
+      | Option.some v => (match (emitUniEscape v)
+        | Option.none => (ctor Option.none [(Bytes * Nat)])
+        | Option.some rep => (lowerStringLoop bs (pos + 6) (pos + 6) (cat (cat acc (LexLeanStd.Text::sliceOr bs start (prim subtract pos start : Nat))) rep) rem1)))
+    else (if (boolOr (boolOr (b2 =? 92) (b2 =? 34)) (boolOr (b2 =? 110) (boolOr (b2 =? 114) (b2 =? 116)))) then (lowerStringLoop bs (pos + 2) start acc rem1) else (ctor Option.none [(Bytes * Nat)]))))) else (lowerStringLoop bs (pos + 1) start acc rem1))))))),
+  recursive_argument: rem,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
   name: readStringLit,
   parameters: [bs : Bytes, pos : Nat],
   result: (Option (Bytes * Nat)),
-  body: (let p : Nat := (skipWs bs pos); (let n : Nat := (prim length bs : Nat); (if (boolAnd (p <? n) ((byteNat bs p) =? 34)) then (match (scanStringLoop bs (p + 1) (prim subtract n (p + 1) : Nat) false)
-    | Option.none => (ctor Option.none [(Bytes * Nat)])
-    | Option.some stop => (ctor Option.some [(Bytes * Nat)] ((LexLeanStd.Text::sliceOr bs p (prim subtract stop p : Nat)), stop))) else (ctor Option.none [(Bytes * Nat)])))),
+  body: (let p : Nat := (skipWs bs pos); (let n : Nat := (prim length bs : Nat); (if (boolAnd (p <? n) ((byteNat bs p) =? 34)) then (lowerStringLoop bs (p + 1) p (lit "") (prim subtract n (p + 1) : Nat)) else (ctor Option.none [(Bytes * Nat)])))),
   axioms: [Quot.sound, propext],
   executable: true
 }
@@ -881,10 +966,74 @@ definition{
 }
 
 definition{
+  name: isLeanReserved0,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "IO")) (boolOr (same w (lit "Prop")) (same w (lit "Sort")))) (boolOr (boolOr (same w (lit "StateRefT")) (same w (lit "Type"))) (boolOr (same w (lit "_")) (same w (lit "abbrev"))))) (boolOr (boolOr (same w (lit "add_decl_doc")) (boolOr (same w (lit "admit")) (same w (lit "assert!")))) (boolOr (boolOr (same w (lit "assert_not_exists")) (same w (lit "assert_not_imported"))) (boolOr (same w (lit "at")) (same w (lit "attribute")))))) (boolOr (boolOr (boolOr (same w (lit "axiom")) (boolOr (same w (lit "bif")) (same w (lit "binder_predicate")))) (boolOr (boolOr (same w (lit "break")) (same w (lit "builtin_cbv_simproc"))) (boolOr (same w (lit "builtin_cbv_simproc_decl")) (same w (lit "builtin_dsimproc"))))) (boolOr (boolOr (same w (lit "builtin_dsimproc_decl")) (boolOr (same w (lit "builtin_grind_propagator")) (same w (lit "builtin_initialize")))) (boolOr (boolOr (same w (lit "builtin_simproc")) (same w (lit "builtin_simproc_decl"))) (boolOr (same w (lit "by")) (same w (lit "by?"))))))),
+  executable: true
+}
+
+definition{
+  name: isLeanReserved1,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "by_elab")) (boolOr (same w (lit "calc")) (same w (lit "catch")))) (boolOr (boolOr (same w (lit "cbv_eval")) (same w (lit "cbv_simproc"))) (boolOr (same w (lit "cbv_simproc_decl")) (same w (lit "class"))))) (boolOr (boolOr (same w (lit "coinductive")) (boolOr (same w (lit "coinductive_fixpoint")) (same w (lit "continue")))) (boolOr (boolOr (same w (lit "dbg_trace")) (same w (lit "debug_assert!"))) (boolOr (same w (lit "declare_bitwise_int_theorems")) (same w (lit "declare_bitwise_uint_theorems")))))) (boolOr (boolOr (boolOr (same w (lit "declare_command_config_elab")) (boolOr (same w (lit "declare_command_config_elab_legacy")) (same w (lit "declare_config_elab")))) (boolOr (boolOr (same w (lit "declare_config_elab_legacy")) (same w (lit "declare_core_config_elab"))) (boolOr (same w (lit "declare_eval_bin")) (same w (lit "declare_eval_bin_bitwise"))))) (boolOr (boolOr (same w (lit "declare_eval_bin_bool_pred")) (boolOr (same w (lit "declare_int_theorems")) (same w (lit "declare_simp_like_tactic")))) (boolOr (boolOr (same w (lit "declare_sint_simprocs")) (same w (lit "declare_syntax_cat"))) (boolOr (same w (lit "declare_term_config_elab")) (same w (lit "declare_uint_simprocs"))))))),
+  executable: true
+}
+
+definition{
+  name: isLeanReserved2,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "declare_uint_theorems")) (boolOr (same w (lit "decreasing_by")) (same w (lit "def")))) (boolOr (boolOr (same w (lit "def_eval_config_item")) (same w (lit "deprecated_module"))) (boolOr (same w (lit "deprecated_syntax")) (same w (lit "deriving"))))) (boolOr (boolOr (same w (lit "do")) (boolOr (same w (lit "docs_to_verso")) (same w (lit "dsimproc")))) (boolOr (boolOr (same w (lit "dsimproc_decl")) (same w (lit "elab"))) (boolOr (same w (lit "elab_rules")) (same w (lit "elab_stx_quot")))))) (boolOr (boolOr (boolOr (same w (lit "else")) (boolOr (same w (lit "end")) (same w (lit "eval_prec")))) (boolOr (boolOr (same w (lit "eval_prio")) (same w (lit "example"))) (boolOr (same w (lit "exists")) (same w (lit "export"))))) (boolOr (boolOr (same w (lit "extends")) (boolOr (same w (lit "f!")) (same w (lit "finally")))) (boolOr (boolOr (same w (lit "for")) (same w (lit "forall"))) (boolOr (same w (lit "from")) (same w (lit "fun"))))))),
+  executable: true
+}
+
+definition{
+  name: isLeanReserved3,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "generalizing")) (boolOr (same w (lit "grind_annotated")) (same w (lit "grind_pattern")))) (boolOr (boolOr (same w (lit "grind_propagator")) (same w (lit "have"))) (boolOr (same w (lit "haveI")) (same w (lit "hiding"))))) (boolOr (boolOr (same w (lit "idbg")) (boolOr (same w (lit "if")) (same w (lit "import")))) (boolOr (boolOr (same w (lit "in")) (same w (lit "include"))) (boolOr (same w (lit "include_str")) (same w (lit "inductive")))))) (boolOr (boolOr (boolOr (same w (lit "inductive_fixpoint")) (boolOr (same w (lit "inferInstanceAs")) (same w (lit "infix")))) (boolOr (boolOr (same w (lit "infixl")) (same w (lit "infixr"))) (boolOr (same w (lit "init_grind_norm")) (same w (lit "init_quot"))))) (boolOr (boolOr (same w (lit "initialize")) (boolOr (same w (lit "instance")) (same w (lit "leading_parser")))) (boolOr (boolOr (same w (lit "let")) (same w (lit "letI"))) (boolOr (same w (lit "let_delayed")) (same w (lit "let_expr"))))))),
+  executable: true
+}
+
+definition{
+  name: isLeanReserved4,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "let_fun")) (boolOr (same w (lit "let_tmp")) (same w (lit "local")))) (boolOr (boolOr (same w (lit "logNamedError")) (same w (lit "logNamedErrorAt"))) (boolOr (same w (lit "logNamedWarning")) (same w (lit "logNamedWarningAt"))))) (boolOr (boolOr (same w (lit "m!")) (boolOr (same w (lit "macro")) (same w (lit "macro_rules")))) (boolOr (boolOr (same w (lit "match")) (same w (lit "match_expr"))) (boolOr (same w (lit "matches")) (same w (lit "max_prec")))))) (boolOr (boolOr (boolOr (same w (lit "meta")) (boolOr (same w (lit "mod_cast")) (same w (lit "mut")))) (boolOr (boolOr (same w (lit "mutual")) (same w (lit "namespace"))) (boolOr (same w (lit "nat_lit")) (same w (lit "native_decide"))))) (boolOr (boolOr (same w (lit "no_index")) (boolOr (same w (lit "nofun")) (same w (lit "nomatch")))) (boolOr (boolOr (same w (lit "noncomputable")) (same w (lit "nonrec"))) (boolOr (same w (lit "norm_cast_add_elim")) (same w (lit "notation"))))))),
+  executable: true
+}
+
+definition{
+  name: isLeanReserved5,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "omit")) (boolOr (same w (lit "opaque")) (same w (lit "open")))) (boolOr (boolOr (same w (lit "panic!")) (same w (lit "partial"))) (boolOr (same w (lit "partial_fixpoint")) (same w (lit "postfix"))))) (boolOr (boolOr (same w (lit "prefix")) (boolOr (same w (lit "println!")) (same w (lit "private")))) (boolOr (boolOr (same w (lit "protected")) (same w (lit "public"))) (boolOr (same w (lit "recommended_spelling")) (same w (lit "register_builtin_option")))))) (boolOr (boolOr (boolOr (same w (lit "register_error_explanation")) (boolOr (same w (lit "register_grind_attr")) (same w (lit "register_label_attr")))) (boolOr (boolOr (same w (lit "register_linter_set")) (same w (lit "register_option"))) (boolOr (same w (lit "register_parser_alias")) (same w (lit "register_simp_attr"))))) (boolOr (boolOr (same w (lit "register_sym_dsimp")) (boolOr (same w (lit "register_sym_simp")) (same w (lit "register_sym_simp_attr")))) (boolOr (boolOr (same w (lit "register_tactic_tag")) (same w (lit "register_try?_tactic"))) (boolOr (same w (lit "renaming")) (same w (lit "repeat"))))))),
+  executable: true
+}
+
+definition{
+  name: isLeanReserved6,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "reportDbgIssue!")) (boolOr (same w (lit "reportEMatchIssue!")) (same w (lit "reportIssue!")))) (boolOr (boolOr (same w (lit "reprove")) (same w (lit "return"))) (boolOr (same w (lit "run_cmd")) (same w (lit "run_elab"))))) (boolOr (boolOr (same w (lit "run_meta")) (boolOr (same w (lit "s!")) (same w (lit "scoped")))) (boolOr (boolOr (same w (lit "seal")) (same w (lit "section"))) (boolOr (same w (lit "set_library_suggestions")) (same w (lit "set_option")))))) (boolOr (boolOr (boolOr (same w (lit "show")) (boolOr (same w (lit "show_panel_widgets")) (same w (lit "show_term")))) (boolOr (boolOr (same w (lit "show_term_elab")) (same w (lit "simproc"))) (boolOr (same w (lit "simproc_decl")) (same w (lit "sorry"))))) (boolOr (boolOr (same w (lit "structure")) (boolOr (same w (lit "suffices")) (same w (lit "syntax")))) (boolOr (boolOr (same w (lit "tactic_alt")) (same w (lit "tactic_extension"))) (boolOr (same w (lit "tactic_name")) (same w (lit "tactic_tag"))))))),
+  executable: true
+}
+
+definition{
+  name: isLeanReserved7,
+  parameters: [w : Bytes],
+  result: Bool,
+  body: (boolOr (boolOr (boolOr (boolOr (same w (lit "termination_by")) (boolOr (same w (lit "termination_by?")) (same w (lit "test_extern")))) (boolOr (boolOr (same w (lit "then")) (same w (lit "theorem"))) (boolOr (same w (lit "throwError")) (same w (lit "throwErrorAt"))))) (boolOr (boolOr (same w (lit "throwNamedError")) (boolOr (same w (lit "throwNamedErrorAt")) (same w (lit "trailing_parser")))) (boolOr (boolOr (same w (lit "try")) (same w (lit "unif_hint"))) (boolOr (same w (lit "universe")) (same w (lit "unless")))))) (boolOr (boolOr (boolOr (same w (lit "unlock_limits")) (boolOr (same w (lit "unreachable!")) (same w (lit "unsafe")))) (boolOr (boolOr (same w (lit "unseal")) (same w (lit "until"))) (boolOr (same w (lit "using")) (same w (lit "using!"))))) (boolOr (boolOr (same w (lit "variable")) (boolOr (same w (lit "where")) (same w (lit "while")))) (boolOr (boolOr (same w (lit "with")) (same w (lit "with_weak_namespace"))) (boolOr (same w (lit "without_expected_type")) (same w (lit "λ"))))))),
+  executable: true
+}
+
+definition{
   name: isLeanReserved,
   parameters: [w : Bytes],
   result: Bool,
-  body: (if (same w (lit "Prop")) then true else (if (same w (lit "Sort")) then true else (if (same w (lit "Type")) then true else (if (same w (lit "abbrev")) then true else (if (same w (lit "at")) then true else (if (same w (lit "attribute")) then true else (if (same w (lit "axiom")) then true else (if (same w (lit "by")) then true else (if (same w (lit "calc")) then true else (if (same w (lit "catch")) then true else (if (same w (lit "class")) then true else (if (same w (lit "continue")) then true else (if (same w (lit "def")) then true else (if (same w (lit "deriving")) then true else (if (same w (lit "do")) then true else (if (same w (lit "else")) then true else (if (same w (lit "end")) then true else (if (same w (lit "example")) then true else (if (same w (lit "exists")) then true else (if (same w (lit "export")) then true else (if (same w (lit "extends")) then true else (if (same w (lit "finally")) then true else (if (same w (lit "for")) then true else (if (same w (lit "forall")) then true else (if (same w (lit "from")) then true else (if (same w (lit "fun")) then true else (if (same w (lit "have")) then true else (if (same w (lit "hiding")) then true else (if (same w (lit "if")) then true else (if (same w (lit "import")) then true else (if (same w (lit "in")) then true else (if (same w (lit "include")) then true else (if (same w (lit "inductive")) then true else (if (same w (lit "infix")) then true else (if (same w (lit "infixl")) then true else (if (same w (lit "infixr")) then true else (if (same w (lit "instance")) then true else (if (same w (lit "let")) then true else (if (same w (lit "macro")) then true else (if (same w (lit "match")) then true else (if (same w (lit "mutual")) then true else (if (same w (lit "namespace")) then true else (if (same w (lit "noncomputable")) then true else (if (same w (lit "notation")) then true else (if (same w (lit "opaque")) then true else (if (same w (lit "open")) then true else (if (same w (lit "partial")) then true else (if (same w (lit "postfix")) then true else (if (same w (lit "prefix")) then true else (if (same w (lit "private")) then true else (if (same w (lit "protected")) then true else (if (same w (lit "public")) then true else (if (same w (lit "renaming")) then true else (if (same w (lit "return")) then true else (if (same w (lit "section")) then true else (if (same w (lit "set_option")) then true else (if (same w (lit "show")) then true else (if (same w (lit "structure")) then true else (if (same w (lit "syntax")) then true else (if (same w (lit "then")) then true else (if (same w (lit "theorem")) then true else (if (same w (lit "try")) then true else (if (same w (lit "universe")) then true else (if (same w (lit "unless")) then true else (if (same w (lit "unsafe")) then true else (if (same w (lit "variable")) then true else (if (same w (lit "where")) then true else (if (same w (lit "while")) then true else (if (same w (lit "with")) then true else (if (same w (lit "IO")) then true else (if (same w (lit "sorry")) then true else (if (same w (lit "admit")) then true else (if (same w (lit "seal")) then true else false))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))),
+  body: (boolOr (boolOr (boolOr (isLeanReserved0 w) (isLeanReserved1 w)) (boolOr (isLeanReserved2 w) (isLeanReserved3 w))) (boolOr (boolOr (isLeanReserved4 w) (isLeanReserved5 w)) (boolOr (isLeanReserved6 w) (isLeanReserved7 w)))),
   executable: true
 }
 
@@ -989,7 +1138,11 @@ definition{
       else (match (parseSemType pfx bs p1 fuel1)
         | Option.none => (ctor Option.none [SemOut])
         | Option.some t1 => (match (expectByte bs (project t1 pos) 42)
-          | Option.none => (ctor Option.none [SemOut])
+          | Option.none => (match (parseSemType pfx bs afterKw fuel1)
+            | Option.none => (ctor Option.none [SemOut])
+            | Option.some ta1 => (match (expectByte bs (project ta1 pos) 41)
+              | Option.none => (ctor Option.none [SemOut])
+              | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (qualifyName pfx kw) (lit " (")) (project ta1 text)) (lit ")")) pEnd (project ta1 portable) (project ta1 collections)))))
           | Option.some afterStar => (match (parseSemType pfx bs afterStar fuel1)
             | Option.none => (ctor Option.none [SemOut])
             | Option.some t2 => (match (expectByte bs (project t2 pos) 41)
@@ -1215,6 +1368,74 @@ definition{
 }
 
 definition{
+  name: pow2,
+  parameters: [e : Nat],
+  result: Nat,
+  body: (match e
+    | Nat.zero => 1
+    | Nat.succ e1 => (prim multiply 2 (pow2 e1) : Nat)),
+  recursive_argument: e,
+  executable: true
+}
+
+definition{
+  name: natToDecLoop,
+  parameters: [n : Nat, acc : Bytes, fuel : Nat],
+  result: Bytes,
+  body: (match fuel
+    | Nat.zero => acc
+    | Nat.succ f1 => (if (n =? 0) then acc else (natToDecLoop (prim quotient n 10 0 : Nat) (cat (digitByte (prim remainder n 10 0 : Nat)) acc) f1))),
+  recursive_argument: fuel,
+  executable: true
+}
+
+definition{
+  name: natToDec,
+  parameters: [n : Nat],
+  result: Bytes,
+  body: (if (n =? 0) then (lit "0") else (natToDecLoop n (lit "") 32)),
+  executable: true
+}
+
+definition{
+  name: endsWithBytes,
+  parameters: [bs : Bytes, suf : Bytes],
+  result: Bool,
+  body: (let bl : Nat := (prim length bs : Nat); (let sl : Nat := (prim length suf : Nat); (if (bl <? sl) then false else (LexLeanStd.Text::matchAt bs suf (prim subtract bl sl : Nat))))),
+  executable: true
+}
+
+definition{
+  name: emitWidenLeaf,
+  parameters: [ty : Bytes, bit : Nat, isNat : Bool],
+  result: Bytes,
+  body: (let m : Bytes := (natToDec (pow2 bit)); (let mTy : Bytes := (cat (cat (cat (cat (lit "((") m) (lit " : ")) ty) (lit "))")); (let w : Bytes := (if isNat then m else (cat (cat (lit "(") m) (lit " : Int)"))); (let z : Bytes := (if isNat then (lit "0") else (lit "(0 : Int)")); (cat (cat (cat (cat (cat (cat (cat (lit "(if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ") mTy) (lit " : ")) ty) (lit ")) ")) mTy) (lit " : Bool) then ")) (cat (cat w (lit " else ")) (cat z (lit ")")))))))),
+  executable: true
+}
+
+definition{
+  name: emitWidenTree,
+  parameters: [ty : Bytes, lo : Nat, hi : Nat, isNat : Bool, fuel : Nat],
+  result: Bytes,
+  body: (match fuel
+    | Nat.zero => (emitWidenLeaf ty lo isNat)
+    | Nat.succ f1 => (if (hi <=? lo) then (emitWidenLeaf ty lo isNat) else (let mid : Nat := (prim quotient (lo + hi) 2 0 : Nat); (let left : Bytes := (emitWidenTree ty (mid + 1) hi isNat f1); (let right : Bytes := (emitWidenTree ty lo mid isNat f1); (if isNat then (cat (cat (cat (cat (lit "(") left) (lit " + ")) right) (lit ")")) else (cat (cat (cat (cat (lit "(LexLeanRuntime.subtract (") left) (lit ") ((LexLeanRuntime.negate (")) right) (lit ") : Int)) : Int)")))))))),
+  recursive_argument: fuel,
+  executable: true
+}
+
+definition{
+  name: emitWiden,
+  parameters: [argText : Bytes, isNat : Bool],
+  result: (Option Bytes),
+  body: (if (endsWithBytes argText (lit ": UInt32)")) then (ctor Option.some [Bytes] (cat (cat (cat (lit "(let __widen0 : UInt32 := ") argText) (lit "; ")) (cat (emitWidenTree (lit "UInt32") 0 31 isNat 8) (lit ")"))))
+    else (if (endsWithBytes argText (lit ": UInt16)")) then (ctor Option.some [Bytes] (cat (cat (cat (lit "(let __widen0 : UInt16 := ") argText) (lit "; ")) (cat (emitWidenTree (lit "UInt16") 0 15 isNat 8) (lit ")"))))
+    else (if (endsWithBytes argText (lit ": UInt64)")) then (if isNat then (ctor Option.some [Bytes] (cat (cat (cat (lit "(let __widen0 : UInt64 := ") argText) (lit "; ")) (cat (emitWidenTree (lit "UInt64") 0 63 true 8) (lit ")")))) else (ctor Option.none [Bytes]))
+    else (ctor Option.some [Bytes] (cat (cat (cat (cat (lit "(let __wi") (lit "den0 : UInt8 := ")) argText) (lit "; ")) (cat (emitWidenTree (lit "UInt8") 0 7 isNat 8) (lit ")"))))))),
+  executable: true
+}
+
+definition{
   name: parseSemExprMode,
   parameters: [mode : Nat, pfx : Bytes, bs : Bytes, pos : Nat, acc : Bytes, portAcc : Bool, collAcc : Bool, fuel : Nat],
   result: (Option SemOut),
@@ -1278,12 +1499,37 @@ definition{
           | Option.some tyW => (match (expectByte bs (second tyW) 41)
             | Option.none => (ctor Option.none [SemOut])
             | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (lit "(") acc) (lit " : ")) (first tyW)) (lit ")")) pEnd portAcc collAcc))))
+        else (if (LexLeanStd.Text::matchAt bs (lit "<->") p) then (match (parseSemExprMode 0 pfx bs (p + 3) (lit "") false false fuel1)
+          | Option.none => (ctor Option.none [SemOut])
+          | Option.some rhs => (match (expectByte bs (project rhs pos) 41)
+            | Option.none => (ctor Option.none [SemOut])
+            | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (lit "(") acc) (lit " <-> ")) (project rhs text)) (lit ")")) pEnd (boolOr portAcc (project rhs portable)) (boolOr collAcc (project rhs collections))))))
+        else (if (LexLeanStd.Text::matchAt bs (lit "->") p) then (match (parseSemExprMode 0 pfx bs (p + 2) (lit "") false false fuel1)
+          | Option.none => (ctor Option.none [SemOut])
+          | Option.some rhs => (match (expectByte bs (project rhs pos) 41)
+            | Option.none => (ctor Option.none [SemOut])
+            | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (lit "(") acc) (lit " -> ")) (project rhs text)) (lit ")")) pEnd (boolOr portAcc (project rhs portable)) (boolOr collAcc (project rhs collections))))))
+        else (if (LexLeanStd.Text::matchAt bs (lit "/\\") p) then (match (parseSemExprMode 0 pfx bs (p + 2) (lit "") false false fuel1)
+          | Option.none => (ctor Option.none [SemOut])
+          | Option.some rhs => (match (expectByte bs (project rhs pos) 41)
+            | Option.none => (ctor Option.none [SemOut])
+            | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (lit "(") acc) (lit " /\\ ")) (project rhs text)) (lit ")")) pEnd (boolOr portAcc (project rhs portable)) (boolOr collAcc (project rhs collections))))))
+        else (if (LexLeanStd.Text::matchAt bs (lit "<=") p) then (match (parseSemExprMode 0 pfx bs (p + 2) (lit "") false false fuel1)
+          | Option.none => (ctor Option.none [SemOut])
+          | Option.some rhs => (match (expectByte bs (project rhs pos) 41)
+            | Option.none => (ctor Option.none [SemOut])
+            | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (lit "(") acc) (lit " <= ")) (project rhs text)) (lit ")")) pEnd (boolOr portAcc (project rhs portable)) (boolOr collAcc (project rhs collections))))))
+        else (if (boolAnd (p <? n) ((byteNat bs p) =? 60)) then (match (parseSemExprMode 0 pfx bs (p + 1) (lit "") false false fuel1)
+          | Option.none => (ctor Option.none [SemOut])
+          | Option.some rhs => (match (expectByte bs (project rhs pos) 41)
+            | Option.none => (ctor Option.none [SemOut])
+            | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (lit "(") acc) (lit " < ")) (project rhs text)) (lit ")")) pEnd (boolOr portAcc (project rhs portable)) (boolOr collAcc (project rhs collections))))))
         else (if (boolAnd (p <? n) ((byteNat bs p) =? 61)) then (match (parseSemExprMode 0 pfx bs (p + 1) (lit "") false false fuel1)
           | Option.none => (ctor Option.none [SemOut])
           | Option.some rhs => (match (expectByte bs (project rhs pos) 41)
             | Option.none => (ctor Option.none [SemOut])
             | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (lit "(") acc) (lit " = ")) (project rhs text)) (lit ")")) pEnd (boolOr portAcc (project rhs portable)) (boolOr collAcc (project rhs collections))))))
-        else (match (parseSemExprMode 2 pfx bs p acc portAcc collAcc fuel1) | Option.none => (ctor Option.none [SemOut]) | Option.some o => (ctor Option.some [SemOut] (mkOut (project o text) (project o pos) (project o portable) (project o collections))))))))))))))
+        else (match (parseSemExprMode 2 pfx bs p acc portAcc collAcc fuel1) | Option.none => (ctor Option.none [SemOut]) | Option.some o => (ctor Option.some [SemOut] (mkOut (project o text) (project o pos) (project o portable) (project o collections)))))))))))))))))))
       else (if (mode =? 4) then
         (if (boolAnd (p <? n) ((byteNat bs p) =? 58)) then (match (parseSemType pfx bs (p + 1) 32)
           | Option.none => (ctor Option.none [SemOut])
@@ -1350,7 +1596,7 @@ definition{
                         | Option.none => (ctor Option.none [SemOut])
                         | Option.some body => (match (expectByte bs (project body pos) 41)
                           | Option.none => (ctor Option.none [SemOut])
-                          | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (cat (cat (cat (cat (lit "(let ") (escIdent (first vn))) (lit " : ")) (project ty text)) (lit " := ")) (project val text)) (lit "; ")) (project body text)) (lit ")")) pEnd (boolOr (project ty portable) (boolOr (project val portable) (project body portable))) (boolOr (project ty collections) (boolOr (project val collections) (project body collections)))))))))))))
+                          | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (cat (cat (cat (cat (cat (lit "(let ") (if (identUsedIn (project body text) (first vn)) then (escIdent (first vn)) else (cat (lit "_") (first vn)))) (lit " : ")) (project ty text)) (lit " := ")) (project val text)) (lit "; ")) (project body text)) (lit ")")) pEnd (boolOr (project ty portable) (boolOr (project val portable) (project body portable))) (boolOr (project ty collections) (boolOr (project val collections) (project body collections)))))))))))))
           else (if (same kw (lit "if")) then (match (parseSemExprMode 0 pfx bs afterKw (lit "") false false fuel1)
             | Option.none => (ctor Option.none [SemOut])
             | Option.some cond => (match (expectWord bs (project cond pos) (lit "then"))
@@ -1395,7 +1641,7 @@ definition{
                 | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (cat (lit "(") (project e text)) (lit ").")) (escIdent (first fld))) pEnd (project e portable) (project e collections))))))
           else (if (same kw (lit "prim")) then (match (readWord bs afterKw)
             | Option.none => (ctor Option.none [SemOut])
-            | Option.some opW => (if (same (first opW) (lit "to_nat")) then (match (parseSemExprMode 0 pfx bs (second opW) (lit "") false false fuel1)
+            | Option.some opW => (if (boolOr (same (first opW) (lit "to_nat")) (same (first opW) (lit "to_int"))) then (let isNatW : Bool := (same (first opW) (lit "to_nat")); (match (parseSemExprMode 0 pfx bs (second opW) (lit "") false false fuel1)
               | Option.none => (ctor Option.none [SemOut])
               | Option.some a1 => (match (expectByte bs (project a1 pos) 58)
                 | Option.none => (ctor Option.none [SemOut])
@@ -1403,7 +1649,11 @@ definition{
                   | Option.none => (ctor Option.none [SemOut])
                   | Option.some rt => (match (expectByte bs (project rt pos) 41)
                     | Option.none => (ctor Option.none [SemOut])
-                    | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat (cat (lit "(let __widen0 : UInt8 := ") (project a1 text)) (lit "; ((((if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((128 : UInt8)) : UInt8)) ((128 : UInt8)) : Bool) then 128 else 0) + (if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((64 : UInt8)) : UInt8)) ((64 : UInt8)) : Bool) then 64 else 0)) + ((if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((32 : UInt8)) : UInt8)) ((32 : UInt8)) : Bool) then 32 else 0) + (if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((16 : UInt8)) : UInt8)) ((16 : UInt8)) : Bool) then 16 else 0))) + (((if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((8 : UInt8)) : UInt8)) ((8 : UInt8)) : Bool) then 8 else 0) + (if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((4 : UInt8)) : UInt8)) ((4 : UInt8)) : Bool) then 4 else 0)) + ((if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((2 : UInt8)) : UInt8)) ((2 : UInt8)) : Bool) then 2 else 0) + (if (LexLeanRuntime.equal ((LexLeanRuntime.bitAnd (__widen0) ((1 : UInt8)) : UInt8)) ((1 : UInt8)) : Bool) then 1 else 0)))))")) pEnd true (boolOr (project a1 collections) (project rt collections))))))))
+                    | Option.some pEnd => (match (LexLeanStd.Text::find (project a1 text) (lit "__widen"))
+                      | Option.some dupW => (ctor Option.none [SemOut])
+                      | Option.none => (match (emitWiden (project a1 text) isNatW)
+                        | Option.none => (ctor Option.none [SemOut])
+                        | Option.some wTxt => (ctor Option.some [SemOut] (mkOut wTxt pEnd true (boolOr (project a1 collections) (project rt collections)))))))))))
             else (match (mapPrimName (first opW))
               | Option.none => (ctor Option.none [SemOut])
               | Option.some mapped => (match (parseSemExprMode 4 pfx bs (second opW) (cat (lit "(") (first mapped)) true (second mapped) fuel1)
@@ -1539,7 +1789,7 @@ definition{
                       | Option.none => (ctor Option.none [SemOut])
                       | Option.some flds => (match (expectByte bs (project flds pos) 125)
                         | Option.none => (ctor Option.none [SemOut])
-                        | Option.some p8 => (let line : Bytes := (cat (cat (cat (lit "  | ") (first cn)) (project flds text)) (lit "\n")); (let p9 : Nat := (skipWs bs p8); (if (boolAnd (p9 <? (prim length bs : Nat)) ((byteNat bs p9) =? 44)) then (parseCtors pfx bs (p9 + 1) (cat acc line) (boolOr portAcc (project flds portable)) (boolOr collAcc (project flds collections)) fuel1) else (match (expectByte bs p9 93)
+                        | Option.some p8 => (let line : Bytes := (cat (cat (cat (lit "  | ") (escSeg (first cn))) (project flds text)) (lit "\n")); (let p9 : Nat := (skipWs bs p8); (if (boolAnd (p9 <? (prim length bs : Nat)) ((byteNat bs p9) =? 44)) then (parseCtors pfx bs (p9 + 1) (cat acc line) (boolOr portAcc (project flds portable)) (boolOr collAcc (project flds collections)) fuel1) else (match (expectByte bs p9 93)
                           | Option.none => (ctor Option.none [SemOut])
                           | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (cat acc line) pEnd (boolOr portAcc (project flds portable)) (boolOr collAcc (project flds collections))))))))))))))))))))),
   recursive_argument: fuel,
@@ -1679,7 +1929,7 @@ definition{
         | Option.none => (ctor Option.none [SemOut])
         | Option.some ctorW => (match (readBindersList bs (second ctorW) (nil Bytes) 32)
           | Option.none => (ctor Option.none [SemOut])
-          | Option.some bRes => (match (parseSemExprMode 0 pfx bs (second bRes) (lit "") false false 512)
+          | Option.some bRes => (match (parseSemExprMode 0 pfx bs (second bRes) (lit "") false false ((prim length bs : Nat) + 1))
             | Option.none => (ctor Option.none [SemOut])
             | Option.some rhs => (let ctorPat : Bytes := (cat (qualifyName pfx (first ctorW)) (emitPatBinders (first bRes) (project rhs text))); (let pats : Bytes := (emitRecArmPats ps recArg ctorPat (project rhs text) true); (let line : Bytes := (cat (cat (cat (lit "  | ") pats) (lit " => ")) (cat (project rhs text) (lit "\n"))); (parseRecArms pfx bs (project rhs pos) ps recArg (cat acc line) (boolOr portAcc (project rhs portable)) (boolOr collAcc (project rhs collections)) fuel1)))))))
       else (ctor Option.none [SemOut])))))),
@@ -1778,7 +2028,8 @@ structure{
   parameters: [],
   fields: [
     {name: out, type: SemOut},
-    {name: mutGroup, type: (Option Bytes)}
+    {name: mutGroup, type: (Option Bytes)},
+    {name: laws, type: Bool}
   ]
 }
 
@@ -1826,46 +2077,150 @@ definition{
 }
 
 definition{
-  name: parseCaseBranches,
-  parameters: [bs : Bytes, pos : Nat, acc : Bytes, fuel : Nat],
+  name: unSentByte,
+  parameters: [b : Nat],
+  result: Nat,
+  body: (if (b =? 1) then 46 else b),
+  executable: true
+}
+
+definition{
+  name: rawBytesLtLoop,
+  parameters: [a : Bytes, b : Bytes, pos : Nat, rem : Nat],
+  result: Bool,
+  body: (match rem
+    | Nat.zero => ((prim length a : Nat) <? (prim length b : Nat))
+    | Nat.succ rem1 => (let ba : Nat := (unSentByte (byteNat a pos)); (let bb : Nat := (unSentByte (byteNat b pos)); (if (ba <? bb) then true else (if (bb <? ba) then false else (rawBytesLtLoop a b (pos + 1) rem1)))))),
+  recursive_argument: rem,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: rawBytesLt,
+  parameters: [a : Bytes, b : Bytes],
+  result: Bool,
+  body: (let la : Nat := (prim length a : Nat); (let lb : Nat := (prim length b : Nat); (let m : Nat := (if (la <? lb) then la else lb); (rawBytesLtLoop a b 0 m)))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: parseQualWordListComma,
+  parameters: [pfx : Bytes, bs : Bytes, pos : Nat, acc : Bytes, prevRaw : (Option Bytes), fuel : Nat],
   result: (Option (Bytes * Nat)),
   body: (match fuel
     | Nat.zero => (ctor Option.none [(Bytes * Nat)])
-    | Nat.succ fuel1 => (let p : Nat := (skipWs bs pos); (if (boolAnd (p <? (prim length bs : Nat)) ((byteNat bs p) =? 93)) then (ctor Option.some [(Bytes * Nat)] (acc, (p + 1))) else (match (expectByte bs p 123)
+    | Nat.succ fuel1 => (let p : Nat := (skipWs bs pos); (if (boolAnd (p <? (prim length bs : Nat)) ((byteNat bs p) =? 93)) then (ctor Option.some [(Bytes * Nat)] (acc, (p + 1))) else (match (readWord bs p)
       | Option.none => (ctor Option.none [(Bytes * Nat)])
-      | Option.some p1 => (match (expectWord bs p1 (lit "proof"))
+      | Option.some w => (let rawW : Bytes := (first w); (let orderOk : Bool := (match prevRaw | Option.none => true | Option.some prev => (rawBytesLt prev rawW)); (if orderOk then (let item : Bytes := (qualifyName pfx rawW); (let nextAcc : Bytes := (match prevRaw | Option.none => item | Option.some prev => (cat (cat acc (lit ", ")) item)); (let p2 : Nat := (skipWs bs (second w)); (if (boolAnd (p2 <? (prim length bs : Nat)) ((byteNat bs p2) =? 44)) then (parseQualWordListComma pfx bs (p2 + 1) nextAcc (ctor Option.some [Bytes] rawW) fuel1) else (match (expectByte bs p2 93)
         | Option.none => (ctor Option.none [(Bytes * Nat)])
-        | Option.some p2 => (match (expectByte bs p2 58)
+        | Option.some pEnd => (ctor Option.some [(Bytes * Nat)] (nextAcc, pEnd))))))) else (ctor Option.none [(Bytes * Nat)])))))))),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: linearFixedLemmas,
+  parameters: [],
+  result: Bytes,
+  body: (lit "← Bool.not_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', and_true, true_and, Option.some.injEq, Nat.beq_eq, Nat.blt_eq, Nat.ble_eq, LexLeanRuntime.subtract, LexLeanRuntime.multiply, LexLeanRuntime.negate, LexLeanRuntime.equal, beq_iff_eq, decide_eq_true_eq, decide_eq_false_iff_not, Nat.add_assoc, Int.add_assoc, Int.neg_neg, Int.emod_neg, Int.neg_zero, ↓reduceIte, LexLeanLaws.lessThan_nat, LexLeanLaws.lessThan_int, LexLeanLaws.lessThan_int8, LexLeanLaws.lessThan_int16, LexLeanLaws.lessThan_int32, LexLeanLaws.lessThan_int64, LexLeanLaws.lessThan_uint8, LexLeanLaws.lessThan_uint16, LexLeanLaws.lessThan_uint32, LexLeanLaws.lessThan_uint64, LexLeanLaws.quotient_nat, LexLeanLaws.quotient_int, LexLeanLaws.remainder_nat, LexLeanLaws.remainder_int, LexLeanLaws.tdiv_ediv, LexLeanLaws.tmod_emod, LexLeanLaws.length_list, LexLeanLaws.append_list, LexLeanLaws.setFold_listFold, LexLeanLaws.mapFold_listFold, LexLeanLaws.setSize_length, LexLeanLaws.mapSize_length, LexLeanLaws.setElements_self, LexLeanLaws.mapEntries_self, LexLeanLaws.listFold_nil, LexLeanLaws.listFold_append, LexLeanLaws.listFold_prepend, LexLeanLaws.listFold_extend, LexLeanLaws.listFold_add_nat, LexLeanLaws.listFold_add_nat_self, LexLeanLaws.listFold_add_int, LexLeanLaws.listFold_add_int_self, LexLeanLaws.listFold_sub_int, LexLeanLaws.listFold_sub_int_self, LexLeanLaws.sumNat_nil, LexLeanLaws.sumNat_cons, LexLeanLaws.sumInt_nil, LexLeanLaws.sumInt_cons, LexLeanLaws.sumNat_add, LexLeanLaws.sumInt_add, LexLeanLaws.sumInt_sub, LexLeanLaws.sumInt_neg, LexLeanLaws.sumInt_neg_self, LexLeanLaws.sumNat_mul, LexLeanLaws.sumInt_mul, LexLeanLaws.sumNat_mul_self, LexLeanLaws.sumInt_mul_self, LexLeanLaws.sumNat_mul_right, LexLeanLaws.sumInt_mul_right, LexLeanLaws.sumNat_const, LexLeanLaws.sumInt_const, LexLeanLaws.sumNat_append, LexLeanLaws.sumInt_append, LexLeanLaws.sumNat_reverse, LexLeanLaws.sumInt_reverse, UInt8.le_iff_toNat_le, UInt8.lt_iff_toNat_lt, UInt16.le_iff_toNat_le, UInt16.lt_iff_toNat_lt, UInt32.le_iff_toNat_le, UInt32.lt_iff_toNat_lt, UInt64.le_iff_toNat_le, UInt64.lt_iff_toNat_lt, Int8.le_iff_toInt_le, Int8.lt_iff_toInt_lt, Int16.le_iff_toInt_le, Int16.lt_iff_toInt_lt, Int32.le_iff_toInt_le, Int32.lt_iff_toInt_lt, Int64.le_iff_toInt_le, Int64.lt_iff_toInt_lt, UInt8.reduceToNat, ← UInt8.toNat_inj, UInt16.reduceToNat, ← UInt16.toNat_inj, UInt32.reduceToNat, ← UInt32.toNat_inj, UInt64.reduceToNat, ← UInt64.toNat_inj, Int8.reduceToInt, ← Int8.toInt_inj, Int16.reduceToInt, ← Int16.toInt_inj, Int32.reduceToInt, ← Int32.toInt_inj, Int64.reduceToInt, ← Int64.toInt_inj"),
+  executable: true
+}
+
+definition{
+  name: linearBits,
+  parameters: [],
+  result: Bytes,
+  body: (lit "UInt8.toNat, UInt16.toNat, UInt32.toNat, UInt64.toNat, Int8.toInt, Int16.toInt, Int32.toInt, Int64.toInt, BitVec.toInt_eq_toNat_cond"),
+  executable: true
+}
+
+definition{
+  name: linearCases,
+  parameters: [],
+  result: Bytes,
+  body: (lit "LexLeanLaws.ite_eq_iff, and_false, false_and, or_false, false_or, not_false_eq_true, not_true_eq_false"),
+  executable: true
+}
+
+definition{
+  name: emitLinearAttempt,
+  parameters: [pad : Bytes, lemmas : Bytes, last : Bytes],
+  result: Bytes,
+  body: (let p1 : Bytes := (cat (cat (lit "(try set_option linter.unusedSimpArgs false in simp only [") lemmas) (lit "] at *\n")); (let p2 : Bytes := (cat (cat (cat pad (lit "     try set_option linter.unusedSimpArgs false in simp only [")) (linearBits)) (lit "] at *\n")); (let p3 : Bytes := (cat pad (lit "     all_goals (repeat' split)\n")); (let p4 : Bytes := (cat (cat (cat pad (lit "     all_goals (try set_option linter.unusedSimpArgs false in simp only [")) lemmas) (lit "] at *)\n")); (let p5 : Bytes := (cat (cat (cat pad (lit "     all_goals omega")) last) (lit ")\n")); (cat (cat (cat (cat p1 p2) p3) p4) p5)))))),
+  executable: true
+}
+
+definition{
+  name: emitLinearArith,
+  parameters: [pad : Bytes, defs : Bytes],
+  result: Bytes,
+  body: (let hasDefs : Bool := (0 <? (prim length defs : Nat)); (let lemmas : Bytes := (if hasDefs then (cat (cat defs (lit ", ")) (linearFixedLemmas)) else (linearFixedLemmas)); (let casesLemmas : Bytes := (cat (cat lemmas (lit ", ")) (linearCases)); (let subst : Bytes := (if hasDefs then (cat pad (lit "subst_vars\n")) else (lit "")); (let doneTail : Bytes := (cat (cat (lit "\n") pad) (lit "     done")); (let h : Bytes := (cat (cat (cat pad (lit "intros\n")) subst) (cat pad (lit "first\n"))); (let b1 : Bytes := (cat (cat pad (lit "  | ")) (emitLinearAttempt pad lemmas doneTail)); (let b2 : Bytes := (cat (cat pad (lit "  | ")) (emitLinearAttempt pad casesLemmas (lit ""))); (cat (cat h b1) b2))))))))),
+  executable: true
+}
+
+definition{
+  name: parseLinearArgs,
+  parameters: [pfx : Bytes, bs : Bytes, pos : Nat],
+  result: (Option (Bytes * Nat)),
+  body: (match (expectByte bs pos 123)
+    | Option.none => (ctor Option.none [(Bytes * Nat)])
+    | Option.some p1 => (let p1w : Nat := (skipWs bs p1); (if (boolAnd (p1w <? (prim length bs : Nat)) ((byteNat bs p1w) =? 125)) then (ctor Option.some [(Bytes * Nat)] ((lit ""), (p1w + 1))) else (match (expectWord bs p1 (lit "definitions"))
+      | Option.none => (ctor Option.none [(Bytes * Nat)])
+      | Option.some p2 => (match (expectByte bs p2 58)
+        | Option.none => (ctor Option.none [(Bytes * Nat)])
+        | Option.some p3 => (match (expectByte bs p3 91)
           | Option.none => (ctor Option.none [(Bytes * Nat)])
-          | Option.some p3 => (match (readWord bs p3)
+          | Option.some p4 => (match (parseQualWordListComma pfx bs p4 (lit "") (ctor Option.none [Bytes]) 128)
             | Option.none => (ctor Option.none [(Bytes * Nat)])
-            | Option.some pfW => (let bTac : (Option Bytes) := (if (same (first pfW) (lit "reflexivity")) then (ctor Option.some [Bytes] (lit "    rfl\n")) else (if (same (first pfW) (lit "decide")) then (ctor Option.some [Bytes] (lit "    decide\n")) else (ctor Option.none [Bytes]))); (match bTac
+            | Option.some defs => (match (expectByte bs (second defs) 125)
               | Option.none => (ctor Option.none [(Bytes * Nat)])
-              | Option.some tac => (match (expectTok bs (second pfW) (lit "{}"))
-                | Option.none => (ctor Option.none [(Bytes * Nat)])
-                | Option.some p4 => (match (expectByte bs p4 44)
-                  | Option.none => (ctor Option.none [(Bytes * Nat)])
-                  | Option.some p5 => (match (expectWord bs p5 (lit "binders"))
-                    | Option.none => (ctor Option.none [(Bytes * Nat)])
-                    | Option.some p6 => (match (expectByte bs p6 58)
-                      | Option.none => (ctor Option.none [(Bytes * Nat)])
-                      | Option.some p7 => (match (expectByte bs p7 91)
-                        | Option.none => (ctor Option.none [(Bytes * Nat)])
-                        | Option.some p8 => (match (parseWordListSpace bs p8 (lit "") 32)
-                          | Option.none => (ctor Option.none [(Bytes * Nat)])
-                          | Option.some binds => (match (expectByte bs (second binds) 44)
-                            | Option.none => (ctor Option.none [(Bytes * Nat)])
-                            | Option.some p9 => (match (expectWord bs p9 (lit "constructor"))
-                              | Option.none => (ctor Option.none [(Bytes * Nat)])
-                              | Option.some p10 => (match (expectByte bs p10 58)
-                                | Option.none => (ctor Option.none [(Bytes * Nat)])
-                                | Option.some p11 => (match (readWord bs p11)
-                                  | Option.none => (ctor Option.none [(Bytes * Nat)])
-                                  | Option.some ctorW => (match (expectByte bs (second ctorW) 125)
-                                    | Option.none => (ctor Option.none [(Bytes * Nat)])
-                                    | Option.some p12 => (let br : Bytes := (cat (cat (cat (cat (lit "  | ") (escSeg (first ctorW))) (first binds)) (lit " =>\n")) tac); (let p13 : Nat := (skipWs bs p12); (if (boolAnd (p13 <? (prim length bs : Nat)) ((byteNat bs p13) =? 44)) then (parseCaseBranches bs (p13 + 1) (cat acc br) fuel1) else (match (expectByte bs p13 93)
-                                      | Option.none => (ctor Option.none [(Bytes * Nat)])
-                                      | Option.some pEnd => (ctor Option.some [(Bytes * Nat)] ((cat acc br), pEnd)))))))))))))))))))))))))),
+              | Option.some pEnd => (ctor Option.some [(Bytes * Nat)] ((first defs), pEnd)))))))))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: parseCaseBranches,
+  parameters: [pfx : Bytes, bs : Bytes, pos : Nat, acc : Bytes, lawsAcc : Bool, fuel : Nat],
+  result: (Option ((Bytes * Nat) * Bool)),
+  body: (match fuel
+    | Nat.zero => (ctor Option.none [((Bytes * Nat) * Bool)])
+    | Nat.succ fuel1 => (let p : Nat := (skipWs bs pos); (if (boolAnd (p <? (prim length bs : Nat)) ((byteNat bs p) =? 93)) then (ctor Option.some [((Bytes * Nat) * Bool)] ((acc, (p + 1)), lawsAcc)) else (match (expectByte bs p 123)
+      | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+      | Option.some p1 => (match (expectWord bs p1 (lit "proof"))
+        | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+        | Option.some p2 => (match (expectByte bs p2 58)
+          | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+          | Option.some p3 => (match (readWord bs p3)
+            | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+            | Option.some pfW => (let bRes : (Option ((Bytes * Nat) * Bool)) := (if (same (first pfW) (lit "reflexivity")) then (match (expectTok bs (second pfW) (lit "{}")) | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)]) | Option.some p4 => (ctor Option.some [((Bytes * Nat) * Bool)] (((lit "    rfl\n"), p4), false))) else (if (same (first pfW) (lit "decide")) then (match (expectTok bs (second pfW) (lit "{}")) | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)]) | Option.some p4 => (ctor Option.some [((Bytes * Nat) * Bool)] (((lit "    decide\n"), p4), false))) else (if (same (first pfW) (lit "linear_arithmetic")) then (match (parseLinearArgs pfx bs (second pfW)) | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)]) | Option.some la => (ctor Option.some [((Bytes * Nat) * Bool)] (((emitLinearArith (lit "    ") (first la)), (second la)), true))) else (if (same (first pfW) (lit "simplify")) then (match (parseLinearArgs pfx bs (second pfW)) | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)]) | Option.some sm => (if (0 <? (prim length (first sm) : Nat)) then (ctor Option.some [((Bytes * Nat) * Bool)] (((cat (cat (lit "    simp only [") (first sm)) (lit "]\n")), (second sm)), false)) else (ctor Option.none [((Bytes * Nat) * Bool)]))) else (ctor Option.none [((Bytes * Nat) * Bool)]))))); (match bRes
+              | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+              | Option.some brInfo => (let tac : Bytes := (first (first brInfo)); (let p4 : Nat := (second (first brInfo)); (let brLaws : Bool := (second brInfo); (match (expectByte bs p4 44)
+                | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                | Option.some p5 => (match (expectWord bs p5 (lit "binders"))
+                  | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                  | Option.some p6 => (match (expectByte bs p6 58)
+                    | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                    | Option.some p7 => (match (expectByte bs p7 91)
+                      | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                      | Option.some p8 => (match (parseWordListSpace bs p8 (lit "") 32)
+                        | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                        | Option.some binds => (match (expectByte bs (second binds) 44)
+                          | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                          | Option.some p9 => (match (expectWord bs p9 (lit "constructor"))
+                            | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                            | Option.some p10 => (match (expectByte bs p10 58)
+                              | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                              | Option.some p11 => (let p11w : Nat := (skipWs bs p11); (let ctorRes : (Option (Bytes * Nat)) := (if (boolAnd (p11w <? (prim length bs : Nat)) ((byteNat bs p11w) =? 34)) then (match (readStringLit bs p11w) | Option.none => (ctor Option.none [(Bytes * Nat)]) | Option.some sw => (ctor Option.some [(Bytes * Nat)] ((LexLeanStd.Text::sliceOr (first sw) 1 (prim subtract (prim length (first sw) : Nat) 2 : Nat)), (second sw)))) else (readWord bs p11w)); (match ctorRes
+                                | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                                | Option.some ctorW => (match (expectByte bs (second ctorW) 125)
+                                  | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                                  | Option.some p12 => (let br : Bytes := (cat (cat (cat (cat (lit "  | ") (escSeg (first ctorW))) (first binds)) (lit " =>\n")) tac); (let nextLaws : Bool := (boolOr lawsAcc brLaws); (let p13 : Nat := (skipWs bs p12); (if (boolAnd (p13 <? (prim length bs : Nat)) ((byteNat bs p13) =? 44)) then (parseCaseBranches pfx bs (p13 + 1) (cat acc br) nextLaws fuel1) else (match (expectByte bs p13 93)
+                                    | Option.none => (ctor Option.none [((Bytes * Nat) * Bool)])
+                                    | Option.some pEnd => (ctor Option.some [((Bytes * Nat) * Bool)] (((cat acc br), pEnd), nextLaws))))))))))))))))))))))))))))))),
   recursive_argument: fuel,
   axioms: [Quot.sound, propext],
   executable: true
@@ -1874,58 +2229,64 @@ definition{
 definition{
   name: parseSemProof,
   parameters: [pfx : Bytes, bs : Bytes, pos : Nat],
-  result: (Option SemOut),
+  result: (Option (SemOut * Bool)),
   body: (match (readWord bs pos)
-    | Option.none => (ctor Option.none [SemOut])
+    | Option.none => (ctor Option.none [(SemOut * Bool)])
     | Option.some pfW => (if (same (first pfW) (lit "reflexivity")) then (match (expectTok bs (second pfW) (lit "{}"))
-      | Option.none => (ctor Option.none [SemOut])
-      | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (lit "  rfl\n") pEnd false false)))
+      | Option.none => (ctor Option.none [(SemOut * Bool)])
+      | Option.some pEnd => (ctor Option.some [(SemOut * Bool)] ((mkOut (lit "  rfl\n") pEnd false false), false)))
     else (if (same (first pfW) (lit "decide")) then (match (expectTok bs (second pfW) (lit "{}"))
-      | Option.none => (ctor Option.none [SemOut])
-      | Option.some pEnd => (ctor Option.some [SemOut] (mkOut (lit "  decide\n") pEnd false false)))
+      | Option.none => (ctor Option.none [(SemOut * Bool)])
+      | Option.some pEnd => (ctor Option.some [(SemOut * Bool)] ((mkOut (lit "  decide\n") pEnd false false), false)))
+    else (if (same (first pfW) (lit "linear_arithmetic")) then (match (parseLinearArgs pfx bs (second pfW))
+      | Option.none => (ctor Option.none [(SemOut * Bool)])
+      | Option.some la => (ctor Option.some [(SemOut * Bool)] ((mkOut (emitLinearArith (lit "  ") (first la)) (second la) false false), true)))
+    else (if (same (first pfW) (lit "simplify")) then (match (parseLinearArgs pfx bs (second pfW))
+      | Option.none => (ctor Option.none [(SemOut * Bool)])
+      | Option.some sm => (if (0 <? (prim length (first sm) : Nat)) then (ctor Option.some [(SemOut * Bool)] ((mkOut (cat (cat (lit "  simp only [") (first sm)) (lit "]\n")) (second sm) false false), false)) else (ctor Option.none [(SemOut * Bool)])))
     else (if (same (first pfW) (lit "term_cases")) then (match (expectByte bs (second pfW) 123)
-      | Option.none => (ctor Option.none [SemOut])
+      | Option.none => (ctor Option.none [(SemOut * Bool)])
       | Option.some p1 => (match (expectWord bs p1 (lit "definitions"))
-        | Option.none => (ctor Option.none [SemOut])
+        | Option.none => (ctor Option.none [(SemOut * Bool)])
         | Option.some p2 => (match (expectByte bs p2 58)
-          | Option.none => (ctor Option.none [SemOut])
+          | Option.none => (ctor Option.none [(SemOut * Bool)])
           | Option.some p3 => (match (expectByte bs p3 91)
-            | Option.none => (ctor Option.none [SemOut])
+            | Option.none => (ctor Option.none [(SemOut * Bool)])
             | Option.some p4 => (match (parseWordListComma bs p4 (lit "") true 64)
-              | Option.none => (ctor Option.none [SemOut])
+              | Option.none => (ctor Option.none [(SemOut * Bool)])
               | Option.some defs => (match (expectByte bs (second defs) 44)
-                | Option.none => (ctor Option.none [SemOut])
+                | Option.none => (ctor Option.none [(SemOut * Bool)])
                 | Option.some p5 => (match (expectWord bs p5 (lit "scrutinee"))
-                  | Option.none => (ctor Option.none [SemOut])
+                  | Option.none => (ctor Option.none [(SemOut * Bool)])
                   | Option.some p6 => (match (expectByte bs p6 58)
-                    | Option.none => (ctor Option.none [SemOut])
-                    | Option.some p7 => (match (parseSemExprMode 0 pfx bs p7 (lit "") false false 512)
-                      | Option.none => (ctor Option.none [SemOut])
+                    | Option.none => (ctor Option.none [(SemOut * Bool)])
+                    | Option.some p7 => (match (parseSemExprMode 0 pfx bs p7 (lit "") false false ((prim length bs : Nat) + 1))
+                      | Option.none => (ctor Option.none [(SemOut * Bool)])
                       | Option.some scr => (match (expectByte bs (project scr pos) 125)
-                        | Option.none => (ctor Option.none [SemOut])
-                        | Option.some pEnd => (let defPart : Bytes := (if ((prim length (first defs) : Nat) =? 0) then (lit "") else (cat (first defs) (lit ", "))); (let tac : Bytes := (cat (cat (cat (cat (lit "  set_option linter.unusedSimpArgs false in\n  cases llCase : ") (project scr text)) (lit " <;>\n    simp (config := {decide := true}) only [")) defPart) (lit "llCase, ite_true, ite_false]\n")); (ctor Option.some [SemOut] (mkOut tac pEnd (project scr portable) (project scr collections)))))))))))))))
+                        | Option.none => (ctor Option.none [(SemOut * Bool)])
+                        | Option.some pEnd => (let defPart : Bytes := (if ((prim length (first defs) : Nat) =? 0) then (lit "") else (cat (first defs) (lit ", "))); (let tac : Bytes := (cat (cat (cat (cat (lit "  set_option linter.unusedSimpArgs false in\n  cases llCase : ") (project scr text)) (lit " <;>\n    simp (config := {decide := true}) only [")) defPart) (lit "llCase, ite_true, ite_false]\n")); (ctor Option.some [(SemOut * Bool)] ((mkOut tac pEnd (project scr portable) (project scr collections)), false))))))))))))))
     else (if (same (first pfW) (lit "cases")) then (match (expectByte bs (second pfW) 123)
-      | Option.none => (ctor Option.none [SemOut])
+      | Option.none => (ctor Option.none [(SemOut * Bool)])
       | Option.some p1 => (match (expectWord bs p1 (lit "branches"))
-        | Option.none => (ctor Option.none [SemOut])
+        | Option.none => (ctor Option.none [(SemOut * Bool)])
         | Option.some p2 => (match (expectByte bs p2 58)
-          | Option.none => (ctor Option.none [SemOut])
+          | Option.none => (ctor Option.none [(SemOut * Bool)])
           | Option.some p3 => (match (expectByte bs p3 91)
-            | Option.none => (ctor Option.none [SemOut])
-            | Option.some p4 => (match (parseCaseBranches bs p4 (lit "") 64)
-              | Option.none => (ctor Option.none [SemOut])
-              | Option.some brs => (match (expectByte bs (second brs) 44)
-                | Option.none => (ctor Option.none [SemOut])
+            | Option.none => (ctor Option.none [(SemOut * Bool)])
+            | Option.some p4 => (match (parseCaseBranches pfx bs p4 (lit "") false 64)
+              | Option.none => (ctor Option.none [(SemOut * Bool)])
+              | Option.some brs => (match (expectByte bs (second (first brs)) 44)
+                | Option.none => (ctor Option.none [(SemOut * Bool)])
                 | Option.some p5 => (match (expectWord bs p5 (lit "scrutinee"))
-                  | Option.none => (ctor Option.none [SemOut])
+                  | Option.none => (ctor Option.none [(SemOut * Bool)])
                   | Option.some p6 => (match (expectByte bs p6 58)
-                    | Option.none => (ctor Option.none [SemOut])
+                    | Option.none => (ctor Option.none [(SemOut * Bool)])
                     | Option.some p7 => (match (readWord bs p7)
-                      | Option.none => (ctor Option.none [SemOut])
+                      | Option.none => (ctor Option.none [(SemOut * Bool)])
                       | Option.some scrW => (match (expectByte bs (second scrW) 125)
-                        | Option.none => (ctor Option.none [SemOut])
-                        | Option.some pEnd => (let tac : Bytes := (cat (cat (cat (lit "  cases ") (escSeg (first scrW))) (lit " with\n")) (first brs)); (ctor Option.some [SemOut] (mkOut tac pEnd false false)))))))))))))
-    else (ctor Option.none [SemOut])))))),
+                        | Option.none => (ctor Option.none [(SemOut * Bool)])
+                        | Option.some pEnd => (let tac : Bytes := (cat (cat (cat (lit "  cases ") (escSeg (first scrW))) (lit " with\n")) (first (first brs))); (ctor Option.some [(SemOut * Bool)] ((mkOut tac pEnd false false), (second brs))))))))))))))
+    else (ctor Option.none [(SemOut * Bool)])))))))),
   axioms: [Quot.sound, propext],
   executable: true
 }
@@ -1950,29 +2311,31 @@ definition{
                 | Option.none => (ctor Option.none [DeclOut])
                 | Option.some p4 => (match (expectByte bs p4 58)
                   | Option.none => (ctor Option.none [DeclOut])
-                  | Option.some p5 => (match (expectTok bs p5 (lit "[]"))
+                  | Option.some p5 => (match (expectByte bs p5 91)
                     | Option.none => (ctor Option.none [DeclOut])
-                    | Option.some p6 => (match (expectByte bs p6 44)
+                    | Option.some p5b => (match (parseTypeParamBinders bs p5b (lit "") 16)
                       | Option.none => (ctor Option.none [DeclOut])
-                      | Option.some p7 => (match (expectWord bs p7 (lit "parameters"))
+                      | Option.some tps => (match (expectByte bs (second tps) 44)
                         | Option.none => (ctor Option.none [DeclOut])
-                        | Option.some p8 => (match (expectByte bs p8 58)
+                        | Option.some p7 => (match (expectWord bs p7 (lit "parameters"))
                           | Option.none => (ctor Option.none [DeclOut])
-                          | Option.some p9 => (match (expectTok bs p9 (lit "[]"))
+                          | Option.some p8 => (match (expectByte bs p8 58)
                             | Option.none => (ctor Option.none [DeclOut])
-                            | Option.some p10 => (match (expectByte bs p10 44)
+                            | Option.some p9 => (match (expectTok bs p9 (lit "[]"))
                               | Option.none => (ctor Option.none [DeclOut])
-                              | Option.some p11 => (match (expectWord bs p11 (lit "constructors"))
+                              | Option.some p10 => (match (expectByte bs p10 44)
                                 | Option.none => (ctor Option.none [DeclOut])
-                                | Option.some p12 => (match (expectByte bs p12 58)
+                                | Option.some p11 => (match (expectWord bs p11 (lit "constructors"))
                                   | Option.none => (ctor Option.none [DeclOut])
-                                  | Option.some p13 => (match (expectByte bs p13 91)
+                                  | Option.some p12 => (match (expectByte bs p12 58)
                                     | Option.none => (ctor Option.none [DeclOut])
-                                    | Option.some p14 => (match (parseCtors pfx bs p14 (lit "") false false 64)
+                                    | Option.some p13 => (match (expectByte bs p13 91)
                                       | Option.none => (ctor Option.none [DeclOut])
-                                      | Option.some ctors => (match (expectByte bs (project ctors pos) 125)
+                                      | Option.some p14 => (match (parseCtors pfx bs p14 (lit "") false false 64)
                                         | Option.none => (ctor Option.none [DeclOut])
-                                        | Option.some pEnd => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (lit "\npublic inductive ") (first nm)) (lit " where\n")) (project ctors text)) pEnd (project ctors portable) (project ctors collections)), mutGroup := (ctor Option.none [Bytes])})))))))))))))))))))
+                                        | Option.some ctors => (match (expectByte bs (project ctors pos) 125)
+                                          | Option.none => (ctor Option.none [DeclOut])
+                                          | Option.some pEnd => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (cat (lit "\npublic inductive ") (first nm)) (first tps)) (lit " where\n")) (project ctors text)) pEnd (project ctors portable) (project ctors collections)), mutGroup := (ctor Option.none [Bytes]), laws := false}))))))))))))))))))))
       else (if (same (first kw) (lit "structure")) then (match (expectWord bs p0 (lit "name"))
         | Option.none => (ctor Option.none [DeclOut])
         | Option.some p1 => (match (expectByte bs p1 58)
@@ -2007,7 +2370,7 @@ definition{
                                       | Option.none => (ctor Option.none [DeclOut])
                                       | Option.some flds => (match (expectByte bs (project flds pos) 125)
                                         | Option.none => (ctor Option.none [DeclOut])
-                                        | Option.some pEnd => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (lit "\npublic structure ") (first nm)) (lit " where\n")) (project flds text)) pEnd (project flds portable) (project flds collections)), mutGroup := (ctor Option.none [Bytes])})))))))))))))))))))
+                                        | Option.some pEnd => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (lit "\npublic structure ") (first nm)) (lit " where\n")) (project flds text)) pEnd (project flds portable) (project flds collections)), mutGroup := (ctor Option.none [Bytes]), laws := false})))))))))))))))))))
       else (if (same (first kw) (lit "definition")) then (match (expectWord bs p0 (lit "name"))
         | Option.none => (ctor Option.none [DeclOut])
         | Option.some p1 => (match (expectByte bs p1 58)
@@ -2050,12 +2413,12 @@ definition{
                                   | Option.none => (ctor Option.none [DeclOut])
                                   | Option.some p11 => (match (expectByte bs p11 58)
                                     | Option.none => (ctor Option.none [DeclOut])
-                                    | Option.some p12 => (match (parseSemExprMode 0 pfx bs p12 (lit "") false false 512)
+                                    | Option.some p12 => (match (parseSemExprMode 0 pfx bs p12 (lit "") false false ((prim length bs : Nat) + 1))
                                       | Option.none => (ctor Option.none [DeclOut])
                                       | Option.some body => (match (skipOptionalFieldsRec bs (project body pos) (ctor Option.none [Bytes]) (ctor Option.none [Bytes]) 8)
                                         | Option.none => (ctor Option.none [DeclOut])
                                         | Option.some optRes => (let pEnd : Nat := (first optRes); (let recOpt : (Option Bytes) := (first (second optRes)); (let mutOpt : (Option Bytes) := (second (second optRes)); (let isMut : Bool := (match mutOpt | Option.none => false | Option.some mg => true); (let pPort : Bool := (boolOr (project params portable) (boolOr (project rt portable) (project body portable))); (let pColl : Bool := (boolOr (project params collections) (boolOr (project rt collections) (project body collections))); (match recOpt
-                                          | Option.none => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (cat (cat (cat (cat (lit "\n@[expose] public def ") (escIdent (first nm))) (first tpOk)) (emitNonRecParams (project params items) (project body text))) (lit " : ")) (project rt text)) (lit " := ")) (cat (project body text) (lit "\n"))) pEnd pPort pColl), mutGroup := mutOpt}))
+                                          | Option.none => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (cat (cat (cat (cat (lit "\n@[expose] public def ") (escIdent (first nm))) (first tpOk)) (emitNonRecParams (project params items) (project body text))) (lit " : ")) (project rt text)) (lit " := ")) (cat (project body text) (lit "\n"))) pEnd pPort pColl), mutGroup := mutOpt, laws := false}))
                                           | Option.some recArg => (match (expectByte bs p12 40)
                                             | Option.none => (ctor Option.none [DeclOut])
                                             | Option.some pm1 => (match (expectWord bs pm1 (lit "match"))
@@ -2064,7 +2427,7 @@ definition{
                                                 | Option.none => (ctor Option.none [DeclOut])
                                                 | Option.some pm3 => (match (parseRecArms pfx bs pm3 (project params items) recArg (lit "") false false 64)
                                                   | Option.none => (ctor Option.none [DeclOut])
-                                                  | Option.some arms => (let hdr : Bytes := (cat (cat (cat (cat (lit "\n@[expose] public def ") (escIdent (first nm))) (first tpOk)) (lit " :")) (cat (emitRecSig (project params items)) (cat (lit " ") (cat (project rt text) (lit "\n"))))); (let termLine : Bytes := (if (boolOr isMut (needsTermBy (project params items) recArg (project arms text))) then (cat (cat (cat (lit "termination_by structural") (emitTermByPats (project params items) recArg)) (lit " => ")) (cat (escSeg recArg) (lit "\n"))) else (lit "")); (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat hdr (project arms text)) termLine) pEnd pPort pColl), mutGroup := mutOpt}))))))))))))))))))))))))))))))))))
+                                                  | Option.some arms => (let hdr : Bytes := (cat (cat (cat (cat (lit "\n@[expose] public def ") (escIdent (first nm))) (first tpOk)) (lit " :")) (cat (emitRecSig (project params items)) (cat (lit " ") (cat (project rt text) (lit "\n"))))); (let termLine : Bytes := (if (boolOr isMut (needsTermBy (project params items) recArg (project arms text))) then (cat (cat (cat (lit "termination_by structural") (emitTermByPats (project params items) recArg)) (lit " => ")) (cat (escSeg recArg) (lit "\n"))) else (lit "")); (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat hdr (project arms text)) termLine) pEnd pPort pColl), mutGroup := mutOpt, laws := false}))))))))))))))))))))))))))))))))))
       else (if (same (first kw) (lit "theorem")) then (match (expectWord bs p0 (lit "name"))
         | Option.none => (ctor Option.none [DeclOut])
         | Option.some p1 => (match (expectByte bs p1 58)
@@ -2079,7 +2442,7 @@ definition{
                   | Option.none => (ctor Option.none [DeclOut])
                   | Option.some p5 => (match (expectByte bs p5 91)
                     | Option.none => (ctor Option.none [DeclOut])
-                    | Option.some p6 => (match (parseParamList pfx bs p6 (lit "") false false 64)
+                    | Option.some p6 => (match (parseParamPairs pfx bs p6 (nil (Bytes * Bytes)) false false 64)
                       | Option.none => (ctor Option.none [DeclOut])
                       | Option.some params => (match (expectByte bs (project params pos) 44)
                         | Option.none => (ctor Option.none [DeclOut])
@@ -2087,7 +2450,7 @@ definition{
                           | Option.none => (ctor Option.none [DeclOut])
                           | Option.some p8 => (match (expectByte bs p8 58)
                             | Option.none => (ctor Option.none [DeclOut])
-                            | Option.some p9 => (match (parseSemExprMode 0 pfx bs p9 (lit "") false false 512)
+                            | Option.some p9 => (match (parseSemExprMode 0 pfx bs p9 (lit "") false false ((prim length bs : Nat) + 1))
                               | Option.none => (ctor Option.none [DeclOut])
                               | Option.some stmt => (match (expectByte bs (project stmt pos) 44)
                                 | Option.none => (ctor Option.none [DeclOut])
@@ -2097,23 +2460,64 @@ definition{
                                     | Option.none => (ctor Option.none [DeclOut])
                                     | Option.some p12 => (match (parseSemProof pfx bs p12)
                                       | Option.none => (ctor Option.none [DeclOut])
-                                      | Option.some pfOut => (match (skipOptionalFields bs (project pfOut pos) 8)
+                                      | Option.some pfPair => (let pfOut : SemOut := (first pfPair); (match (skipOptionalFields bs (project pfOut pos) 8)
                                         | Option.none => (ctor Option.none [DeclOut])
-                                        | Option.some pEnd => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (cat (cat (cat (lit "\npublic theorem ") (escSeg (first nm))) (project params text)) (lit " : ")) (project stmt text)) (lit " := by\n")) (project pfOut text)) pEnd (boolOr (project params portable) (boolOr (project stmt portable) (project pfOut portable))) (boolOr (project params collections) (boolOr (project stmt collections) (project pfOut collections)))), mutGroup := (ctor Option.none [Bytes])})))))))))))))))))))
+                                        | Option.some pEnd => (ctor Option.some [DeclOut] (record DeclOut {out := (mkOut (cat (cat (cat (cat (cat (cat (lit "\npublic theorem ") (escSeg (first nm))) (emitNonRecParams (project params items) (cat (project stmt text) (project pfOut text)))) (lit " : ")) (project stmt text)) (lit " := by\n")) (project pfOut text)) pEnd (boolOr (project params portable) (boolOr (project stmt portable) (project pfOut portable))) (boolOr (project params collections) (boolOr (project stmt collections) (project pfOut collections)))), mutGroup := (ctor Option.none [Bytes]), laws := (second pfPair)}))))))))))))))))))))
       else (ctor Option.none [DeclOut]))))))),
   axioms: [Quot.sound, propext],
   executable: true
 }
 
 definition{
-  name: parseSemDeclsLoop,
-  parameters: [pfx : Bytes, bs : Bytes, pos : Nat, acc : (List Bytes), prevMut : (Option Bytes), portAcc : Bool, collAcc : Bool, fuel : Nat],
-  result: (Option ((List Bytes) * (Bool * Bool))),
+  name: renumberWidensLoop,
+  parameters: [bs : Bytes, pos : Nat, start : Nat, curIdx : Nat, nextIdx : Nat, acc : Bytes, inStr : Bool, esc : Bool, fuel : Nat],
+  result: Bytes,
   body: (match fuel
-    | Nat.zero => (ctor Option.none [((List Bytes) * (Bool * Bool))])
-    | Nat.succ fuel1 => (let p : Nat := (skipWs bs pos); (if ((prim length bs : Nat) <=? p) then (let finalAcc : (List Bytes) := (match prevMut | Option.none => acc | Option.some g => (cons (lit "end\n") acc)); (ctor Option.some [((List Bytes) * (Bool * Bool))] ((PrimitiveScan::reversed [Bytes] finalAcc), (portAcc, collAcc)))) else (match (parseOneSemDecl pfx bs p)
-      | Option.none => (ctor Option.none [((List Bytes) * (Bool * Bool))])
-      | Option.some d => (let decl : SemOut := (project d out); (let curMut : (Option Bytes) := (project d mutGroup); (let acc1 : (List Bytes) := (if (sameOptBytes prevMut curMut) then acc else (let accClose : (List Bytes) := (match prevMut | Option.none => acc | Option.some g => (cons (lit "end\n") acc)); (match curMut | Option.none => accClose | Option.some g => (cons (lit "\nmutual") accClose)))); (parseSemDeclsLoop pfx bs (project decl pos) (cons (project decl text) acc1) curMut (boolOr portAcc (project decl portable)) (boolOr collAcc (project decl collections)) fuel1)))))))),
+    | Nat.zero => (cat acc (LexLeanStd.Text::sliceOr bs start (prim subtract (prim length bs : Nat) start : Nat)))
+    | Nat.succ f1 => (if (pos <? (prim length bs : Nat)) then (let b : Nat := (byteNat bs pos); (if inStr then (if esc then (renumberWidensLoop bs (pos + 1) start curIdx nextIdx acc true false f1) else (if (b =? 92) then (renumberWidensLoop bs (pos + 1) start curIdx nextIdx acc true true f1) else (if (b =? 34) then (renumberWidensLoop bs (pos + 1) start curIdx nextIdx acc false false f1) else (renumberWidensLoop bs (pos + 1) start curIdx nextIdx acc true false f1)))) else (if (b =? 34) then (renumberWidensLoop bs (pos + 1) start curIdx nextIdx acc true false f1) else (if (LexLeanStd.Text::matchAt bs (lit "let __widen0 ") pos) then (let pre : Bytes := (LexLeanStd.Text::sliceOr bs start (prim subtract pos start : Nat)); (let rep : Bytes := (cat (lit "let __widen") (cat (LexLeanStd.Numeral::decimal nextIdx) (lit " "))); (renumberWidensLoop bs (pos + 13) (pos + 13) nextIdx (nextIdx + 1) (cat (cat acc pre) rep) false false f1))) else (if (LexLeanStd.Text::matchAt bs (lit "(__widen0)") pos) then (let pre : Bytes := (LexLeanStd.Text::sliceOr bs start (prim subtract pos start : Nat)); (let rep : Bytes := (cat (lit "(__widen") (cat (LexLeanStd.Numeral::decimal curIdx) (lit ")"))); (renumberWidensLoop bs (pos + 10) (pos + 10) curIdx nextIdx (cat (cat acc pre) rep) false false f1))) else (renumberWidensLoop bs (pos + 1) start curIdx nextIdx acc false false f1)))))) else (cat acc (LexLeanStd.Text::sliceOr bs start (prim subtract pos start : Nat))))),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: renumberWidens,
+  parameters: [bs : Bytes],
+  result: Bytes,
+  body: (match (LexLeanStd.Text::find bs (lit "let __widen0 "))
+    | Option.none => bs
+    | Option.some foundPos => (renumberWidensLoop bs 0 0 0 0 (lit "") false false ((prim length bs : Nat) + 1))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: hasSubBytes,
+  parameters: [bs : Bytes, needle : Bytes],
+  result: Bool,
+  body: (match (LexLeanStd.Text::find bs needle)
+    | Option.none => false
+    | Option.some idx => true),
+  executable: true
+}
+
+definition{
+  name: declHasWideToNat,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (if (hasSubBytes bs (cat (lit "let __wi") (lit "den0 : UInt8 :="))) then (boolOr (hasSubBytes bs (cat (lit "UInt") (lit "16"))) (boolOr (hasSubBytes bs (cat (lit "UInt") (lit "32"))) (hasSubBytes bs (cat (lit "UInt") (lit "64"))))) else false),
+  executable: true
+}
+
+definition{
+  name: parseSemDeclsLoop,
+  parameters: [pfx : Bytes, bs : Bytes, pos : Nat, acc : (List Bytes), prevMut : (Option Bytes), portAcc : Bool, collAcc : Bool, lawsAcc : Bool, fuel : Nat],
+  result: (Option ((List Bytes) * ((Bool * Bool) * Bool))),
+  body: (match fuel
+    | Nat.zero => (ctor Option.none [((List Bytes) * ((Bool * Bool) * Bool))])
+    | Nat.succ fuel1 => (let p : Nat := (skipWs bs pos); (if ((prim length bs : Nat) <=? p) then (let finalAcc : (List Bytes) := (match prevMut | Option.none => acc | Option.some g => (cons (lit "end\n") acc)); (ctor Option.some [((List Bytes) * ((Bool * Bool) * Bool))] ((PrimitiveScan::reversed [Bytes] finalAcc), ((portAcc, collAcc), lawsAcc)))) else (match (parseOneSemDecl pfx bs p)
+      | Option.none => (ctor Option.none [((List Bytes) * ((Bool * Bool) * Bool))])
+      | Option.some d => (let decl : SemOut := (project d out); (if (declHasWideToNat (project decl text)) then (ctor Option.none [((List Bytes) * ((Bool * Bool) * Bool))]) else (let curMut : (Option Bytes) := (project d mutGroup); (let acc1 : (List Bytes) := (if (sameOptBytes prevMut curMut) then acc else (let accClose : (List Bytes) := (match prevMut | Option.none => acc | Option.some g => (cons (lit "end\n") acc)); (match curMut | Option.none => accClose | Option.some g => (cons (lit "\nmutual") accClose)))); (parseSemDeclsLoop pfx bs (project decl pos) (cons (renumberWidens (project decl text)) acc1) curMut (boolOr portAcc (project decl portable)) (boolOr collAcc (project decl collections)) (boolOr lawsAcc (project d laws)) fuel1))))))))),
   recursive_argument: fuel,
   axioms: [Quot.sound, propext],
   executable: true
@@ -2230,9 +2634,9 @@ definition{
   name: lowerSemanticModule,
   parameters: [modulePrefix : Bytes, modName : Bytes, imps : (List StructuralGrammar::Arg), df : StructuralGrammar::DataForm],
   result: (Result Bytes Bytes),
-  body: (if (project df surface) then (match (parseSemDeclsLoop modulePrefix (project (project df data) text) 0 (nil Bytes) (ctor Option.none [Bytes]) false false 512)
+  body: (if (project df surface) then (match (parseSemDeclsLoop modulePrefix (project (project df data) text) 0 (nil Bytes) (ctor Option.none [Bytes]) false false false ((prim length (project (project df data) text) : Nat) + 1))
     | Option.none => (ctor Result.error [Bytes, Bytes] (lit "surface-lower: unsupported semanticmodule construct"))
-    | Option.some res => (let declsList : (List Bytes) := (first res); (let flags : (Bool * Bool) := (second res); (if ((prim length declsList : Nat) =? 0) then (ctor Result.error [Bytes, Bytes] (lit "surface-lower: empty semanticmodule")) else (let ns : Bytes := (cat (cat modulePrefix (lit ".")) modName); (let portImp : Bytes := (if (first flags) then (lit "public import LexLeanRuntime.Portable\n") else (lit "")); (let collImp : Bytes := (if (second flags) then (lit "public import LexLeanRuntime.Collections\n") else (lit "")); (let modImps : Bytes := (joinBytes (emitImportsList modulePrefix (sortImports imps))); (let bodyBytes : Bytes := (joinBytes declsList); (let hdr : Bytes := (cat (cat (cat (cat (lit "module\npublic import Init\n") portImp) collImp) modImps) (cat (cat (lit "set_option autoImplicit false\nset_option maxRecDepth 100000\nset_option maxHeartbeats 1000000000\nset_option linter.constructorNameAsVariable false\nnamespace ") ns) (lit "\n"))); (ctor Result.ok [Bytes, Bytes] (cat (cat (cat hdr bodyBytes) (lit "\nend ")) (cat ns (lit "\n")))))))))))))) else (ctor Result.error [Bytes, Bytes] (lit "surface-lower: semanticdata json not supported"))),
+    | Option.some res => (let declsList : (List Bytes) := (first res); (let flags : ((Bool * Bool) * Bool) := (second res); (if ((prim length declsList : Nat) =? 0) then (ctor Result.error [Bytes, Bytes] (lit "surface-lower: empty semanticmodule")) else (let ns : Bytes := (cat (cat modulePrefix (lit ".")) modName); (let portImp : Bytes := (if (first (first flags)) then (lit "public import LexLeanRuntime.Portable\n") else (lit "")); (let collImp : Bytes := (if (second (first flags)) then (lit "public import LexLeanRuntime.Collections\n") else (lit "")); (let lawsImp : Bytes := (if (second flags) then (lit "public import LexLeanRuntime.Laws\n") else (lit "")); (let modImps : Bytes := (joinBytes (emitImportsList modulePrefix (sortImports imps))); (let bodyBytes : Bytes := (joinBytes declsList); (let hdr : Bytes := (cat (cat (cat (cat (cat (lit "module\npublic import Init\n") portImp) collImp) lawsImp) modImps) (cat (cat (lit "set_option autoImplicit false\nset_option maxRecDepth 100000\nset_option maxHeartbeats 1000000000\nset_option linter.constructorNameAsVariable false\nnamespace ") ns) (lit "\n"))); (ctor Result.ok [Bytes, Bytes] (cat (cat (cat hdr bodyBytes) (lit "\nend ")) (cat ns (lit "\n"))))))))))))))) else (ctor Result.error [Bytes, Bytes] (lit "surface-lower: semanticdata json not supported"))),
   axioms: [Quot.sound, propext],
   executable: true
 }
@@ -2375,7 +2779,7 @@ definition{
   name: builtinTitleUnits,
   parameters: [uses : (List StructuralGrammar::Arg)],
   result: (List Bytes),
-  body: (let hasNat : Bool := (boolOr (hasGlossaryExact uses (lit "lexlean.std.nat@1.2.0")) (boolOr (hasGlossaryExact uses (lit "lexlean.std.nat@1.1.0")) (hasGlossaryExact uses (lit "lexlean.std.nat@1.0.0")))); (let hasBool : Bool := (boolOr (hasGlossaryExact uses (lit "lexlean.std.bool@1.2.0")) (hasGlossaryExact uses (lit "lexlean.std.bool@1.1.0"))); (let hasAtlas : Bool := (hasGlossaryExact uses (lit "lexlean.uor.atlas@1.0.0")); (let l0 : (List Bytes) := (if hasAtlas then (cons (lit "Atlas definition one label") (nil Bytes)) else (nil Bytes)); (let l1 : (List Bytes) := (if hasBool then (cons (lit "Boolean") l0) else l0); (if hasNat then (cons (lit "Natural number addition") (cons (lit "Natural number") (cons (lit "Natural numbers") l1))) else l1)))))),
+  body: (let hasNat : Bool := (boolOr (hasGlossaryExact uses (lit "lexlean.std.nat@1.2.0")) (boolOr (hasGlossaryExact uses (lit "lexlean.std.nat@1.1.0")) (hasGlossaryExact uses (lit "lexlean.std.nat@1.0.0")))); (let hasBool : Bool := (boolOr (hasGlossaryExact uses (lit "lexlean.std.bool@1.2.0")) (hasGlossaryExact uses (lit "lexlean.std.bool@1.1.0"))); (let hasInt : Bool := (boolOr (hasGlossaryExact uses (lit "lexlean.std.int@1.2.0")) (boolOr (hasGlossaryExact uses (lit "lexlean.std.int@1.1.0")) (hasGlossaryExact uses (lit "lexlean.std.int@1.0.0")))); (let hasAtlas : Bool := (hasGlossaryExact uses (lit "lexlean.uor.atlas@1.0.0")); (let l0 : (List Bytes) := (if hasAtlas then (cons (lit "Atlas definition one label") (nil Bytes)) else (nil Bytes)); (let l1 : (List Bytes) := (if hasInt then (cons (lit "integer") (cons (lit "Integer") (cons (lit "integers") (cons (lit "Integers") l0)))) else l0); (let l2 : (List Bytes) := (if hasBool then (cons (lit "Boolean") l1) else l1); (if hasNat then (cons (lit "Natural number addition") (cons (lit "natural number lists") (cons (lit "natural number list") (cons (lit "Natural numbers") (cons (lit "Natural number") (cons (lit "natural numbers") (cons (lit "natural number") (cons (lit "addition") (cons (lit "zero") l2))))))))) else l2)))))))),
   executable: true
 }
 
@@ -2494,6 +2898,305 @@ definition{
   executable: true
 }
 
+
+definition{
+  name: modLinesLoop,
+  parameters: [txt : Bytes, pos : Nat, tag : Nat, acc : (List Bytes), fuel : Nat],
+  result: (List Bytes),
+  body: (match fuel
+    | Nat.zero => acc
+    | Nat.succ f1 => (if (pos <? (prim length txt : Nat)) then (let e : Nat := (lineEnd txt pos ((prim length txt : Nat) + 1)); (let line : Bytes := (LexLeanStd.Text::sliceOr txt pos (prim subtract e pos : Nat)); (if (boolAnd (2 <? (prim length line : Nat)) (boolAnd ((byteNat line 0) =? tag) ((byteNat line 1) =? 32))) then (modLinesLoop txt (e + 1) tag (cons (LexLeanStd.Text::sliceOr line 2 (prim subtract (prim length line : Nat) 2 : Nat)) acc) f1) else (modLinesLoop txt (e + 1) tag acc f1)))) else acc)),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: ownModules,
+  parameters: [txt : Bytes],
+  result: (List Bytes),
+  body: (modLinesLoop txt 0 79 (nil Bytes) ((prim length txt : Nat) + 1)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: extModules,
+  parameters: [txt : Bytes],
+  result: (List Bytes),
+  body: (modLinesLoop txt 0 69 (nil Bytes) ((prim length txt : Nat) + 1)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: modClass,
+  parameters: [m : Bytes, own : (List Bytes), ext : (List Bytes)],
+  result: Nat,
+  body: (let o : Bool := (bytesInList m own); (let e : Bool := (bytesInList m ext); (if (boolAnd o e) then 3 else (if o then 1 else (if e then 2 else 0))))),
+  executable: true
+}
+
+definition{
+  name: hasDot,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (hasDotLoop bs 0 (prim length bs : Nat)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: hasSentinelLoop,
+  parameters: [bs : Bytes, pos : Nat, rem : Nat],
+  result: Bool,
+  body: (match rem
+    | Nat.zero => false
+    | Nat.succ rem1 => (if (pos <? (prim length bs : Nat)) then (if ((byteNat bs pos) =? 1) then true else (hasSentinelLoop bs (pos + 1) rem1)) else false)),
+  recursive_argument: rem,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: hex4,
+  parameters: [bs : Bytes, pos : Nat],
+  result: (Option Nat),
+  body: (if ((pos + 4) <=? (prim length bs : Nat)) then (match (hexVal (byteNat bs pos))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some h0 => (match (hexVal (byteNat bs (pos + 1)))
+      | Option.none => (ctor Option.none [Nat])
+      | Option.some h1 => (match (hexVal (byteNat bs (pos + 2)))
+        | Option.none => (ctor Option.none [Nat])
+        | Option.some h2 => (match (hexVal (byteNat bs (pos + 3)))
+          | Option.none => (ctor Option.none [Nat])
+          | Option.some h3 => (ctor Option.some [Nat] ((prim multiply ((prim multiply ((prim multiply h0 16 : Nat) + h1) 16 : Nat) + h2) 16 : Nat) + h3)))))) else (ctor Option.none [Nat])),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: uniEscapeRewritten,
+  parameters: [v : Nat],
+  result: Bool,
+  body: (boolOr (boolOr (v =? 9) (v =? 10)) (boolOr (v =? 13) (boolAnd (32 <=? v) (v <=? 126)))),
+  executable: true
+}
+
+definition{
+  name: uniEscapeDiffersLoop,
+  parameters: [bs : Bytes, pos : Nat, fuel : Nat],
+  result: Bool,
+  body: (match fuel
+    | Nat.zero => false
+    | Nat.succ f1 => (if ((pos + 1) <? (prim length bs : Nat)) then (if (boolAnd ((byteNat bs pos) =? 92) ((byteNat bs (pos + 1)) =? 117)) then (match (hex4 bs (pos + 2))
+      | Option.none => (uniEscapeDiffersLoop bs (pos + 1) f1)
+      | Option.some v => (if (uniEscapeRewritten v) then true else (uniEscapeDiffersLoop bs (pos + 6) f1))) else (uniEscapeDiffersLoop bs (pos + 1) f1)) else false)),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: uniEscapeDiffers,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (uniEscapeDiffersLoop bs 0 ((prim length bs : Nat) + 1)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: toNatWideLoop,
+  parameters: [bs : Bytes, pos : Nat, fuel : Nat],
+  result: Bool,
+  body: (match fuel
+    | Nat.zero => false
+    | Nat.succ f1 => (if (pos <? (prim length bs : Nat)) then (if (LexLeanStd.Text::matchAt bs (cat (lit "prim to_") (lit "nat (")) pos) then (let e : Nat := (lineEnd bs pos ((prim length bs : Nat) + 1)); (if (match (LexLeanStd.Text::find (LexLeanStd.Text::sliceOr bs pos (prim subtract e pos : Nat)) (cat (lit "UInt") (lit "32")))
+      | Option.none => false
+      | Option.some ignored => true) then true else (toNatWideLoop bs (pos + 1) f1))) else (toNatWideLoop bs (pos + 1) f1)) else false)),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: toNatWide,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (toNatWideLoop bs 0 ((prim length bs : Nat) + 1)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: hasSentinel,
+  parameters: [bs : Bytes],
+  result: Bool,
+  body: (hasSentinelLoop bs 0 (prim length bs : Nat)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: dotsToSentinelLoop,
+  parameters: [bs : Bytes, pos : Nat, rem : Nat, acc : Bytes],
+  result: Bytes,
+  body: (match rem
+    | Nat.zero => acc
+    | Nat.succ rem1 => (if (pos <? (prim length bs : Nat)) then (let b : Nat := (byteNat bs pos); (let piece : Bytes := (if (b =? 46) then 0x01 else (LexLeanStd.Text::sliceOr bs pos 1)); (dotsToSentinelLoop bs (pos + 1) rem1 (cat acc piece)))) else acc)),
+  recursive_argument: rem,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: dotsToSentinel,
+  parameters: [bs : Bytes],
+  result: Bytes,
+  body: (dotsToSentinelLoop bs 0 (prim length bs : Nat) (lit "")),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: sentinelToDotsLoop,
+  parameters: [bs : Bytes, pos : Nat, rem : Nat, acc : Bytes],
+  result: Bytes,
+  body: (match rem
+    | Nat.zero => acc
+    | Nat.succ rem1 => (if (pos <? (prim length bs : Nat)) then (let b : Nat := (byteNat bs pos); (let piece : Bytes := (if (b =? 1) then (lit ".") else (LexLeanStd.Text::sliceOr bs pos 1)); (sentinelToDotsLoop bs (pos + 1) rem1 (cat acc piece)))) else acc)),
+  recursive_argument: rem,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: sentinelToDots,
+  parameters: [bs : Bytes],
+  result: Bytes,
+  body: (sentinelToDotsLoop bs 0 (prim length bs : Nat) (lit "")),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: isModByte,
+  parameters: [b : Nat],
+  result: Bool,
+  body: (boolOr (isAlphaNum b) (b =? 46)),
+  executable: true
+}
+
+definition{
+  name: modStartLoop,
+  parameters: [bs : Bytes, pos : Nat, rem : Nat],
+  result: Nat,
+  body: (match rem
+    | Nat.zero => pos
+    | Nat.succ rem1 => (if (pos =? 0) then 0 else (if (isModByte (byteNat bs (prim subtract pos 1 : Nat))) then (modStartLoop bs (prim subtract pos 1 : Nat) rem1) else pos))),
+  recursive_argument: rem,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: rewriteTailOwn,
+  parameters: [acc : Bytes, modLen : Nat],
+  result: Bytes,
+  body: (let al : Nat := (prim length acc : Nat); (let start : Nat := (prim subtract al modLen : Nat); (cat (LexLeanStd.Text::sliceOr acc 0 start) (dotsToSentinel (LexLeanStd.Text::sliceOr acc start modLen))))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: rewriteRefsLoop,
+  parameters: [bs : Bytes, pos : Nat, own : (List Bytes), ext : (List Bytes), acc : Bytes, inStr : Bool, esc : Bool, bad : Bool, given : Bool, fuel : Nat],
+  result: (Option Bytes),
+  body: (match fuel
+    | Nat.zero => (if bad then (ctor Option.none [Bytes]) else (ctor Option.some [Bytes] acc))
+    | Nat.succ f1 => (if (pos <? (prim length bs : Nat)) then (let b : Nat := (byteNat bs pos); (if inStr then (if esc then (rewriteRefsLoop bs (pos + 1) own ext (cat acc (LexLeanStd.Text::sliceOr bs pos 1)) true false bad given f1) else (if (b =? 92) then (rewriteRefsLoop bs (pos + 1) own ext (cat acc (LexLeanStd.Text::sliceOr bs pos 1)) true true bad given f1) else (if (b =? 34) then (rewriteRefsLoop bs (pos + 1) own ext (cat acc (LexLeanStd.Text::sliceOr bs pos 1)) false false bad given f1) else (rewriteRefsLoop bs (pos + 1) own ext (cat acc (LexLeanStd.Text::sliceOr bs pos 1)) true false bad given f1)))) else (if (b =? 34) then (rewriteRefsLoop bs (pos + 1) own ext (cat acc (LexLeanStd.Text::sliceOr bs pos 1)) true false bad given f1) else (if (boolAnd (b =? 58) (boolAnd ((pos + 1) <? (prim length bs : Nat)) ((byteNat bs (pos + 1)) =? 58))) then (let st : Nat := (modStartLoop bs pos pos); (let m : Bytes := (LexLeanStd.Text::sliceOr bs st (prim subtract pos st : Nat)); (let c : Nat := (modClass m own ext); (let dotted : Bool := (hasDot m); (let fail : Bool := (boolOr (c =? 3) (boolAnd (c =? 0) (boolOr dotted given))); (let acc1 : Bytes := (if (boolAnd (c =? 1) dotted) then (rewriteTailOwn acc (prim subtract pos st : Nat)) else acc); (rewriteRefsLoop bs (pos + 2) own ext (cat acc1 (lit "::")) false false (boolOr bad fail) given f1))))))) else (rewriteRefsLoop bs (pos + 1) own ext (cat acc (LexLeanStd.Text::sliceOr bs pos 1)) false false bad given f1))))) else (if bad then (ctor Option.none [Bytes]) else (ctor Option.some [Bytes] acc)))),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: rewriteRefs,
+  parameters: [bs : Bytes, own : (List Bytes), ext : (List Bytes), given : Bool],
+  result: (Option Bytes),
+  body: (rewriteRefsLoop bs 0 own ext (lit "") false false false given ((prim length bs : Nat) + 1)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: rewriteImportName,
+  parameters: [m : Bytes, own : (List Bytes), ext : (List Bytes), given : Bool],
+  result: (Option Bytes),
+  body: (let c : Nat := (modClass m own ext); (if (c =? 3) then (ctor Option.none [Bytes]) else (if (c =? 1) then (ctor Option.some [Bytes] (if (hasDot m) then (dotsToSentinel m) else m)) else (if (c =? 2) then (ctor Option.some [Bytes] m) else (if (boolOr (hasDot m) given) then (ctor Option.none [Bytes]) else (ctor Option.some [Bytes] m)))))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: rewriteImports,
+  parameters: [imps : (List StructuralGrammar::Arg), own : (List Bytes), ext : (List Bytes), given : Bool],
+  result: (Option (List StructuralGrammar::Arg)),
+  body: (match imps
+    | List.nil => (ctor Option.some [(List StructuralGrammar::Arg)] (nil StructuralGrammar::Arg))
+    | List.cons h t => (match (rewriteImportName (project h text) own ext given)
+      | Option.none => (ctor Option.none [(List StructuralGrammar::Arg)])
+      | Option.some nm => (match (rewriteImports t own ext given)
+        | Option.none => (ctor Option.none [(List StructuralGrammar::Arg)])
+        | Option.some rest => (ctor Option.some [(List StructuralGrammar::Arg)] (cons (record StructuralGrammar::Arg {start := (project h start), stop := (project h stop), text := nm}) rest))))),
+  recursive_argument: imps,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: modNameOkLoop,
+  parameters: [line : Bytes, pos : Nat, fuel : Nat],
+  result: Bool,
+  body: (match fuel
+    | Nat.zero => false
+    | Nat.succ f1 => (if (pos <? (prim length line : Nat)) then (let b : Nat := (byteNat line pos); (if (boolOr (boolOr (boolAnd (97 <=? b) (b <=? 122)) (boolOr (boolAnd (65 <=? b) (b <=? 90)) (boolOr (boolAnd (48 <=? b) (b <=? 57)) (b =? 95)))) (b =? 46)) then (modNameOkLoop line (pos + 1) f1) else false)) else true)),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: modLineOk,
+  parameters: [line : Bytes],
+  result: Bool,
+  body: (if (2 <? (prim length line : Nat)) then (boolAnd (boolAnd (boolOr ((byteNat line 0) =? 79) ((byteNat line 0) =? 69)) ((byteNat line 1) =? 32)) (modNameOkLoop line 2 ((prim length line : Nat) + 1))) else false),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: modListBadLoop,
+  parameters: [txt : Bytes, pos : Nat, fuel : Nat],
+  result: Bool,
+  body: (match fuel
+    | Nat.zero => false
+    | Nat.succ f1 => (if (pos <? (prim length txt : Nat)) then (let e : Nat := (lineEnd txt pos ((prim length txt : Nat) + 1)); (if (modLineOk (LexLeanStd.Text::sliceOr txt pos (prim subtract e pos : Nat))) then (modListBadLoop txt (e + 1) f1) else true)) else false)),
+  recursive_argument: fuel,
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: modListBad,
+  parameters: [txt : Bytes],
+  result: Bool,
+  body: (modListBadLoop txt 0 ((prim length txt : Nat) + 1)),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
 definition{
   name: compileSurfaceToLeanWithGlossary,
   parameters: [
@@ -2504,7 +3207,8 @@ definition{
     maxAtoms : Nat,
     maxDepth : Nat,
     glossaryBlob : Bytes,
-    declaredPackagesText : Bytes
+    declaredPackagesText : Bytes,
+    modulesText : Bytes
   ],
   result: (Result Bytes Bytes),
   body: (match (prim utf8_decode source : (Option String))
@@ -2513,7 +3217,7 @@ definition{
     | Result.error rej => (ctor Result.error [Bytes, Bytes] (cat (cat (project rej code) (lit ": ")) (project rej message)))
     | Result.ok atoms => (match (StructuralGrammar::parseModule path atoms expectedName maxDepth)
       | Result.error rej => (ctor Result.error [Bytes, Bytes] (cat (cat (project rej code) (lit ": ")) (project rej message)))
-      | Result.ok ast => (match (checkGlossaryUsesWith (project ast uses) (nil Bytes) (declaredPackages declaredPackagesText))
+      | Result.ok ast => (if (hasSentinel source) then (ctor Result.error [Bytes, Bytes] (lit "surface-lower: source contains a reserved byte")) else (if (modListBad modulesText) then (ctor Result.error [Bytes, Bytes] (lit "surface-lower: module list line is not O name or E name")) else (let imps2 : (List StructuralGrammar::Arg) := (project ast imports); (match (checkGlossaryUsesWith (project ast uses) (nil Bytes) (declaredPackages declaredPackagesText))
         | Option.some errMsg => (ctor Result.error [Bytes, Bytes] errMsg)
         | Option.none => (match (checkPhraseSpanWith source atoms (project ast uses) (project ast titleStart) (project ast titleStop) glossaryBlob)
           | Option.some errMsg => (ctor Result.error [Bytes, Bytes] errMsg)
@@ -2522,10 +3226,18 @@ definition{
         | Option.none => (match (project ast tooling)
           | Option.some t => (ctor Result.error [Bytes, Bytes] (lit "surface-lower: toolingmodule not supported"))
           | Option.none => (match (project ast semantic)
-            | Option.some s => (lowerSemanticModule modulePrefix (project ast name) (project ast imports) s)
+            | Option.some s => (match (rewriteImports imps2 (ownModules modulesText) (extModules modulesText) (0 <? (prim length modulesText : Nat)))
+            | Option.none => (ctor Result.error [Bytes, Bytes] (lit "surface-lower: import module cannot be resolved"))
+            | Option.some imps3 => (match (rewriteRefs (project (project s data) text) (ownModules modulesText) (extModules modulesText) (0 <? (prim length modulesText : Nat)))
+              | Option.none => (ctor Result.error [Bytes, Bytes] (lit "surface-lower: referenced module cannot be resolved"))
+              | Option.some d2 => (match (lowerSemanticModule modulePrefix (project ast name) imps3 (record StructuralGrammar::DataForm {data := (record StructuralGrammar::Arg {start := (project (project s data) start), stop := (project (project s data) stop), text := d2}), surface := (project s surface), opening := (project s opening)}))
+                | Result.error e1 => (ctor Result.error [Bytes, Bytes] e1)
+                | Result.ok o1 => (ctor Result.ok [Bytes, Bytes] (sentinelToDots o1)))))
             | Option.none => (if false then (ctor Result.error [Bytes, Bytes] (lit "surface-lower: imports not supported")) else (match (lowerBlocks source atoms (nil Bytes) (project ast blocks))
               | Result.error msg => (ctor Result.error [Bytes, Bytes] msg)
-              | Result.ok decls => (if ((prim length decls : Nat) =? 0) then (ctor Result.error [Bytes, Bytes] (lit "surface-lower: empty module")) else (ctor Result.ok [Bytes, Bytes] (emitLean (record IrModule {modulePrefix := modulePrefix, name := (project ast name), decls := decls}) (joinBytes (emitImportsList modulePrefix (sortImports (project ast imports))))))))))))))))) else (ctor Result.error [Bytes, Bytes] (lit "LLL1001: a source file must end in one LF")))))),
+              | Result.ok decls => (if ((prim length decls : Nat) =? 0) then (ctor Result.error [Bytes, Bytes] (lit "surface-lower: empty module")) else (match (rewriteImports imps2 (ownModules modulesText) (extModules modulesText) (0 <? (prim length modulesText : Nat)))
+              | Option.none => (ctor Result.error [Bytes, Bytes] (lit "surface-lower: import module cannot be resolved"))
+              | Option.some imps3 => (ctor Result.ok [Bytes, Bytes] (sentinelToDots (emitLean (record IrModule {modulePrefix := modulePrefix, name := (project ast name), decls := decls}) (joinBytes (emitImportsList modulePrefix (sortImports imps3))))))))))))))))))))) else (ctor Result.error [Bytes, Bytes] (lit "LLL1001: a source file must end in one LF")))))),
   axioms: [Classical.choice, Quot.sound, propext],
   executable: true,
   production: {effects: [allocation, overflow, recursion], targets: [rust-std]}
@@ -2542,7 +3254,7 @@ definition{
     maxDepth : Nat
   ],
   result: (Result Bytes Bytes),
-  body: (compileSurfaceToLeanWithGlossary path source expectedName modulePrefix maxAtoms maxDepth (lit "") (lit "")),
+  body: (compileSurfaceToLeanWithGlossary path source expectedName modulePrefix maxAtoms maxDepth (lit "") (lit "") (lit "")),
   axioms: [Classical.choice, Quot.sound, propext],
   executable: true,
   production: {effects: [allocation, overflow, recursion], targets: [rust-std]}

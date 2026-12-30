@@ -558,3 +558,40 @@ These files were added in the fourth preview.
 | `scripts/build-wasm-checker.mjs` | Original (this preview); builds the WebAssembly checker runners | Apache-2.0 OR MIT |
 | `tests/metamath-parallel.mjs` | Original (this preview); tests for the multi core Metamath checker | Apache-2.0 OR MIT |
 | `tests/wasm-checker.mjs` | Original (this preview); tests for the WebAssembly checker | Apache-2.0 OR MIT |
+
+## Fifth Preview: New Files
+
+These files were added in the fifth preview.
+
+| File | Origin | Licence |
+|---|---|---|
+| `rules/wasm-checker/lean/OneCheckerWasm/WasmCheckerV23.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23CertSound.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23CodecMulti.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23EvalCallEquiv.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23PageCertSound.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23PageDefs.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23PageProgSound.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23ProgDefs.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/V23ProgSound.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/WasmCheckerV23GenRunner.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/lean/WasmSoundnessV23Gen.lean` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/src/WasmCheckerV23.lex.tex` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/expand_large.mjs` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/gen.py` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/gen_large.mjs` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/gen_mixed.mjs` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/node_indep.mjs` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_edge_reject50.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_edge_valid50.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_largemem_65537_compact.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_largemem_compact.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_mixed_altered_subset150.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_mixed_subset150.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_random_subset150.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_security_reject75.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_security_valid75.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_v22equiv_oob_subset100.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_v22equiv_random_subset150.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_v22equiv_security_altered75.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |
+| `rules/wasm-checker/tests-v23/v23_v22equiv_security_valid75.txt` | Written for the WebAssembly checker in LexLean | Apache-2.0 OR MIT |

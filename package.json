@@ -1,6 +1,6 @@
 {
   "name": "uor-proofs",
-  "version": "0.1.0-preview.4",
+  "version": "0.1.0-preview.5",
   "description": "Small content-addressed proof checker core with Lean 4 proofs and pluggable language rules",
   "type": "module",
   "license": "Apache-2.0 OR MIT",

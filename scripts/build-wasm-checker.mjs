@@ -19,14 +19,15 @@ function run(cmd, args, env = process.env) {
   }
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
-const mods = ["LexLeanRuntime/Portable", "OneCheckerWasm/WasmChecker", "OneCheckerWasm/WasmCheckerV21", "OneCheckerWasm/WasmCheckerV22"];
+const mods = ["LexLeanRuntime/Portable", "OneCheckerWasm/WasmChecker", "OneCheckerWasm/WasmCheckerV21", "OneCheckerWasm/WasmCheckerV22", "OneCheckerWasm/WasmCheckerV23"];
 for (const m of mods) {
   fs.mkdirSync(path.dirname(path.join(B, "lib", m)), { recursive: true });
   fs.mkdirSync(path.dirname(path.join(B, "ir", m)), { recursive: true });
 }
 const env = { ...process.env, LEAN_PATH: path.join(B, "lib") + (process.env.LEAN_PATH ? path.delimiter + process.env.LEAN_PATH : "") };
 for (const m of mods) run("lean", ["-M", "5000", "-R", ".", "-o", B + "/lib/" + m + ".olean", "-c", B + "/ir/" + m + ".c", m + ".lean"], env);
-for (const m of ["WasmSoundnessV1Gen", "WasmSoundnessV21Gen", "WasmSoundnessV22Gen"]) {
+for (const m of ["WasmSoundnessV1Gen", "WasmSoundnessV21Gen", "WasmSoundnessV22Gen",
+  "V23ProgDefs", "V23CertSound", "V23ProgSound", "V23EvalCallEquiv", "V23PageDefs", "V23PageCertSound", "V23PageProgSound", "V23CodecMulti", "WasmSoundnessV23Gen"]) {
   run("lean", ["-M", "5000", "-R", ".", "-o", B + "/lib/" + m + ".olean", m + ".lean"], env);
   run("leanchecker", [m], env);
   console.log("PROOF RECHECKED " + m);
@@ -37,6 +38,7 @@ const runners = [
   ["wasm-v21-runner", "WasmCheckerV21GenRunner", ["OneCheckerWasm/WasmCheckerV21"]],
   ["wasm-v22-runner", "WasmCheckerV22GenRunner", ["OneCheckerWasm/WasmCheckerV22"]],
   ["wasm-equiv-runner", "WasmV22vsV21EquivRunner", ["OneCheckerWasm/WasmCheckerV21", "OneCheckerWasm/WasmCheckerV22"]],
+  ["wasm-v23-runner", "WasmCheckerV23GenRunner", ["OneCheckerWasm/WasmCheckerV23"]],
 ];
 for (const [out, src, deps] of runners) {
   run("lean", ["-M", "5000", "-R", ".", "-c", B + "/ir/" + src + ".c", src + ".lean"], env);

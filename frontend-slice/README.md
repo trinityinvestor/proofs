@@ -44,9 +44,11 @@ Without the LexLean compiler or Lean 4.32.2, the build prints NOT RUN with the r
 2. Nine regression cases: one valid file is accepted, and eight bad files are refused with the expected error code. Result: 9 passed, 0 failed.
 3. Forged glossary check, four cases. A forged glossary blob that names an undeclared package is refused with LLR3001. The same blob passes the package check when the declared list names that package, and is then refused with LLL1004 because of an unknown word. With no blob, the file is refused with LLR3001. The valid control is accepted.
 
-Recorded earlier for these sources, in the front end work notes, and not rerun for this preview: 44 of 44 compiler and standard library files matched the Rust compiler output; on a wider set, 52 of 192 files matched; on a smaller set, 36 of 146 files matched. The rest were refused. There were 0 wrong answers. On a larger outside set of 640 files, the front end gave WRONG output, not refusals, on 188 files compared with LexLean 0.4.4 (102 exact, 350 refused). Two bugs cause this: an import whose module name contains a dot loses the project module prefix, and the Lean reserved word list is incomplete, for example `local` is not escaped. Its output must not be used without comparing it to the real compiler.
+Recorded for this source in the front end work notes, and not rerun for this preview, compared with LexLean 0.4.4: 44 of 44 compiler and standard library files matched; 54 of 192 of the files in the set of LexLean's own examples matched; 38 of 146 files matched on a smaller set; and 624 of a larger outside set of 640 files matched, with 16 refused. The rest were refused. There were 0 wrong answers in these runs. The slice is built to refuse input that it does not support, but that is tested on these files, not proved.
 
-`lexlean verify` of these sources with the release/v0.5 compiler exited 0 with attestation `blake3:d79e74e6f7fc680fd98611c7878f9c5cfa19cc73dc92119aa499d43af3edc0af`. That verify was run earlier, not as part of this preview's tests.
+Full `lexlean verify` passed on this exact source, with attestation `blake3:cd35342f8f149bc4627df9b017d0b4ef7e9cf734d864b429a1474c982e70b181`. The attested declarations use only the axioms `propext`, `Classical.choice` and `Quot.sound`. That run used two raised file size limits: `max_file_bytes` 67108864 instead of 16777216, and `max_total_source_bytes` 268435456 instead of 67108864. The shipped `app/lexlean.toml` still has the default limits, and the shipped `app/lexlean.lock` differs from the lock of that run.
+
+To repeat it, copy `frontend-slice/` to a working folder, set those two limits in the copy of `app/lexlean.toml`, then run `lexlean lock` and `lexlean verify` in the copy of `app/` with the LexLean compiler from the release/v0.5 line and Lean 4 (v4.32.2). The compiler used here reports `compiler-semantics blake3:236eff02c4f356787edb51c0f82461497ce1b7b03624ac35645bdb5b4cc09bf0` for language 1.2 in `lexlean --version`, and another build can give a different attestation. Compare the attestation id with the one above. Verify confirms that the code is accepted and that its stated theorems hold. It does not show that every translation is right. Verify needs Lean 4 and handwritten file reading code, and it has been run on Linux x64 only.
 
 ## Proved and Tested
 
@@ -58,6 +60,6 @@ The file reading glue in the runners (`tools/emit_one.lean`, `tools/forge.lean` 
 
 1. This is a front end slice, not the whole LexLean compiler.
 2. A fake glossary could still add title words under a package that is declared. A forged blob cannot make an undeclared package accepted.
-3. The corpus files used for the 44, 52 and 36 counts are not included, because they point at sources outside this repository.
+3. The corpus files used for the 44, 54, 38 and 640 counts are not included. The larger outside set of 640 files is private, so that result cannot be repeated from this repository.
 4. The build was run on Linux x64 only for this preview.
-5. On a larger outside set of 640 files, the front end gave WRONG output, not refusals, on 188 files compared with LexLean 0.4.4 (102 exact, 350 refused). An import whose module name contains a dot loses the project module prefix, and the Lean reserved word list is incomplete, for example `local` is not escaped. Its output must not be used without comparing it to the real compiler.
+5. On a larger outside set of 640 files, 16 files were refused. Unsupported input is refused. Its output should still be compared with the real compiler before use.
