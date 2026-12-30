@@ -1,0 +1,14 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number addition}
+\begin{semanticmodule}
+definition{name: a, parameters: [], result: Nat, body: 1}
+definition{name: b, parameters: [], result: Nat, body: 2}
+theorem{
+  name: sum_ab,
+  parameters: [],
+  statement: (((a) + (b)) = 3),
+  proof: simplify{definitions: [b, a]}
+}
+\end{semanticmodule}
+\end{lexlean}

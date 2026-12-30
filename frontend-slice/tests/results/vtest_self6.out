@@ -1,0 +1,6 @@
+self6 LexLeanStd.Text exit=0 SAME_AS_GEN2 DIFF_FROM_OFFICIAL
+self6 LexLeanStd.Buffer exit=0 SAME_AS_GEN2 DIFF_FROM_OFFICIAL
+self6 LexLeanStd.Numeral exit=0 SAME_AS_GEN2 DIFF_FROM_OFFICIAL
+self6 LexLeanSlice.PrimitiveScan exit=0 SAME_AS_GEN2 DIFF_FROM_OFFICIAL
+self6 LexLeanSlice.StructuralGrammar exit=0 SAME_AS_GEN2 DIFF_FROM_OFFICIAL
+self6 LexLeanSlice.SurfaceLower exit=0 SAME_AS_GEN2 DIFF_FROM_OFFICIAL

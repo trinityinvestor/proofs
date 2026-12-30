@@ -1,0 +1,12 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number addition}
+\begin{semanticmodule}
+theorem{
+  name: add_zero_id,
+  parameters: [n : Nat],
+  statement: ((n + 0) = n),
+  proof: induction{branches: [{proof: reflexivity{}, binders: [], constructor: zero}, {proof: linear_arithmetic{}, binders: [k, ih], constructor: succ}], scrutinee: n}
+}
+\end{semanticmodule}
+\end{lexlean}

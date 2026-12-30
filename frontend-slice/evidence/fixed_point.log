@@ -1,0 +1,78 @@
+START_UTC=2026-12-30T15:58:05Z
+lean=lean Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)
+=== Gen 0 = official lexlean build (identical to verified modules, checked separately) ===
+gen0 LexLeanStd/Text == verified: yes
+gen0 LexLeanStd/Buffer == verified: yes
+gen0 LexLeanStd/Numeral == verified: yes
+gen0 LexLeanSlice/PrimitiveScan == verified: yes
+gen0 LexLeanSlice/StructuralGrammar == verified: yes
+gen0 LexLeanSlice/SurfaceLower == verified: yes
+=== Gen 1: compile gen0 Lean -> emit_one_gen1 ===
+frontend-slice/tools/emit_one.lean:5:16: warning: `String.trim` has been deprecated: Use `String.trimAscii` instead
+
+Note: The updated constant has a different type:
+  String → String.Slice
+instead of
+  String → String
+frontend-slice/tools/emit_one.lean:13:16: warning: `String.trim` has been deprecated: Use `String.trimAscii` instead
+
+Note: The updated constant has a different type:
+  String → String.Slice
+instead of
+  String → String
+frontend-slice/tools/emit_one.lean:58:15: warning: `String.trim` has been deprecated: Use `String.trimAscii` instead
+
+Note: The updated constant has a different type:
+  String → String.Slice
+instead of
+  String → String
+gen1_compile_s=43.408
+=== Gen 1: lower all 6 modules ===
+OK 7480
+gen1 LexLeanStd.Text: exit=0 vs official verified Lean: DIFFERENT (0.122 s)
+OK 17782
+gen1 LexLeanStd.Buffer: exit=0 vs official verified Lean: DIFFERENT (0.073 s)
+OK 21304
+gen1 LexLeanStd.Numeral: exit=0 vs official verified Lean: DIFFERENT (0.075 s)
+OK 28953
+gen1 LexLeanSlice.PrimitiveScan: exit=0 vs official verified Lean: DIFFERENT (0.089 s)
+OK 59751
+gen1 LexLeanSlice.StructuralGrammar: exit=0 vs official verified Lean: DIFFERENT (0.153 s)
+OK 219043
+gen1 LexLeanSlice.SurfaceLower: exit=0 vs official verified Lean: DIFFERENT (0.567 s)
+=== Gen 2: compile gen1 Lean -> emit_one_gen2 ===
+frontend-slice/tools/emit_one.lean:5:16: warning: `String.trim` has been deprecated: Use `String.trimAscii` instead
+
+Note: The updated constant has a different type:
+  String → String.Slice
+instead of
+  String → String
+frontend-slice/tools/emit_one.lean:13:16: warning: `String.trim` has been deprecated: Use `String.trimAscii` instead
+
+Note: The updated constant has a different type:
+  String → String.Slice
+instead of
+  String → String
+frontend-slice/tools/emit_one.lean:58:15: warning: `String.trim` has been deprecated: Use `String.trimAscii` instead
+
+Note: The updated constant has a different type:
+  String → String.Slice
+instead of
+  String → String
+gen2_compile_s=38.377
+=== Gen 2: lower all 6 modules ===
+OK 7480
+gen2 LexLeanStd.Text: exit=0 vs gen1: IDENTICAL ; vs official verified Lean: DIFFERENT (0.059 s)
+OK 17782
+gen2 LexLeanStd.Buffer: exit=0 vs gen1: IDENTICAL ; vs official verified Lean: DIFFERENT (0.067 s)
+OK 21304
+gen2 LexLeanStd.Numeral: exit=0 vs gen1: IDENTICAL ; vs official verified Lean: DIFFERENT (0.181 s)
+OK 28953
+gen2 LexLeanSlice.PrimitiveScan: exit=0 vs gen1: IDENTICAL ; vs official verified Lean: DIFFERENT (0.088 s)
+OK 59751
+gen2 LexLeanSlice.StructuralGrammar: exit=0 vs gen1: IDENTICAL ; vs official verified Lean: DIFFERENT (0.138 s)
+OK 219043
+gen2 LexLeanSlice.SurfaceLower: exit=0 vs gen1: IDENTICAL ; vs official verified Lean: DIFFERENT (0.467 s)
+FP_FAIL=1
+FP_EXIT_MARKER done
+FP_SCRIPT_EXIT=0

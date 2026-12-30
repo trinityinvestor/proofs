@@ -1,0 +1,15 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{languagetwelve.titles@1.0.0}
+\title{Typed let terms}
+\begin{semanticmodule}
+definition{name: a, parameters: [], result: Nat, body: 1}
+definition{name: b, parameters: [], result: Nat, body: 2}
+theorem{
+  name: sum_ab,
+  parameters: [],
+  statement: (((a) + (b)) = 3),
+  proof: linear_arithmetic{definitions: [b, a]}
+}
+\end{semanticmodule}
+\end{lexlean}

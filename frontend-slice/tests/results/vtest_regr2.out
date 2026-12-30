@@ -1,0 +1,7 @@
+PASS [accept:FnAndGenericStruct] byte-identical to LexLean 0.4.4 (743 B)
+PASS [accept:WidenUInt32Param] byte-identical to LexLean 0.4.4 (4886 B)
+PASS [accept:TrailingCommaAndProp] byte-identical to LexLean 0.4.4 (378 B)
+PASS [refuse:BadFnType] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [refuse:BadWidenExpr] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [refuse:BadDoubleComma] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+R2_PUBLIC_REGRESSIONS: PASS=6 FAIL=0

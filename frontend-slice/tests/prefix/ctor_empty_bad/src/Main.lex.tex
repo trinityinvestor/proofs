@@ -1,0 +1,12 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number addition}
+\begin{semanticmodule}
+theorem{
+  name: empty_ctor,
+  parameters: [n : Nat],
+  statement: (n = n),
+  proof: constructor{branches: [bad_tactic{}]}
+}
+\end{semanticmodule}
+\end{lexlean}

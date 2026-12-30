@@ -1,0 +1,8 @@
+widen_uint32_untyped regression expectation record
+
+Old expectation (kept): tools/run_regressions.sh expects a refusal with "unsupported semanticmodule construct".
+Observed on this version (run_regressions.sh with reg_driver and with the runner built from the verified Lean): FAIL, the case is accepted, rc=0, output 4874 bytes.
+
+New expectation: the case is accepted and its output is byte identical to the official LexLean output.
+Evidence: official_0.4.0_Main.lean in this folder is the output of LexLean 0.4.0 build of this case. LexLean 0.4.4 built the same bytes. The reg_driver output of this case compared equal (cmp) to both.
+The run_regressions.sh script itself was not changed, so it still reports PASS=52 FAIL=1.

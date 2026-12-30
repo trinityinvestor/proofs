@@ -1,17 +1,21 @@
 #!/usr/bin/env node
-// Builds the LexLean front end slice and its runners with the LexLean release/v0.5 compiler and Lean 4 (v4.32.2).
-//   node frontend-slice/build.mjs [--runtime-library <folder>]
+// Builds the self hosted LexLean front end slice and its runners with Lean 4 (v4.32.2).
+//   node frontend-slice/build.mjs [--runtime-library <folder>] [--lexlean <path>]
+// The runners are compiled from the Lean text that lexlean verify proved, shipped in
+// frontend-slice/generated-lean/verified-0.4.0. The LexLean compiler is not needed for this.
 // Steps:
-//   1. lexlean build of app/ gives the Lean of the six modules (generation 0).
-//   2. The LexLean runtime Lean (LexLeanRuntime.Portable and LexLeanRuntime.Collections) comes from
-//      --runtime-library, or LEXLEAN_RUNTIME_LIBRARY, a folder with the runtime 1.2 library sources,
-//      built with lexlean. Without it, the copy in frontend-slice/runtime is used.
-//   3. Lean compiles the runtime and generation 0, and leanc links emit_one and forge (generation 1).
-//   4. Generation 1 lowers the six modules again. Lean compiles that output and links generation 2.
-//   5. Generation 2 lowers the six modules again. The fixed point holds when generation 2 equals generation 1.
-//      Generation 0 is the output of the lexlean build. With LexLean 0.4.4 it equals generation 1; with the
-//      release/v0.5 compiler it differs in type ascriptions, so that comparison is reported, not required.
-// Output goes to frontend-slice/.lake/build. Without lexlean or Lean, prints NOT RUN and exits 0.
+//   1. The LexLean runtime Lean (LexLeanRuntime.Portable and LexLeanRuntime.Collections) comes from
+//      frontend-slice/runtime, or from --runtime-library or LEXLEAN_RUNTIME_LIBRARY, a folder with the
+//      runtime 1.2 library sources, built with the LexLean compiler.
+//   2. Lean compiles the runtime and the six verified modules, and leanc links four runners:
+//      emit_one, forge, reg_driver and corpus_runner.
+//   3. emit_one lowers the six source modules again. Lean compiles that output and links emit_one again.
+//   4. That runner lowers the six source modules once more. The fixed point holds when the output of
+//      step 4 equals the output of step 3 on all six modules.
+//      The output of the runners follows the LexLean 0.4.4 text, so it differs from the verified
+//      LexLean 0.4.0 text. That comparison is reported, not required.
+//   5. With the LexLean compiler, lexlean build of app/ is also run and compared with the verified Lean.
+// Output goes to frontend-slice/.lake/build. Without Lean 4.32.2, prints NOT RUN and exits 0.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -21,6 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.join(HERE, "app");
 const STD = path.join(HERE, "stdlib");
 const TOOLS = path.join(HERE, "tools");
+const VERIFIED = path.join(HERE, "generated-lean", "verified-0.4.0");
 const OUT = path.join(HERE, ".lake", "build");
 const exe = process.platform === "win32" ? ".exe" : "";
 const win = process.platform === "win32";
@@ -41,6 +46,7 @@ function run(cmd, args, opts = {}) {
 }
 const flag = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const notRun = (why) => { console.log("NOT RUN front end slice build: " + why); process.exit(0); };
+const rel = (p) => path.relative(HERE, p).split(path.sep).join("/");
 
 const lean = process.env.LEAN || which("lean");
 const leanc = lean ? path.join(path.dirname(fs.realpathSync(lean)), "leanc" + exe) : null;
@@ -48,36 +54,21 @@ if (!lean || !fs.existsSync(leanc)) notRun("Lean 4 (v4.32.2) with leanc not foun
 const leanVersion = run(lean, ["--version"]).out;
 if (!/version 4\.32\.2/.test(leanVersion)) notRun("Lean is not version 4.32.2: " + leanVersion.trim());
 
-// The LexLean compiler lists a "build" command. Another program called lexlean may be on PATH.
-function isCompiler(bin) { const h = run(bin, ["--help"]); return h.code === 0 && /^\s+build\b/m.test(h.out); }
-let lexlean = process.env.LEXLEAN || flag("--lexlean") || null;
-if (lexlean && !isCompiler(lexlean)) notRun("the lexlean given in LEXLEAN or --lexlean is not the LexLean compiler");
-if (!lexlean) lexlean = whichAll("lexlean").find(isCompiler) || null;
-if (!lexlean) notRun("the LexLean compiler was not found on PATH; set LEXLEAN to it");
-
 const t0 = Date.now();
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const log = (m) => console.log(m);
 
-// 1. generation 0
-let r = run(lexlean, ["build"], { cwd: APP });
-let m = /built \d+ modules at (\S+)/.exec(r.out);
-if (r.code !== 0 || !m) {
-  const l = run(lexlean, ["lock"], { cwd: APP });
-  r = run(lexlean, ["build"], { cwd: APP });
-  m = /built \d+ modules at (\S+)/.exec(r.out);
-  if (r.code !== 0 || !m) { console.error("lexlean build failed:\n" + r.out.slice(-2000)); process.exit(1); }
-  log("lexlean lock was refreshed for this compiler (lock exit " + l.code + ")");
-}
-const gen0 = path.join(APP, m[1], "modules");
-log("generation 0: " + path.relative(HERE, gen0).split(path.sep).join("/"));
-
-// 2. runtime
+// 1. runtime
 const RT = path.join(OUT, "runtime");
 fs.mkdirSync(path.join(RT, "LexLeanRuntime"), { recursive: true });
 const rtLib = flag("--runtime-library") || process.env.LEXLEAN_RUNTIME_LIBRARY;
+function isCompiler(bin) { const h = run(bin, ["--help"]); return h.code === 0 && /^\s+build\b/m.test(h.out); }
+let lexlean = process.env.LEXLEAN || flag("--lexlean") || null;
+if (lexlean && !isCompiler(lexlean)) { console.log("Note: the lexlean given in LEXLEAN or --lexlean is not the LexLean compiler; it is not used"); lexlean = null; }
+if (!lexlean) lexlean = whichAll("lexlean").find(isCompiler) || null;
 if (rtLib) {
+  if (!lexlean) notRun("--runtime-library needs the LexLean compiler; without it, leave the option out and the shipped runtime is used");
   const tmp = path.join(OUT, "runtime-library");
   fs.cpSync(path.resolve(rtLib), tmp, { recursive: true });
   run(lexlean, ["lock"], { cwd: tmp });
@@ -85,19 +76,20 @@ if (rtLib) {
   const bm = /built \d+ modules at (\S+)/.exec(b.out);
   if (b.code !== 0 || !bm) { console.error("runtime library build failed:\n" + b.out.slice(-2000)); process.exit(1); }
   for (const f of ["Portable.lean", "Collections.lean"]) fs.copyFileSync(path.join(tmp, bm[1], "modules", "LexLeanRuntime", f), path.join(RT, "LexLeanRuntime", f));
-  log("runtime: built from " + rtLib);
+  log("runtime: built from the runtime library given");
 } else {
   for (const f of ["Portable.lean", "Collections.lean"]) fs.copyFileSync(path.join(HERE, "runtime", "LexLeanRuntime", f), path.join(RT, "LexLeanRuntime", f));
   log("runtime: copied from frontend-slice/runtime");
 }
 
-const env = { ...process.env, LEAN_PATH: OUT + path.delimiter + RT };
+let oleanPath = OUT;
+const leanEnv = () => ({ ...process.env, LEAN_PATH: [oleanPath, RT].join(path.delimiter) });
 function leanC(root, src, olean, c) {
   const a = ["-M", "5000", "-R", root];
   if (olean) a.push("-o", olean);
   a.push("-c", c, src);
-  const x = run(lean, a, { env });
-  if (x.code !== 0) { console.error("lean failed on " + src + ":\n" + x.out.slice(-3000)); process.exit(1); }
+  const x = run(lean, a, { env: leanEnv() });
+  if (x.code !== 0) { console.error("lean failed on " + rel(src) + ":\n" + x.out.slice(-3000)); process.exit(1); }
 }
 const rtC = [];
 for (const mname of ["Portable", "Collections"]) {
@@ -111,23 +103,26 @@ const MODS = [
   ["LexLeanStd", "Text", STD], ["LexLeanStd", "Buffer", STD], ["LexLeanStd", "Numeral", STD],
   ["LexLeanSlice", "PrimitiveScan", APP], ["LexLeanSlice", "StructuralGrammar", APP], ["LexLeanSlice", "SurfaceLower", APP],
 ];
-function compileGen(srcRoot, genDir, runnerSrcs, runnerOut) {
+const RUNNERS = [["emit_one", "emit_one.lean"], ["forge", "forge.lean"], ["reg_driver", "runner-glue/reg_driver.lean"], ["corpus_runner", "runner-glue/corpus_runner_mods.lean"]];
+function compileGen(srcRoot, genDir, oleanRoot, runners) {
   fs.mkdirSync(genDir, { recursive: true });
+  oleanPath = oleanRoot;
   const cs = [];
   for (const [pfx, mod] of MODS) {
-    fs.mkdirSync(path.join(OUT, pfx), { recursive: true });
+    const odir = path.join(oleanRoot, pfx);
+    fs.mkdirSync(odir, { recursive: true });
     const c = path.join(genDir, pfx + "_" + mod + ".c");
-    leanC(srcRoot, path.join(srcRoot, pfx, mod + ".lean"), path.join(OUT, pfx, mod + ".olean"), c);
+    leanC(srcRoot, path.join(srcRoot, pfx, mod + ".lean"), path.join(odir, mod + ".olean"), c);
     cs.push(c);
   }
-  const outs = [];
-  for (const [name, src] of runnerSrcs) {
+  const outs = {};
+  for (const [name, src] of runners) {
     const c = path.join(genDir, name + ".c");
     leanC(TOOLS, path.join(TOOLS, src), null, c);
     const o = path.join(genDir, name + exe);
     const l = run(leanc, ["-O2", "-o", o, ...rtC, ...cs, c]);
     if (l.code !== 0) { console.error("leanc failed:\n" + l.out.slice(-3000)); process.exit(1); }
-    outs.push(o);
+    outs[name] = o;
   }
   return outs;
 }
@@ -148,21 +143,62 @@ function compare(a, b, label) {
   return same === MODS.length;
 }
 
-const gen1Dir = path.join(OUT, "gen1");
-const [emit1] = compileGen(gen0, gen1Dir, [["emit_one_gen1", "emit_one.lean"]], null);
-log("generation 1 runner built");
-const gen1Out = path.join(gen1Dir, "out");
-lowerAll(emit1, gen1Out);
-const ok1 = compare(gen0, gen1Out, "generation 1 against generation 0 (the lexlean build)");
-if (!ok1) log("Note: the lexlean build output can differ from the slice output in type ascriptions, depending on the compiler release. The fixed point is checked between generation 1 and generation 2.");
+// 2. runners from the verified Lean
+const VER = path.join(OUT, "verified");
+const built = compileGen(VERIFIED, VER, VER, RUNNERS);
+for (const [name] of RUNNERS) fs.copyFileSync(built[name], path.join(OUT, name + exe));
+log("runners built from the verified Lean: " + RUNNERS.map(([n]) => n).join(", "));
 
-const gen2Dir = path.join(OUT, "gen2");
-const [emit2, forge2] = compileGen(gen1Out, gen2Dir, [["emit_one_gen2", "emit_one.lean"], ["forge_gen2", "forge.lean"]], null);
-log("generation 2 runners built");
-const gen2Out = path.join(gen2Dir, "out");
-lowerAll(emit2, gen2Out);
-const ok2 = compare(gen1Out, gen2Out, "generation 2 against generation 1");
-fs.copyFileSync(emit2, path.join(OUT, "emit_one" + exe));
-fs.copyFileSync(forge2, path.join(OUT, "forge" + exe));
-log((ok2 ? "FIXED POINT HOLDS" : "FIXED POINT FAILED") + ": generation 2 equals generation 1 on " + (ok2 ? "all six modules" : "fewer than six modules") + "; generation 1 equals the lexlean build: " + (ok1 ? "yes" : "no") + "; " + ((Date.now() - t0) / 1000).toFixed(1) + " s");
+// 3 and 4. fixed point of the self generated text
+const self1 = path.join(OUT, "self1");
+lowerAll(built.emit_one, self1);
+const sameV1 = compare(self1, VERIFIED, "self generated output against the verified LexLean 0.4.0 Lean");
+const selfDir = path.join(OUT, "self");
+const selfBuilt = compileGen(self1, selfDir, selfDir, [["emit_one", "emit_one.lean"]]);
+const self2 = path.join(selfDir, "out");
+lowerAll(selfBuilt.emit_one, self2);
+const ok2 = compare(self2, self1, "second self generated output against the first");
+
+// 5. optional: the lexlean build
+let lexNote = "not run (the LexLean compiler was not found)";
+if (lexlean) {
+  let r = run(lexlean, ["build"], { cwd: APP });
+  let m = /built \d+ modules at (\S+)/.exec(r.out);
+  if (r.code !== 0 || !m) {
+    run(lexlean, ["lock"], { cwd: APP });
+    r = run(lexlean, ["build"], { cwd: APP });
+    m = /built \d+ modules at (\S+)/.exec(r.out);
+  }
+  if (r.code === 0 && m) {
+    const same = compare(path.join(APP, m[1], "modules"), VERIFIED, "lexlean build output against the verified LexLean 0.4.0 Lean");
+    lexNote = same ? "identical" : "different";
+  } else lexNote = "failed";
+}
+log((ok2 ? "FIXED POINT HOLDS" : "FIXED POINT FAILED") + ": the second self generated output equals the first on " + (ok2 ? "all six modules" : "fewer than six modules") + "; self generated output equals the verified Lean: " + (sameV1 ? "yes" : "no") + "; lexlean build: " + lexNote + "; " + ((Date.now() - t0) / 1000).toFixed(1) + " s");
+
+// Build record. This record is ours. It is not the LexLean attestation, and the attestation
+// holds no hash of any binary. The record names by kappa the attestation, the six verified Lean
+// files, the runtime and glue sources, this build script, and each runner binary built here.
+{
+  const { blake3Hex } = await import("../core/lib/blake3.mjs");
+  const k = (f) => "blake3:" + blake3Hex(new Uint8Array(fs.readFileSync(f)));
+  const inputs = [
+    "evidence/attestation.json",
+    ...MODS.map(([pfx, mod]) => "generated-lean/verified-0.4.0/" + pfx + "/" + mod + ".lean"),
+
+    "tools/emit_one.lean", "tools/forge.lean", "tools/runner-glue/reg_driver.lean", "tools/runner-glue/corpus_runner_mods.lean",
+    "build.mjs",
+  ];
+  const rec = {
+    spec: "proofs/frontend-slice-build-record/1",
+    note: "Written by frontend-slice/build.mjs. This record is ours, not the LexLean attestation. It shows which inputs and which binaries belong together. It does not prove that the translation is right.",
+    address_rule: "kappa(x) = blake3: + hex(BLAKE3(exact bytes of x))",
+    lean: leanVersion.trim(),
+    inputs: Object.fromEntries(inputs.map((f) => [f, k(path.join(HERE, f))])),
+    runtime_used: Object.fromEntries(["Portable.lean", "Collections.lean"].map((f) => [".lake/build/runtime/LexLeanRuntime/" + f, k(path.join(RT, "LexLeanRuntime", f))])),
+    binaries: Object.fromEntries(RUNNERS.map(([name]) => [name, k(path.join(OUT, name + exe))])),
+  };
+  fs.writeFileSync(path.join(OUT, "build-record.json"), JSON.stringify(rec, null, 2) + "\n");
+  log("build record: " + rel(path.join(OUT, "build-record.json")));
+}
 process.exit(ok2 ? 0 : 1);

@@ -1,0 +1,9 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{addition}
+\begin{semanticmodule}
+definition{name: wideNat, parameters: [x : UInt32], result: Nat, body: (prim to_nat (prim bit_and x (255 : UInt32) : UInt32) : Nat)}
+definition{name: narrowInt, parameters: [p : UInt8], result: Int, body: (prim to_int p : Int)}
+\end{semanticmodule}
+\end{lexlean}

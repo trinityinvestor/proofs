@@ -1,0 +1,9 @@
+{
+  "command": "prove",
+  "proof_file": "frontend-slice/proofs/HexLitEquiv.lean",
+  "surface_lower_olean_kappa": "blake3:a03eeb4f3f782bc58ae231525e88ea1483929df0ddb3fbc2a975c19863204ff6",
+  "wall_s": 5.664,
+  "exit_code": 0,
+  "stdout": "'HexLitEquiv.countBytesTree_from_zero_eq_spec' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HexLitEquiv.getBytesTree_buildElemTree' depends on axioms: [propext, Quot.sound]\n'HexLitEquiv.emitHexOctetsList_eq_spec' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HexLitEquiv.sentinelToDots_fast_path' depends on axioms: [propext, Quot.sound]\n'HexLitEquiv.rewriteRefs_fast_path' depends on axioms: [propext, Quot.sound]",
+  "stderr": ""
+}

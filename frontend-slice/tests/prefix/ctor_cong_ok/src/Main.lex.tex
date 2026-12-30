@@ -1,0 +1,12 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number addition}
+\begin{semanticmodule}
+theorem{
+  name: both_refl,
+  parameters: [n : Nat],
+  statement: ((n = n) /\ ((n + 1) = (n + 1))),
+  proof: constructor{branches: [reflexivity{}, congruence{}]}
+}
+\end{semanticmodule}
+\end{lexlean}

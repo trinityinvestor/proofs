@@ -1,0 +1,10 @@
+VERIFY_START_UTC=2026-12-30T15:47:53Z
+LEXLEAN_BIN=lexlean (LexLean 0.4.0)
+LAKE_BIN=lake (Lean 4.32.2)
+LEANCHECKER_BIN=leanchecker (Lean 4.32.2)
+LOCK_WAIT_S=0.01
+wrote lexlean.lock
+verified 6 modules; attestation blake3:9d66013e6af461c4ddf9e1f854f5ed4d7d0859114d3c9335bbc1ca9ce4803b2b
+VERIFY_WORK_S=459.53
+VERIFY_TOTAL_S=459.54
+VERIFY_EXIT=0

@@ -1,0 +1,12 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number addition}
+\begin{semanticmodule}
+theorem{
+  name: use_bad,
+  parameters: [n : Nat],
+  statement: (n = n),
+  proof: apply{theorem: base_eq, arguments: [n]}
+}
+\end{semanticmodule}
+\end{lexlean}

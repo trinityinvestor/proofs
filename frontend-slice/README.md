@@ -1,65 +1,127 @@
 # LexLean Front End Slice
 
-This folder holds a front end slice of the LexLean compiler, written in LexLean. It is a slice, not the whole compiler.
+This folder holds a front end slice of the LexLean compiler, written in LexLean. It is a slice, not the whole compiler. It lowers LexLean source files to Lean 4.
+
+Lean must always run on the output. The translator alone accepts type errors, unknown names, duplicate definitions, proofs that cite missing definitions, and false theorems. Lean rejects them. Official LexLean refuses the first four at translation. So the Lean output of this slice is only checked once Lean has compiled it.
 
 ## Why
 
-A compiler that is written in its own language can lower its own sources. If the output of one generation, lowered again, gives the same bytes, the slice reproduces itself. That is a fixed point, and it is tested here.
+A compiler that is written in its own language can lower its own sources. People who rely on its output need to know two things: that the Lean it produces is the Lean that was checked, and that the translation is fast enough for large sets of files. This folder ships the Lean text that was checked by `lexlean verify`, builds the runners from that text, and records what is proved and what is only tested.
 
 ## How
 
 The slice has six modules: `LexLeanStd.Text`, `LexLeanStd.Buffer`, `LexLeanStd.Numeral`, `LexLeanSlice.PrimitiveScan`, `LexLeanSlice.StructuralGrammar` and `LexLeanSlice.SurfaceLower`.
 
+`generated-lean/verified-0.4.0/` holds the Lean that LexLean 0.4.0 produced from these six modules in the verify run. The runners are compiled from that Lean.
+
 `node frontend-slice/build.mjs` does this:
 
-1. The LexLean compiler builds the six modules to Lean. This is generation 0.
-2. Lean compiles the LexLean runtime and generation 0, and links the runner `emit_one` (generation 1).
-3. Generation 1 lowers the six modules again. Lean compiles that output and links generation 2.
-4. Generation 2 lowers the six modules again. The fixed point holds when generation 2 equals generation 1 on all six modules.
+1. Lean 4.32.2 compiles the LexLean runtime and the six verified modules, and links four runners: `emit_one` (lowers one file), `forge` (the forged glossary check), `reg_driver` (lowers one file with a module list) and `corpus_runner` (lowers a list of files and compares each output with an expected Lean file).
+2. `emit_one` lowers the six source modules again. Lean compiles that output and links `emit_one` again.
+3. That runner lowers the six source modules once more. The fixed point holds when the output of step 3 equals the output of step 2 on all six modules.
 
-The runner binary is not shipped. You build it.
+The runner binaries are not shipped. You build them.
+
+The output of the runners follows the text that LexLean 0.4.4 writes. The verify run used LexLean 0.4.0, and the difference is not only in `Option` labels. On our own six modules, the self generated text differs from the verified LexLean 0.4.0 text by labels on `Option.some` and `Option.none` values, for example `(Option.none : Option (Nat))` where the output writes `Option.none`, by labels on `Except` values in `PrimitiveScan`, `StructuralGrammar`, `Buffer` and `SurfaceLower`, and by one missing clause `termination_by structural … fuel => fuel` for `rewriteRefsLoop` in `SurfaceLower`. The second self generated output equals the first. The build reports both comparisons. The elaborated constants of the verified Lean and of the self generated Lean were compared in Lean (`evidence/cmp_parts.lean`, result in `evidence/constant_comparison.out`): in the exported part, all 2206 constants have the same kind, type and value. The verified build kept no private part, so theorem bodies stored only there could not be compared.
+
+On a larger outside set of 640 files, the output was compared byte for byte with three official LexLean versions. It is byte equal to LexLean 0.4.4 on 640 files. It is byte equal to LexLean 0.4.0 on 234 files, and 406 differ: proof tactic text in 258 files, `Option` labels in 135, `decide` with kernel reduction in 40, termination clauses in 5, `Except` labels in 1, and other constructor labels in 1, where one file can have more than one kind of difference. It is byte equal to LexLean 0.4.7, the newest stable release, on 248 files, and 392 differ. These are differences in text. Whether the texts mean the same thing was compared only for the exported constants of our own six modules.
 
 ## Build and Test
 
-You need Node.js 22 or newer, the LexLean compiler, and Lean 4 (v4.32.2) with `leanc`.
+You need Node.js 22 or newer and Lean 4 (v4.32.2) with `leanc`. Python 3 is needed for the command line tool. The LexLean compiler is not needed to build.
 
 ```bash
 node frontend-slice/build.mjs
 node frontend-slice/test.mjs
 ```
 
-If the compiler on PATH is not the LexLean compiler, set `LEXLEAN` to the compiler, or pass `--lexlean <path>`.
-
-The runtime Lean in `frontend-slice/runtime/` is shipped because the runner cannot be linked without it, and the runtime library sources are not part of this repository. It was generated by the LexLean compiler from the release/v0.5 line from the LexLean runtime 1.2 library. If you have that library, you can regenerate the runtime instead:
+The runtime Lean in `frontend-slice/runtime/` is shipped because the runners cannot be linked without it, and the runtime library sources are not part of this repository. It was generated by the LexLean compiler from the release/v0.5 line from the LexLean runtime 1.2 library. If you have that library and the LexLean compiler, you can regenerate the runtime instead:
 
 ```bash
 node frontend-slice/build.mjs --runtime-library /path/to/runtime-1.2/library
 ```
 
-Without the LexLean compiler or Lean 4.32.2, the build prints NOT RUN with the reason and exits 0. Without the built runners, the tests print NOT RUN with the reason and exit 0.
+If the LexLean compiler is on PATH, or given with `LEXLEAN` or `--lexlean`, the build also runs `lexlean build` on `app/` and compares its output with the verified Lean.
+
+At the end, the build writes `.lake/build/build-record.json`. It names by κ the attestation file, the six verified Lean files, the runtime Lean used, the four glue sources, `build.mjs`, the Lean version and the four runner binaries. This record is ours, not the LexLean attestation. The attestation holds no hash of any binary. `node frontend-slice/test.mjs` recomputes every κ in the record.
+
+Without Lean 4.32.2, the build prints NOT RUN with the reason and exits 0. Without the built runners, the tests print NOT RUN with the reason and exit 0.
+
+### Command Line Tool
+
+`tools/cli/lexlean_speed_cli.py` finds the built runners and the proof file relative to its own folder.
+
+```bash
+python3 frontend-slice/tools/cli/lexlean_speed_cli.py translate list.tsv --jobs 8
+python3 frontend-slice/tools/cli/lexlean_speed_cli.py populate list.tsv --cache-dir saved
+python3 frontend-slice/tools/cli/lexlean_speed_cli.py lookup --cache-dir saved
+python3 frontend-slice/tools/cli/lexlean_speed_cli.py prove
+```
+
+`list.tsv` has one line per file, with seven columns separated by tabs: group, project, Lean module prefix, relative path, source path, module name, and the path of the expected Lean file. `translate` runs `corpus_runner`, split over `--jobs` processes. `populate` saves each output of `emit_one` with a record that names the runner, the source, the settings and the output by their κ. `lookup` recomputes every κ in those records with `tools/cli/kappa_check.py` before reuse. `prove` checks `proofs/HexLitEquiv.lean` against the compiled verified modules. All κ values use the one address rule of this repository, `kappa(x) = "blake3:" + hex(BLAKE3(exact bytes of x))`, computed by `core/lib/blake3.mjs`.
+
+`emit_one` does not read glossary files next to a source file. A file that uses glossary titles is refused by `emit_one` with LLR3001, so `populate` saves no record for it. `corpus_runner` and `reg_driver` read those glossary files.
+
+## What Is Proved
+
+1. `lexlean verify` with LexLean 0.4.0 passed on the source in `app/src`. The attestation id is `blake3:9d66013e6af461c4ddf9e1f854f5ed4d7d0859114d3c9335bbc1ca9ce4803b2b`, and the status is verified for 6 modules (`evidence/attestation.json`, `evidence/verify.log`). The preservation roots are `LexLeanSlice.PrimitiveScan.scanSource`, `LexLeanSlice.PrimitiveScan.rejectAtoms`, `LexLeanSlice.StructuralGrammar.parseModule` and `LexLeanSlice.SurfaceLower.compileSurfaceToLeanWithGlossary`, for the rust std target (`evidence/preservation.json`).
+2. `proofs/HexLitEquiv.lean` checks five theorems about the code that rewrites hex literals and references, against the compiled verified `SurfaceLower`. The printed axioms are only `propext`, `Classical.choice` and `Quot.sound` (`proofs/HexLitEquiv.out`).
+
+The shipped `app/lexlean.toml` and `app/lexlean.lock` are the files of that verify run, with `max_file_bytes` 67108864 and `max_total_source_bytes` 268435456.
 
 ## What Is Tested
 
-1. Fixed point. With LexLean 0.4.4, generation 1 equals generation 0 on all six modules, and generation 2 equals generation 1 on all six modules. With the LexLean compiler from the release/v0.5 line, generation 0 differs from generation 1 in type ascriptions, and generation 2 still equals generation 1. The build reports both comparisons.
-2. Nine regression cases: one valid file is accepted, and eight bad files are refused with the expected error code. Result: 9 passed, 0 failed.
+The tests in this repository, run with `node frontend-slice/test.mjs`:
+
+1. Fixed point of the self generated text, reported by the build.
+2. Nine regression cases: one valid file is accepted, and eight bad files are refused with the expected error code.
 3. Forged glossary check, four cases. A forged glossary blob that names an undeclared package is refused with LLR3001. The same blob passes the package check when the declared list names that package, and is then refused with LLL1004 because of an unknown word. With no blob, the file is refused with LLR3001. The valid control is accepted.
+4. 44 prefix and module list regressions in `tests/prefix/`. An accepted case must give exactly the expected Lean. One old expectation is stale: `widen_uint32_untyped` was expected to be refused, but it is now accepted, and its output is byte identical to the output of the official LexLean 0.4.0 and 0.4.4. The test checks it against that official output (`tests/prefix/widen_uint32_untyped/EXPECTATION.txt`).
+5. The six shipped Lean files of the verified text match their recorded κ values.
 
-Recorded for this source in the front end work notes, and not rerun for this preview, compared with LexLean 0.4.4: 44 of 44 compiler and standard library files matched; 54 of 192 of the files in the set of LexLean's own examples matched; 38 of 146 files matched on a smaller set; and 624 of a larger outside set of 640 files matched, with 16 refused. The rest were refused. There were 0 wrong answers in these runs. The slice is built to refuse input that it does not support, but that is tested on these files, not proved.
+The four file sets below were rerun for this preview with the `corpus_runner` built from this repository in a clean copy, with the same counts as recorded in `tests/results/`. The six public regressions were not rerun for this preview:
 
-Full `lexlean verify` passed on this exact source, with attestation `blake3:cd35342f8f149bc4627df9b017d0b4ef7e9cf734d864b429a1474c982e70b181`. The attested declarations use only the axioms `propext`, `Classical.choice` and `Quot.sound`. That run used two raised file size limits: `max_file_bytes` 67108864 instead of 16777216, and `max_total_source_bytes` 268435456 instead of 67108864. The shipped `app/lexlean.toml` still has the default limits, and the shipped `app/lexlean.lock` differs from the lock of that run.
+| Set | Matched | Refused | Wrong |
+|---|---:|---:|---:|
+| A larger outside set of 640 files | 640 | 0 | 0 |
+| LexLean's own 192 examples | 56 | 136 | 0 |
+| A smaller set of 146 files | 40 | 106 | 0 |
+| 44 compiler and standard library files | 44 | 0 | 0 |
+| Six public regressions for functions, widening and trailing commas | 6 passed | | 0 failed |
 
-To repeat it, copy `frontend-slice/` to a working folder, set those two limits in the copy of `app/lexlean.toml`, then run `lexlean lock` and `lexlean verify` in the copy of `app/` with the LexLean compiler from the release/v0.5 line and Lean 4 (v4.32.2). The compiler used here reports `compiler-semantics blake3:236eff02c4f356787edb51c0f82461497ce1b7b03624ac35645bdb5b4cc09bf0` for language 1.2 in `lexlean --version`, and another build can give a different attestation. Compare the attestation id with the one above. Verify confirms that the code is accepted and that its stated theorems hold. It does not show that every translation is right. Verify needs Lean 4 and handwritten file reading code, and it has been run on Linux x64 only.
+The 53 regressions recorded there gave 52 passes and 1 failure, the stale `widen_uint32_untyped` expectation above.
 
-## Proved and Tested
+Timings, middle of three runs (`tests/results/bench_verified.log`):
 
-The lowering in the six modules is LexLean source. The fixed point, the regressions and the forged glossary check are tests. They are not a Lean proof that the slice is correct.
+| Test | Previous version | This version |
+|---|---:|---:|
+| Larger outside set of 640 files, 8 cores | 48.3 s | 5.12 s |
+| Larger outside set of 640 files, 1 core | 81.8 s | 23.4 s |
+| LexLean's own 192 examples, 1 core | 28.9 s | 28.8 s |
+| Reuse saved results for the 640 files | 0.70 s | 0.70 s |
 
-The file reading glue in the runners (`tools/emit_one.lean`, `tools/forge.lean` and the corpus runners) is handwritten Lean. It is tested, not proved.
+These timings were measured in the speed work, with the runner binaries of that work, while other work was running on the machine, with a load average of about 4 to 6 on 8 cores. They are not idle machine numbers, and they were not measured again for this preview. An independent rerun of the 640 files with 8 jobs, on a busy machine with a load average from 4.8 to 6.9, took 5.7 to 7.4 s.
+
+The runner binaries built from this repository are not byte identical to the runner binaries of the speed work. The Lean generated from the six verified modules and from `emit_one` is byte identical to that work. The difference comes from two things. First, the runtime Lean shipped in `runtime/` adds the import `Init.Data.String.Legacy`, so its generated C differs from the runtime C used in that work. Second, the link order differs, and `reg_driver` and `corpus_runner` are compiled from the folder `tools/runner-glue/`, which changes their module names. `corpus_runner` also uses `lexlean_corpus.tsv` instead of a default path under the temporary folder. Two builds in two different folders gave the same binaries. The κ values of this build, with Lean 4.32.2 on Linux x64, are:
+
+1. `emit_one`: `blake3:3bb959b259e8470600806c82eb18b0d685d279e49b4efd27922f0318fd43439f`
+2. `corpus_runner`: `blake3:3653b997f866f9db1d3f301e5ff120457bf0b3e23cfe6e1cb278ba86a02be37a`
+3. `reg_driver`: `blake3:03401952b55d06e2d9e2bd17c1e219fc0474315c1a87d59b7f9734e29c0b0521`
+4. `forge`: `blake3:967b2fbad673d1574350e070737c3737def30aab834f020d60e108fffa7e2de1`
+
+A build with another Lean build or on another system can give different κ values. The file counts above were rerun with the `corpus_runner` of this build.
+
+The tests do not prove that every translation is right.
 
 ## Limits
 
 1. This is a front end slice, not the whole LexLean compiler.
-2. A fake glossary could still add title words under a package that is declared. A forged blob cannot make an undeclared package accepted.
-3. The corpus files used for the 44, 54, 38 and 640 counts are not included. The larger outside set of 640 files is private, so that result cannot be repeated from this repository.
-4. The build was run on Linux x64 only for this preview.
-5. On a larger outside set of 640 files, 16 files were refused. Unsupported input is refused. Its output should still be compared with the real compiler before use.
+2. The output follows the LexLean 0.4.4 text, while the proof ran with LexLean 0.4.0. The texts differ in `Option` and `Except` labels, proof tactic text, termination clauses and other labels, as described above.
+3. It needs Lean 4, and handwritten Lean file reading code in the runners (`tools/emit_one.lean`, `tools/forge.lean` and `tools/runner-glue/`), which is not part of the verified source.
+4. The compiler was built and tested on Linux x64 only.
+5. The one line wrapper `compileSurfaceToLean` is not separately verified. Every runner calls the verified `compileSurfaceToLeanWithGlossary`.
+6. Saved κ results show origin and byte integrity only. They do not prove that meaning is preserved.
+7. A fake glossary could still add title words under a package that is declared. A forged blob cannot make an undeclared package accepted.
+8. The files used for the 640, 192, 146 and 44 counts are not included. The larger outside set of 640 files is private, so that result cannot be repeated from this repository.
+9. Unsupported input is refused. Output should still be compared with the real compiler before use.
+10. Lean must always run on the output. The translator alone accepts type errors, unknown names, duplicate definitions, proofs that cite missing definitions, and false theorems, which Lean rejects.

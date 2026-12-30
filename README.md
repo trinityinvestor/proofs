@@ -329,14 +329,14 @@ node tests/wasm-checker.mjs
 
 ### LexLean Front End Slice
 
-`frontend-slice/` holds a front end slice of the LexLean compiler, written in LexLean. It is a slice, not the whole compiler. The runner binary is not shipped. Build it with the LexLean compiler and Lean 4 (v4.32.2):
+`frontend-slice/` holds a front end slice of the LexLean compiler, written in LexLean. It is a slice, not the whole compiler. The runner binaries are not shipped. Build them with Lean 4 (v4.32.2):
 
 ```bash
 npm run build:frontend-slice
 node frontend-slice/test.mjs
 ```
 
-The fixed point, the nine regressions and the forged glossary check are tested, not proved. The file reading glue in the runners is handwritten, tested not proved. A fake glossary could still add title words under a declared package. Recorded for this source in the front end work notes, and not rerun for this preview, compared with LexLean 0.4.4: 44 of 44 files matched, 54 of 192 of LexLean's own examples matched, 38 of 146 matched, and 624 of a larger outside set of 640 files matched, with 16 refused and none wrong. Unsupported input is refused. Full verify passed on this exact source. See `frontend-slice/README.md`.
+The runners are compiled from the Lean text that `lexlean verify` proved with LexLean 0.4.0, shipped in `frontend-slice/generated-lean/verified-0.4.0/`. The fixed point, the regressions and the forged glossary check are tested, not proved. The file reading glue in the runners is handwritten, tested not proved. See `frontend-slice/README.md`.
 
 ## Fifth Preview: WebAssembly Checker with Helper Function Calls
 
@@ -376,6 +376,26 @@ What is not covered:
 5. The proofs are about our own model of WebAssembly written in Lean, not about the official WebAssembly specification.
 6. Agreement with real engines is tested in Node.js only. Other engines were not tested.
 7. Turning the LexLean source into the Lean code, and the runner that reads the test files, are tested, not proved.
+
+## Sixth Preview: Faster Self Hosted LexLean Front End
+
+Lean must always run on the output of this slice. The translator alone accepts type errors, unknown names, duplicate definitions, proofs that cite missing definitions, and false theorems, and Lean rejects them. Official LexLean refuses the first four at translation.
+
+This preview replaces the front end slice with a faster version. The runners are now compiled from the Lean text that `lexlean verify` proved, which is shipped in the repository, so the build needs Lean 4 (v4.32.2) and no longer needs the LexLean compiler.
+
+On a larger outside set of 640 files, translation took 5.12 s on 8 cores, down from 48.3 s, and 23.4 s on 1 core, down from 81.8 s. All 640 files matched, with none refused and none wrong. LexLean's own 192 examples took about 28.8 s on 1 core, as before, with 56 matched and 136 refused, none wrong. Each time is the middle of three runs, measured while other work was running on the machine, with a load average of about 4 to 6 on 8 cores. An independent rerun with 8 jobs on a busy machine took 5.7 to 7.4 s.
+
+What is proved: `lexlean verify` passed on the six source modules, with attestation `blake3:9d66013e6af461c4ddf9e1f854f5ed4d7d0859114d3c9335bbc1ca9ce4803b2b`, and five theorems about the hex literal and reference rewriting code are checked in Lean with only the axioms `propext`, `Classical.choice` and `Quot.sound`. What is only tested: the agreement with expected Lean on the file sets above, the fixed point, and the regressions.
+
+Limits, stated openly:
+
+1. The output follows the LexLean 0.4.4 text, while the proof ran with LexLean 0.4.0. On a larger outside set of 640 files, the output is byte equal to LexLean 0.4.4 on 640 files, to LexLean 0.4.0 on 234 files and to LexLean 0.4.7 on 248 files. The differences include `Option` and `Except` labels, proof tactic text and termination clauses. These are differences in text. Whether the texts mean the same thing was compared only for the exported constants of our own six modules.
+2. It needs Lean 4 and handwritten Lean file reading code.
+3. The compiler was built and tested on Linux x64 only.
+4. The wrapper `compileSurfaceToLean` is not separately verified.
+5. One old regression expectation is stale: `widen_uint32_untyped` was expected to be refused, but it is now accepted with exactly the official LexLean output.
+
+The command line tool, the build steps, the proof evidence and the results are described in `frontend-slice/README.md`.
 
 ## Licence
 

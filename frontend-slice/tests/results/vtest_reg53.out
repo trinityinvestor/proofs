@@ -1,0 +1,54 @@
+PASS [valid_control] accepted
+PASS [bad_pkg_syntax] refused (rc=1): ERR LLR3001: badpkg is not a valid builtin package in the locked closure
+PASS [bad_pkg_version] refused (rc=1): ERR LLR3001: lexlean.std.nat@9.9.9 is not a valid builtin package in the locked closure
+PASS [unknown_pkg] refused (rc=1): ERR LLR3001: unknown.pkg@1.0.0 is not a valid builtin package in the locked closure
+PASS [dup_pkg] refused (rc=1): ERR LLP2003: duplicate \useglossary{lexlean.std.nat@1.0.0}
+PASS [unknown_word_naturxl] refused (rc=1): ERR LLL1004: unknown phrase word in Naturxl number addition
+PASS [unknown_word_natural] refused (rc=1): ERR LLL1004: unknown phrase word in Natural
+PASS [unknown_word_naturax] refused (rc=1): ERR LLL1004: unknown phrase word in Naturax number addition
+PASS [lone_cr] refused (rc=1): ERR LLL1001: forbidden scalar U+000D
+PASS [dotted_project_import] output equals the 0.4.4 output
+PASS [dotted_reference] output equals the 0.4.4 output
+PASS [external_library_import] output equals the 0.4.4 output
+PASS [local_name] output equals the 0.4.4 output
+PASS [undotted_own_import] output equals the 0.4.4 output
+PASS [module_list_good_line] output equals the 0.4.4 output
+PASS [undotted_unknown_with_list] refused (rc=1): ERR surface-lower: import module cannot be resolved
+PASS [dotted_import_no_list] refused (rc=1): ERR surface-lower: import module cannot be resolved
+PASS [lin_defs] output equals the 0.4.4 output
+PASS [lin_empty] output equals the 0.4.4 output
+PASS [lin_unsorted] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [lin_dup] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [title_addition] output equals the 0.4.4 output
+PASS [title_unknown_addition] refused (rc=1): ERR LLL1004: unknown phrase word in addition bogusword
+PASS [simp_defs] output equals the 0.4.4 output
+PASS [simp_empty] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [uni_escape_ok] output equals the 0.4.4 output
+PASS [uni_escape_surrogate] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [widen_uint32_ok] output equals the 0.4.4 output
+FAIL [widen_uint32_untyped] expected refusal with unsupported semanticmodule construct, got rc=0 msg=OK 4874
+PASS [prop_binops_ok] output equals the 0.4.4 output
+PASS [prop_binops_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [cases_quoted_ctor_ok] output equals the 0.4.4 output
+PASS [cases_quoted_ctor_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [inductive_tparams_ok] output equals the 0.4.4 output
+PASS [inductive_tparams_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [induction_ok] output equals the 0.4.4 output
+PASS [induction_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [induction_gen_ok] output equals the 0.4.4 output
+PASS [apply_ok] output equals the 0.4.4 output
+PASS [apply_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [ctor_cong_ok] output equals the 0.4.4 output
+PASS [ctor_empty_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [thm_tparams_ok] output equals the 0.4.4 output
+PASS [thm_tparams_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [simp_unsorted_bad] refused (rc=1): ERR surface-lower: unsupported semanticmodule construct
+PASS [module_list_bad_letter] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+PASS [module_list_bad_noname] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+PASS [module_list_bad_twospaces] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+PASS [module_list_bad_trailing] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+PASS [module_list_bad_nospace] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+PASS [module_list_bad_lower] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+PASS [module_list_bad_blank] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+PASS [module_list_bad_cr] refused (rc=1): ERR surface-lower: module list line is not O name or E name
+REGRESSIONS: PASS=52 FAIL=1

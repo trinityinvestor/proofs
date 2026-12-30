@@ -1,0 +1,9 @@
+TEST full640 exit=0 secs=26.00
+TEST corpus192 exit=0 secs=30.80
+TEST small146 exit=0 secs=0.84
+TEST c44 exit=0 secs=1.99
+TEST reg53 exit=1 secs=3.20
+TEST regr2 exit=0 secs=4.19
+TEST self6 done
+TEST proof exit=0 secs=5.76
+TESTS_DONE

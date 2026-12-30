@@ -1,0 +1,20 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{languagetwelve.titles@1.0.0}
+\title{Typed let terms}
+\begin{semanticmodule}
+definition{
+  name: inc,
+  parameters: [n : Nat],
+  result: Nat,
+  body: (n + 1)
+}
+
+theorem{
+  name: inc_def,
+  parameters: [n : Nat],
+  statement: ((inc n) = (n + 1)),
+  proof: simplify{definitions: [inc]}
+}
+\end{semanticmodule}
+\end{lexlean}

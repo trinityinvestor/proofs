@@ -1,0 +1,300 @@
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen1 LexLeanStd/Text [exported part]: constsA=21 constsB=21 identical=21 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen2 LexLeanStd/Text [exported part]: constsA=21 constsB=21 identical=21 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+gen1_vs_gen2 LexLeanStd/Text [exported part]: constsA=21 constsB=21 identical=21 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanStd/Text [server part]: constsA=21 constsB=21 identical=21 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanStd/Text [private part]: constsA=21 constsB=21 identical=21 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen1 LexLeanStd/Buffer [exported part]: constsA=43 constsB=43 identical=43 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen2 LexLeanStd/Buffer [exported part]: constsA=43 constsB=43 identical=43 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+gen1_vs_gen2 LexLeanStd/Buffer [exported part]: constsA=43 constsB=43 identical=43 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanStd/Buffer [server part]: constsA=43 constsB=43 identical=43 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanStd/Buffer [private part]: constsA=43 constsB=43 identical=43 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen1 LexLeanStd/Numeral [exported part]: constsA=25 constsB=25 identical=25 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen2 LexLeanStd/Numeral [exported part]: constsA=25 constsB=25 identical=25 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+gen1_vs_gen2 LexLeanStd/Numeral [exported part]: constsA=25 constsB=25 identical=25 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanStd/Numeral [server part]: constsA=25 constsB=25 identical=25 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanStd/Numeral [private part]: constsA=25 constsB=25 identical=25 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen1 LexLeanSlice/PrimitiveScan [exported part]: constsA=256 constsB=256 identical=256 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen2 LexLeanSlice/PrimitiveScan [exported part]: constsA=256 constsB=256 identical=256 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+gen1_vs_gen2 LexLeanSlice/PrimitiveScan [exported part]: constsA=256 constsB=256 identical=256 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanSlice/PrimitiveScan [server part]: constsA=256 constsB=256 identical=256 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanSlice/PrimitiveScan [private part]: constsA=256 constsB=256 identical=256 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen1 LexLeanSlice/StructuralGrammar [exported part]: constsA=940 constsB=940 identical=940 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen2 LexLeanSlice/StructuralGrammar [exported part]: constsA=940 constsB=940 identical=940 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+gen1_vs_gen2 LexLeanSlice/StructuralGrammar [exported part]: constsA=940 constsB=940 identical=940 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanSlice/StructuralGrammar [server part]: constsA=940 constsB=940 identical=940 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanSlice/StructuralGrammar [private part]: constsA=940 constsB=940 identical=940 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen1 LexLeanSlice/SurfaceLower [exported part]: constsA=921 constsB=921 identical=921 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verified_vs_gen2 LexLeanSlice/SurfaceLower [exported part]: constsA=921 constsB=921 identical=921 notIdentical=0 onlyB=0
+cmp_parts.lean:21:10: warning: Variable name `userSame` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:22:10: warning: Variable name `userTotal` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+cmp_parts.lean:24:8: warning: Variable name `isAux` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+gen1_vs_gen2 LexLeanSlice/SurfaceLower [exported part]: constsA=921 constsB=921 identical=921 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanSlice/SurfaceLower [server part]: constsA=921 constsB=921 identical=921 notIdentical=0 onlyB=0
+gen1_vs_gen2 LexLeanSlice/SurfaceLower [private part]: constsA=921 constsB=921 identical=921 notIdentical=0 onlyB=0

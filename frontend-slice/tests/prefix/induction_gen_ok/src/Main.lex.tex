@@ -1,0 +1,12 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number addition}
+\begin{semanticmodule}
+theorem{
+  name: add_comm_step,
+  parameters: [n : Nat, m : Nat],
+  statement: ((n + m) = (m + n)),
+  proof: induction{branches: [{proof: linear_arithmetic{}, binders: [], constructor: zero}, {proof: linear_arithmetic{}, binders: [k, ih], constructor: succ}], generalizing: [m], scrutinee: n}
+}
+\end{semanticmodule}
+\end{lexlean}

@@ -1,0 +1,8 @@
+\begin{lexlean}{Main}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{addition}
+\begin{semanticmodule}
+theorem{name: orderProp, parameters: [a : Nat, b : Nat], statement: (((a < b) /\ (a <= b)) -> ((a < b) <-> (a < b))), proof: linear_arithmetic{}, axioms: [Quot.sound, propext]}
+\end{semanticmodule}
+\end{lexlean}
